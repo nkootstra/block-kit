@@ -118,6 +118,7 @@ describe("<Plan>", () => {
       <Plan block={asPlanBlock({ ...block, tasks: [task] })} blockId="b1" index={0} />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Demonstrating Plan/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     const content = within(container.querySelector<HTMLElement>(".sbk-plan__task-body")!);
     expect(content.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "The changelog",

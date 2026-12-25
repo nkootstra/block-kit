@@ -10,7 +10,7 @@ import type {
 } from "@slack/types";
 import { DateText } from "../DateText";
 import { formatSlackDate } from "../parser";
-import { Fragment, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -27,6 +27,9 @@ import {
   MessageIcon,
   TrashIcon,
 } from "../icons";
+import { RestText } from "../RestText";
+import { cutRichText, isJumbo, type RestItem, type RestLeaf } from "../richTextLimits";
+import { ShowMore } from "../ShowMore";
 import { Tooltip } from "../Tooltip";
 import { CodeBlock } from "./CodeBlock";
 import { inlineStyle } from "../inlineStyle";
@@ -134,17 +137,29 @@ export function InlineRichText({ value }: { value: RichTextBlock }) {
 
 /**
  * A task's details or output, in a plan or a task card: a rich text block in the task's own text
- * size and color, with a direction of its own, as in Slack.
+ * size and color, with a direction of its own, as in Slack. A long one is cut, with a button below it.
  */
 export function TaskRichText({ value }: { value: unknown }) {
   const { resolvers, timeZone } = useBlockKitConfig();
-  const elements = asObject<RichTextBlock>(value)?.elements;
+  const [expanded, setExpanded] = useState(false);
+  const ctx: RenderCtx = { resolvers, timeZone };
+  const parts = objectsIn<RichTextBlockElement>(asObject<RichTextBlock>(value)?.elements).map(
+    knownPart,
+  );
+  const { shown, rest, cut } = cutRichText(parts, (leaf) => leafText(leaf, ctx));
   return (
     <div className="sbk-rich-text sbk-task-rich-text" dir="auto">
-      {renderTopLevel(objectsIn<RichTextBlockElement>(elements).map(knownPart), {
-        resolvers,
-        timeZone,
-      })}
+      {renderTopLevel(cut && !expanded ? shown : parts, ctx)}
+      {cut && !expanded && rest.length > 0 && (
+        <div className="sbk-rest" hidden>
+          {renderTopLevel(rest, ctx)}
+        </div>
+      )}
+      {cut && (
+        <div className="sbk-rich-text__section">
+          <ShowMore expanded={expanded} onToggle={() => setExpanded(!expanded)} />
+        </div>
+      )}
     </div>
   );
 }
@@ -240,16 +255,30 @@ function renderTopLevel(elements: RichTextBlockElement[], ctx: RenderCtx): React
       case "rich_text_preformatted": {
         const language = asString((el as RichTextPreformattedExt).language);
         if (language) {
-          const code = objectsIn<RichTextElement>(el.elements)
-            .map((leaf) =>
-              leaf.type === "text"
-                ? (asString(leaf.text) ?? "")
-                : leaf.type === "link"
-                  ? asString(leaf.text) || asString(leaf.url) || ""
-                  : "",
-            )
-            .join("");
-          nodes.push(<CodeBlock key={key++} language={language} code={code} />);
+          const leaves = objectsIn<RichTextElement | RestLeaf>(el.elements);
+          const block = (from: (RichTextElement | RestLeaf)[]) => (
+            <CodeBlock language={language} code={from.map(codeText).join("")} />
+          );
+          // Its colors depend on all of its code, so a cut block can't hold the rest: that is a
+          // second one, for paper.
+          nodes.push(
+            <Fragment key={key++}>
+              {leaves.some((leaf) => leaf.type === "rest") ? (
+                <>
+                  <div className="sbk-rest-shown">
+                    {block(
+                      leaves.flatMap((leaf) => (leaf.type === "rest" ? (leaf.shown ?? []) : leaf)),
+                    )}
+                  </div>
+                  <div className="sbk-rest" hidden>
+                    {block(leaves.flatMap((leaf) => (leaf.type === "rest" ? leaf.elements : leaf)))}
+                  </div>
+                </>
+              ) : (
+                block(leaves)
+              )}
+            </Fragment>,
+          );
         } else {
           const pre = (
             <pre key={key++} className="sbk-rich-text__pre">
@@ -290,15 +319,8 @@ function renderSectionChildren(
   start: TextStart = "part",
 ): ReactNode {
   const elements = objectsIn<RichTextElement>(value);
-  const isJumbo =
-    elements.some((el) => el.type === "emoji") &&
-    elements.every(
-      (el) =>
-        el.type === "emoji" ||
-        (el.type === "text" && (typeof el.text !== "string" || el.text.trim() === "")),
-    );
 
-  if (isJumbo) {
+  if (isJumbo(elements)) {
     return (
       <span className="sbk-rich-text__jumbo-emoji">
         {elements
@@ -310,8 +332,18 @@ function renderSectionChildren(
     );
   }
 
-  return mergeTextRuns(elements).map((el, i) => (
-    <Fragment key={i}>{renderLeaf(el, ctx, 22, i === 0 ? start : undefined)}</Fragment>
+  return mergeTextRuns(elements).map((el: RichTextElement | RestLeaf, i) => (
+    <Fragment key={i}>
+      {el.type === "rest" ? (
+        <RestText shown={el.shown && renderLeaf(el.shown, ctx, 22)}>
+          {mergeTextRuns(el.elements).map((leaf, j) => (
+            <Fragment key={j}>{renderLeaf(leaf, ctx, 22)}</Fragment>
+          ))}
+        </RestText>
+      ) : (
+        renderLeaf(el, ctx, 22, i === 0 ? start : undefined)
+      )}
+    </Fragment>
   ));
 }
 
@@ -697,6 +729,15 @@ export function renderTextWithBreaks(value: string, start?: TextStart): ReactNod
     ));
 }
 
+type PreformattedLeaf = Extract<RichTextElement, { type: "text" | "link" }> | RestLeaf;
+
+const codeText = (leaf: RichTextElement | RestLeaf): string =>
+  leaf.type === "text"
+    ? (asString(leaf.text) ?? "")
+    : leaf.type === "link"
+      ? asString(leaf.text) || asString(leaf.url) || ""
+      : "";
+
 /**
  * Preformatted blocks (without a `language`) wrap long lines normally, and — unlike a regular
  * rich_text section — a `\n` here is a literal hard break: `white-space: pre-wrap` on the `<pre>`
@@ -705,7 +746,13 @@ export function renderTextWithBreaks(value: string, start?: TextStart): ReactNod
  * with no custom newline splitting.
  */
 function renderPreformattedLines(value: unknown): ReactNode {
-  return objectsIn<Extract<RichTextElement, { type: "text" | "link" }>>(value).map((el, i) => {
+  return objectsIn<PreformattedLeaf>(value).map((el, i) => {
+    if (el.type === "rest")
+      return (
+        <RestText key={i} shown={el.shown && renderPreformattedLines([el.shown])}>
+          {renderPreformattedLines(el.elements)}
+        </RestText>
+      );
     if (el.type === "link") {
       return (
         <Fragment key={i}>
@@ -733,7 +780,7 @@ function renderPreformattedLines(value: unknown): ReactNode {
 // as a single properly nested <ol>/<ul> tree). A bordered list and one without a border stay apart.
 
 interface ListItem {
-  section: RichTextSection;
+  section: RestItem;
   children: ListGroup[];
 }
 
@@ -810,17 +857,24 @@ function renderListGroup(group: ListGroup, ctx: RenderCtx, key: number, depth: n
   const Tag = group.style === "ordered" ? "ol" : "ul";
   const ordered = group.style === "ordered";
   const className = `sbk-rich-list sbk-rich-list--${classModifier(group.style) ?? "bullet"}${group.border ? " sbk-rich-list--bordered" : ""}`;
+  // Behind Show more: nothing of the list shows, so neither does its number, bullet or space.
+  const hidden = group.items.length > 0 && group.items.every((item) => item.section.hidden);
 
   return (
     <Tag
       key={key}
-      className={className}
+      className={hidden ? `${className} sbk-rest` : className}
+      hidden={hidden || undefined}
       start={group.startValue}
       data-indent={ordered ? undefined : group.indent}
       {...inlineStyle(ordered ? { listStyleType: ORDERED_MARKERS[depth % 3] } : undefined)}
     >
       {group.items.map((item, i) => (
-        <li key={i} className="sbk-rich-list__item">
+        <li
+          key={i}
+          className={`sbk-rich-list__item${item.section.hidden ? " sbk-rest" : ""}`}
+          hidden={item.section.hidden}
+        >
           {renderSectionChildren(item.section.elements, ctx)}
           {item.children.map((child, j) => renderListGroup(child, ctx, j, depth + 1))}
         </li>
