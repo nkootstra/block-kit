@@ -140,6 +140,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
       themes: BOTH,
     },
   ],
+  "the weight of bold text": [
+    { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },
+  ],
   "preformatted blocks": [
     { components: ["rich_text.rich_text_preformatted"], states: ["mixed"], facts: ["styles"] },
   ],

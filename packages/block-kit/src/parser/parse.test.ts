@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "../test-utils";
-import { parse } from "./parse";
+import { decodeEntities, parse } from "./parse";
 
 const inline = (text: string, verbatim = false) => parse(text, { verbatim }).children;
 
@@ -73,6 +73,151 @@ describe("parse", () => {
       { type: "text", value: " " },
       { type: "link", url: "mailto:a@b.co" },
     ]);
+  });
+
+  // extra/fidelity/confirm/bare-links: the mark after a bare URL is part of the link, so nothing
+  // closes the span.
+  it.each([
+    ["*https://e.com/a*", ["*", "https://e.com/a*"]],
+    ["_https://e.com/a_", ["_", "https://e.com/a_"]],
+    ["*see https://e.com/a.*", ["*see ", "https://e.com/a.*"]],
+  ])("doesn't format %j, whose URL takes the closing mark", (text, [before, url]) => {
+    expect(inline(text)).toEqual([
+      { type: "text", value: before },
+      { type: "link", url, children: [{ type: "text", value: url }] },
+    ]);
+  });
+
+  it("closes a span after a URL that ends before the mark", () => {
+    expect(inline("*https://e.com/a now*")).toMatchObject([
+      { type: "bold", children: [{ type: "link", url: "https://e.com/a" }, { value: " now" }] },
+    ]);
+    expect(inline("*<https://e.com/a>*")).toMatchObject([
+      { type: "bold", children: [{ type: "link", url: "https://e.com/a" }] },
+    ]);
+    // A verbatim text has no bare links to take the mark.
+    expect(inline("*https://e.com/a*", true)).toEqual([
+      { type: "bold", children: [{ type: "text", value: "https://e.com/a" }] },
+    ]);
+  });
+
+  it("links a bare URL in code unless verbatim", () => {
+    const value = "GET https://e.com/a_b?x=1&amp;y=2 now";
+    expect(inline(`\`${value}\``)).toEqual([
+      {
+        type: "code",
+        value: "GET https://e.com/a_b?x=1&y=2 now",
+        children: [
+          { type: "text", value: "GET " },
+          {
+            type: "link",
+            url: "https://e.com/a_b?x=1&y=2",
+            children: [{ type: "text", value: "https://e.com/a_b?x=1&y=2" }],
+          },
+          { type: "text", value: " now" },
+        ],
+      },
+    ]);
+    expect(inline("`https://e.com/a`", true)).toEqual([{ type: "code", value: "https://e.com/a" }]);
+  });
+
+  it.each([
+    ["&lt;br&gt;https://e.com/a&gt;", ["<br>", "https://e.com/a", ">"]],
+    ['&lt;b href="https://e.com/a"&gt;', ['<b href="', "https://e.com/a", '">']],
+    ["https://e.com/a?x=1&amp;y=2&lt;br&gt;", ["", "https://e.com/a?x=1&y=2", "<br>"]],
+    ["https://e.com/a&amp; b", ["", "https://e.com/a&", " b"]],
+  ])("ends the bare URL in %j before an escaped < or >, in code and outside it", (text, parts) => {
+    const [before, url, after] = parts;
+    const nodes = [
+      ...(before ? [{ type: "text", value: before }] : []),
+      { type: "link", url, children: [{ type: "text", value: url }] },
+      { type: "text", value: after },
+    ];
+    expect(inline(text)).toEqual(nodes);
+    expect(inline(`\`${text}\``)).toEqual([
+      { type: "code", value: parts.join(""), children: nodes },
+    ]);
+  });
+
+  it("doesn't link a URL right after an escaped <, in code and outside it", () => {
+    for (const url of ["https://e.com/a", "https://www.e.com/a", "www.e.com"]) {
+      const shown = `<${url}> b`;
+      expect(inline(`&lt;${url}&gt; b`)).toEqual([{ type: "text", value: shown }]);
+      expect(inline(`\`&lt;${url}&gt; b\``)).toEqual([{ type: "code", value: shown }]);
+    }
+  });
+
+  it.each([true, false])("links <url> and <url|label> in code, with verbatim %s", (verbatim) => {
+    const value = "a <https://www.e.com/a> <http://www.e.com|www.e.com> b";
+    expect(inline(`\`${value}\``, verbatim)).toEqual([
+      {
+        type: "code",
+        value,
+        children: [
+          { type: "text", value: "a " },
+          { type: "link", url: "https://www.e.com/a" },
+          { type: "text", value: " " },
+          {
+            type: "link",
+            url: "http://www.e.com",
+            children: [{ type: "text", value: "www.e.com" }],
+          },
+          { type: "text", value: " b" },
+        ],
+      },
+    ]);
+  });
+
+  it.each(['<a href="https://e.com/a">', "<@U0123456789>", "<b>"])(
+    "keeps %j in code as typed",
+    (value) => {
+      expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+    },
+  );
+
+  it.each(["www.", "http://", "https://"])("doesn't link %j without a host", (start) => {
+    expect(inline(`*${start}*`)).toEqual([
+      { type: "bold", children: [{ type: "text", value: start }] },
+    ]);
+    expect(inline(`\`${start}*\``)).toEqual([{ type: "code", value: `${start}*` }]);
+  });
+
+  it.each([
+    "http://[::1]:8080/a",
+    "https://ünï.example/a",
+    "https://🍕.example",
+    "http://_x.example.com",
+    "https://*.example.com",
+    "http://$HOST/a",
+  ])("links %s, whose host isn't only marks", (url) => {
+    expect(inline(url)).toMatchObject([{ type: "link", url }]);
+  });
+
+  it("splits code into children that together are its value", () => {
+    const parts =
+      'https://e.com/a http://[ www. www.e.com &lt; &gt; &amp; & ; > | * _ . , ) ] ( " a'.split(
+        " ",
+      );
+    parts.push(" ");
+    // A fixed series of numbers (Park and Miller), so each run reads the same texts.
+    let seed = 1;
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    let linked = 0;
+    for (let n = 0; n < 5000; n++) {
+      const text = Array.from({ length: 1 + next(8) }, () => parts[next(parts.length)]).join("");
+      const [code] = inline(`\`${text}\``);
+      if (code?.type !== "code") throw new Error(`no code in ${JSON.stringify(text)}`);
+      expect(code.value).toBe(decodeEntities(text));
+      if (!code.children) continue;
+      linked++;
+      const shown = code.children.map((child) =>
+        child.type === "link"
+          ? child.children?.map((c) => "value" in c && c.value).join("")
+          : "value" in child && child.value,
+      );
+      expect({ text, shown: shown.join("") }).toEqual({ text, shown: code.value });
+    }
+    expect(linked).toBeGreaterThan(1000);
   });
 
   // A confirm dialog's text (extra/fidelity/confirm/bare-links@confirm): the mark after a bare URL is
@@ -161,7 +306,15 @@ describe("parse on hostile input", () => {
     "italics before unclosed <": (n) => "_a <".repeat(n / 4),
     "markers before an unclosed backtick": (n) => "*a `".repeat(n / 4),
     "markers with no closer": (n) => "*a ".repeat(Math.floor(n / 3)),
+    "bare URLs after unclosed markers": (n) => "*a http://b ".repeat(Math.floor(n / 12)),
+    "a long bare URL after a marker": (n) => `*http://${"a*".repeat(n / 2)}`,
+    "bare URLs in code": (n) => `\`${"http://b ".repeat(Math.floor(n / 9))}\``,
+    "hosts of only marks": (n) => "http://* ".repeat(Math.floor(n / 9)),
+    "a long host of only marks": (n) => `http://${"*".repeat(n)}`,
+    "links in code": (n) => `\`${"<http://b>".repeat(Math.floor(n / 10))}\``,
     "unclosed <": (n) => "<".repeat(n),
+    "unclosed < in code": (n) => `\`${"<".repeat(n)}\``,
+    "escaped < after bare URLs": (n) => "http://a&lt;".repeat(Math.floor(n / 12)),
     "a bare URL with punctuation before its end": (n) => `http://a${"!".repeat(n)}a`,
   };
 

@@ -283,6 +283,9 @@ expect(payload.view.state.values).toMatchObject({
 - **Focus after a button press:** a `button` keeps the focus after a click, Enter or Space, as
   in Slack. A `confirm` dialog takes the focus and gives it back to its button.
   `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and emoji work.
+- **Bare URLs in mrkdwn** take in a `*`, `_` or `~` typed right after them, as in Slack, so
+  `*https://example.com*` isn't bold. Write `*<https://example.com>*`. A URL is a link in inline code
+  too, bare or in `<...>`; one right after an escaped `&lt;` isn't.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
   as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
   screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
