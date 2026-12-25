@@ -1,0 +1,56 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@dialog": {
+    "colors": []
+  },
+  "@dialog-found-user": {
+    "colors": []
+  },
+  "@dialog-found-user+dark": {
+    "colors": []
+  },
+  "@dialog-found-user+mobile": {
+    "colors": []
+  },
+  "@dialog-found-user+mobile+dark": {
+    "colors": []
+  },
+  "@dialog-picked-user": {
+    "colors": []
+  },
+  "@dialog-picked-user+dark": {
+    "colors": []
+  },
+  "@dialog-picked-user+mobile": {
+    "colors": []
+  },
+  "@dialog-picked-user+mobile+dark": {
+    "colors": []
+  },
+  "@dialog+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  },
+  "@pick+mobile": {
+    "colors": []
+  },
+  "@pick+mobile+dark": {
+    "colors": []
+  }
+}

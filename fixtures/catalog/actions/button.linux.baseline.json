@@ -1,0 +1,32 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@focus-button-1": {
+    "colors": []
+  },
+  "@focus-button-1+dark": {
+    "colors": []
+  },
+  "@focus-button-1+mobile": {
+    "colors": []
+  },
+  "@focus-button-1+mobile+dark": {
+    "colors": []
+  },
+  "@hover-button-1": {
+    "colors": []
+  },
+  "@hover-button-1+mobile": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

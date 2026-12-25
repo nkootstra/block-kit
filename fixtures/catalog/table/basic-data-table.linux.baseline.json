@@ -1,0 +1,144 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@expand-cell-1": {
+    "colors": []
+  },
+  "@expand-cell-1+dark": {
+    "colors": []
+  },
+  "@expand-cell-1+mobile": {
+    "colors": []
+  },
+  "@filter-empty": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-empty+dark": {
+    "colors": [
+      "#292c30>#1a1d21",
+      "#8a8b8e>#9a9b9e"
+    ]
+  },
+  "@filter-empty+mobile": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-match": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@filter-match+dark": {
+    "colors": [
+      "#292c30>#1a1d21",
+      "#8a8b8e>#9a9b9e"
+    ]
+  },
+  "@filter-match+mobile": {
+    "colors": [
+      "#717073>#5e5d60",
+      "#ebeaeb>#ffffff"
+    ]
+  },
+  "@focus-column-1": {
+    "colors": []
+  },
+  "@focus-column-1+dark": {
+    "colors": []
+  },
+  "@focus-column-1+mobile": {
+    "colors": []
+  },
+  "@full": {
+    "colors": []
+  },
+  "@hover-cell-1": {
+    "colors": []
+  },
+  "@hover-cell-1+dark": {
+    "colors": []
+  },
+  "@hover-cell-1+mobile": {
+    "colors": []
+  },
+  "@hover-column-1+dark": {
+    "colors": []
+  },
+  "@hover-column-1+mobile": {
+    "colors": []
+  },
+  "@menu+mobile": {
+    "colors": []
+  },
+  "@menu+mobile+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@mobile+full": {
+    "colors": []
+  },
+  "@mobile+full+dark": {
+    "colors": []
+  },
+  "@scrolled-end+mobile": {
+    "colors": []
+  },
+  "@scrolled-end+mobile+dark": {
+    "colors": []
+  },
+  "@sort-asc+dark": {
+    "colors": []
+  },
+  "@sort-asc+mobile": {
+    "colors": []
+  },
+  "@sort-asc+mobile+dark": {
+    "colors": []
+  },
+  "@sort-desc": {
+    "colors": []
+  },
+  "@sort-desc+dark": {
+    "colors": []
+  },
+  "@sort-open": {
+    "colors": []
+  },
+  "@sort-open+dark": {
+    "colors": []
+  },
+  "@sorted-open": {
+    "colors": [
+      "#eaeaea>#e2e2e2"
+    ]
+  },
+  "@sorted-open+dark": {
+    "colors": []
+  },
+  "@sorted-over-ascending+dark": {
+    "colors": []
+  },
+  "@sorted-over-clear": {
+    "colors": [
+      "#eaeaea>#e2e2e2"
+    ]
+  },
+  "@sorted-over-clear+dark": {
+    "colors": []
+  }
+}

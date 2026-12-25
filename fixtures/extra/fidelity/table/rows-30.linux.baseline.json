@@ -1,0 +1,35 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@full-table": {
+    "colors": []
+  },
+  "@full-table-close": {
+    "colors": []
+  },
+  "@full-table-close+dark": {
+    "colors": []
+  },
+  "@full-table+dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@table-focus": {
+    "colors": []
+  },
+  "@table-focus+dark": {
+    "colors": []
+  },
+  "@table-hover": {
+    "colors": []
+  },
+  "@table-hover+dark": {
+    "colors": []
+  }
+}

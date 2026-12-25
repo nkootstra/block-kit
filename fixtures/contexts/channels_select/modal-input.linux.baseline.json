@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@focus-submit-1": {
+    "colors": []
+  },
+  "@focus-submit-1+dark": {
+    "colors": []
+  },
+  "@hover-submit-1": {
+    "colors": []
+  },
+  "@hover-submit-1+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  }
+}
