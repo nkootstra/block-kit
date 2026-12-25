@@ -548,6 +548,21 @@
   border-radius: 1000px;
 }
 
+/* A person the lookup didn't find, in the field and in a chip: Slack's `c-missing_text--non-existent`,
+   an empty outline, with nothing in the avatar's place (extra/fidelity/users-select/long-content@dark,
+   multi-users-select/initial-value). */
+.sbk-select__skeleton--missing
+  :is(.sbk-select__skeleton-avatar, .sbk-select__chip-skeleton-avatar) {
+  background: none;
+}
+
+.sbk-select__skeleton--missing .sbk-select__skeleton-name::before,
+.sbk-select__skeleton--missing .sbk-select__chip-text > .sbk-select__chip-skeleton-name {
+  box-sizing: border-box;
+  background: none;
+  border: 1px solid var(--sbk-missing-border);
+}
+
 /* Slack's `c-token_channel`: the 18px hash or lock, 2px before the name. */
 .sbk-select__chip-icon {
   flex: 0 0 18px;

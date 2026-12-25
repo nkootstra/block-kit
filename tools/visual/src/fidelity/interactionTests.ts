@@ -63,6 +63,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "status icon drawings": [
     { components: ["plan", "task_card"], states: ["default"], facts: ["styles"] },
   ],
+  "alert colors": [{ components: ["alert"], states: ["default"], facts: ["styles"], themes: BOTH }],
   "alert icon drawings": [{ components: ["alert"], states: ["default"], facts: ["styles"] }],
   "data table and caret icon drawings": [
     {
@@ -148,6 +149,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "the card of a citation": [
     { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
+  ],
+  "a message of only emoji": [
+    { components: ["rich_text.emoji"], states: ["default"], facts: ["styles"] },
   ],
   "the weight of bold text": [
     { components: ["markdown", "card"], states: ["mixed"], facts: ["styles"] },

@@ -10,7 +10,7 @@ import type {
 } from "@slack/types";
 import { DateText } from "../DateText";
 import { formatSlackDate } from "../parser";
-import { Fragment, type HTMLAttributes, type ReactNode, useState } from "react";
+import { Fragment, type HTMLAttributes, type ReactElement, type ReactNode, useState } from "react";
 import { useBlockKitConfig } from "../context";
 import { Emoji } from "../emoji";
 import { skinToneOf } from "../emoji/lookup";
@@ -102,7 +102,7 @@ export interface RenderCtx {
   timeZone?: string | undefined;
   /** Highlights part of the text an element shows, which starts `from` characters into it. */
   mark?: (text: string, from: number) => ReactNode;
-  /** Whether links go without the card that shows their address, as in the rich text input. */
+  /** Whether links and citations go without their card, as in the rich text input. */
   withoutLinkCards?: boolean;
 }
 
@@ -638,21 +638,27 @@ export function renderLeaf(
       const at = shown.indexOf(CITATION_DOT);
       const part = (from: number, to?: number) =>
         ctx.mark ? ctx.mark(shown.slice(from, to), from) : shown.slice(from, to);
-      content = (
+      const link = (describedBy?: string) => (
+        <Link
+          className="sbk-link sbk-rich-text__citation"
+          href={el.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...(describedBy && { "aria-describedby": describedBy })}
+        >
+          <span className="sbk-rich-text__citation-contents">
+            <b>{part(0, at)}</b>
+            {part(at, at + CITATION_DOT.length)}
+            <LinkIcon />
+            {part(at + CITATION_DOT.length)}
+          </span>
+        </Link>
+      );
+      content = ctx.withoutLinkCards ? (
+        link()
+      ) : (
         <CitationHoverCard url={el.url} details={el.details}>
-          <Link
-            className="sbk-link sbk-rich-text__citation"
-            href={el.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="sbk-rich-text__citation-contents">
-              <b>{part(0, at)}</b>
-              {part(at, at + CITATION_DOT.length)}
-              <LinkIcon />
-              {part(at + CITATION_DOT.length)}
-            </span>
-          </Link>
+          {link}
         </CitationHoverCard>
       );
       break;
@@ -677,12 +683,13 @@ function CitationHoverCard({
 }: {
   url: unknown;
   details: unknown;
-  children: ReactNode;
+  /** Draws the link, which the open card describes. */
+  children: (describedBy?: string) => ReactElement;
 }) {
   const given = (details && typeof details === "object" ? details : {}) as Record<string, unknown>;
   const title = asString(given.title);
   const snippet = asString(given.snippet);
-  if (!title || !snippet) return children;
+  if (!title || !snippet) return children();
   return (
     <HoverCard
       className="sbk-citation-card"
@@ -699,7 +706,7 @@ function CitationHoverCard({
         </>
       }
     >
-      <span>{children}</span>
+      {(describedBy) => <span>{children(describedBy)}</span>}
     </HoverCard>
   );
 }

@@ -94,7 +94,8 @@ renders nothing. A series value matches its category by `label`, then by positio
 value either way leaves that cell empty in **View as table** and the download.
 
 An area chart draws every series' fill first and the lines on top, as Slack does, so one series'
-fill never covers another's line.
+fill never covers another's line. The series with the highest value comes first, so a lower one stays in
+view on top of it. The legend and the colors keep the order of the payload.
 
 `y_label` is turned on its side along the left edge, reading upward. It stays on one line, centered
 on the plot, even when it's longer than the plot is tall, as in Slack.

@@ -48,10 +48,13 @@
   }
 }
 
+/* On the baseline the line would be 5.5px taller than the emoji (catalog/rich-text/emoji). */
 .sbk-rich-text__jumbo-emoji {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  column-gap: 4px;
+  vertical-align: top;
 }
 
 .sbk-rich-text__quote {

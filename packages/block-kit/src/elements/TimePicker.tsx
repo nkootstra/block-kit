@@ -122,7 +122,8 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   const [query, setQuery] = useState("");
   // Where the time may be left empty, Slack leads the list with "Clear selection" once a time is
   // chosen, until something else is typed.
-  const showClear = clearable && time !== undefined && (query === "" || query === formatTime(time));
+  const showClear =
+    clearable && time !== undefined && (query.trim() === "" || query === formatTime(time));
   const rows = [...(showClear ? [CLEAR] : []), ...TIMES];
   const combo = useCombobox({
     query,
@@ -132,6 +133,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     // the first ArrowDown goes to the top (extra/actions/timepicker-on-the-hour@keyboard).
     initialIndex: -1,
     wheelClears: true,
+    enterOpens: true,
     onChoose: (i) => {
       const row = rows[i];
       if (row === CLEAR) clear();
@@ -149,10 +151,11 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
   useChosenInView(combo.open, listRef);
 
   // Reopened, Slack's field holds the chosen time as text, selected, so typing replaces it. The
-  // text is selected once it's in the field, a render after the query is set.
+  // text is selected once it's in the field, a render after the query is set. A key typed in the closed
+  // field has replaced the time already (contexts/timepicker/actions@space-opens).
   const selectOnOpen = useRef(false);
   useEffect(() => {
-    if (!combo.open || !time) return;
+    if (!combo.open || !time || combo.wasEdited()) return;
     selectOnOpen.current = true;
     setQuery(formatTime(time));
     // eslint-disable-next-line react-hooks/exhaustive-deps

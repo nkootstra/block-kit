@@ -47,6 +47,38 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // catalog/rich-text/emoji: Slack aligns them to the top of their line.
+  describe("a message of only emoji", () => {
+    const height = async (count: number) => {
+      const emoji = { type: "emoji", name: "basketball" };
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "rich_text",
+            elements: [
+              { type: "rich_text_section", elements: Array.from({ length: count }, () => emoji) },
+            ],
+          },
+        ],
+      });
+      return page.locator(".sbk-rich-text__section").evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        overflow: el.scrollWidth - el.clientWidth,
+        sizes: [
+          ...new Set([...el.querySelectorAll("img")].map((img) => `${img.width}x${img.height}`)),
+        ],
+      }));
+    };
+
+    it("is as tall as the emoji", async () => {
+      expect(await height(3)).toEqual({ height: 32, overflow: 0, sizes: ["32x32"] });
+    });
+
+    it("goes on to a second line", async () => {
+      expect(await height(20)).toEqual({ height: 64, overflow: 0, sizes: ["32x32"] });
+    });
+  });
+
   describe("copied text", () => {
     /** What a reader copies of a block, without the indent Firefox gives a quote or a list item. */
     const copied = async (block: object) => {
