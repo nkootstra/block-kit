@@ -425,7 +425,7 @@
 .sbk-data-table__sort-separator::before {
   content: "";
   display: block;
-  border-top: 1px solid var(--sbk-menu-separator);
+  border-top: 1px solid var(--sbk-outline-ter);
 }
 
 .sbk-data-table__col-label {
