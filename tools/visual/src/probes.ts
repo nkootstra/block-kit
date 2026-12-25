@@ -326,6 +326,9 @@ export async function runStep(page: Page, step: Step): Promise<void> {
   else if ("type" in step) await page.keyboard.type(step.type);
   else {
     const el = await locate(page, "hover" in step ? step.hover : step.click);
+    // capture.js brings the control into view as little as it can before pointing at it; Playwright's
+    // own scroll goes further (catalog/data-visualization/area-multi-series@menu+mobile).
+    await el.evaluate((node) => node.scrollIntoView({ block: "nearest", inline: "nearest" }));
     await reveal(el);
     if ("hover" in step) return el.hover();
     // Playwright waits until an aria-disabled control is enabled again; the Builder got a real press.
