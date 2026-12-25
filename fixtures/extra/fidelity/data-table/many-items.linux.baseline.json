@@ -16,9 +16,7 @@
     "sizes": []
   },
   "@second-page": {
-    "colors": [
-      "#006e51>#007a5a"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@second-page+dark": {

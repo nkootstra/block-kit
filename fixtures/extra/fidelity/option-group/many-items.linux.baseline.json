@@ -16,21 +16,15 @@
     "sizes": []
   },
   "@open": {
-    "colors": [
-      "#e4e4e4>#dddddd"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@open-field-1": {
-    "colors": [
-      "#e4e4e4>#dddddd"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@open-field-1+mobile": {
-    "colors": [
-      "#e4e4e4>#dddddd"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@open-field-1+mobile+dark": {

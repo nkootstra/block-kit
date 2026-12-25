@@ -28,10 +28,7 @@
     "sizes": []
   },
   "@hover-overflow-1+mobile": {
-    "colors": [
-      "#a1a1a2>#b2b2b3",
-      "#aaaaab>#b2b2b3"
-    ],
+    "colors": [],
     "sizes": []
   },
   "@mobile": {
