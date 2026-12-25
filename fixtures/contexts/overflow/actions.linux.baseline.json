@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open-hover-menuitem-2": {
+    "colors": []
+  },
+  "@open-hover-menuitem-2+dark": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  }
+}

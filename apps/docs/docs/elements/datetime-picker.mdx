@@ -35,15 +35,16 @@ section accessory or in App Home.
 />
 
 The date field is the [date picker](/elements/date-picker)'s field: it opens the same calendar,
-takes a typed date, and selects its date when tabbed into. The time field opens the same hourly
-list as the [time picker](/elements/time-picker), typeable for a time off the hour, and shows the
-same focus ring while it has focus (red while an input block shows an error, on both fields). As
-in Slack, tabbing into it shows no highlight over the chosen time. It opens with the chosen time
+takes a typed date, and selects its date when tabbed into. The time field opens the same hourly list
+as the [time picker](/elements/time-picker), typeable for a time off the hour, and shows the same
+focus ring while it has focus (red while an input block shows an error, on both fields). As in
+Slack, tabbing into it shows no highlight over the chosen time. It opens with the chosen time
 scrolled into view and nothing highlighted, as in Slack, so the first ArrowDown goes to the top row:
-"Clear selection" when that's offered, else 12:00 AM. Reopened, the field holds the chosen time as
-selected text, so typing replaces it. As in Slack, screen readers call the time
-field "Date and time Time", or the input block's label followed by "Time" (for example "When to
-meet Time"). The date field is "Date", in a group named the same way ("When to meet Date").
+"Clear selection" when that's offered, else 12:00 AM. A clicked time leaves nothing focused; one
+picked with Enter leaves the field focused. Reopened, the field holds the chosen time as selected
+text, so typing replaces it. As in Slack, screen readers call the time field "Date and time Time",
+or the input block's label followed by "Time" (for example "When to meet Time"). The date field is
+"Date", in a group named the same way ("When to meet Date").
 
 In a message too narrow for both fields, such as on a phone, the time field moves under the date
 field and each takes the full width, as in Slack.
@@ -69,7 +70,8 @@ field and each takes the full width, as in Slack.
     },
     confirm: {
       type: "ConfirmationDialog",
-      description: "A confirmation dialog shown before a picked date or time takes effect.",
+      description:
+        "Accepted and sent back in the action, but no dialog appears, as in Slack. See [With a confirm](#with-a-confirm).",
     },
     focus_on_load: {
       type: "boolean",
@@ -145,7 +147,11 @@ fills the date with today. As in Slack, the date field calls today "Today" and t
   }}
 />
 
-### With a confirmation dialog
+### With a confirm
+
+Slack's docs describe a dialog that appears after a time is selected, but Slack shows none: in Block Kit
+Builder, on 25 December 2026, a picked date or time was sent at once, in a message and in a modal. Ours
+does the same. To ask first, open a modal from your handler before you act on the value.
 
 <Preview
   actions
@@ -171,7 +177,7 @@ fills the date with today. As in Slack, the date field calls today "Today" and t
   }}
 />
 
-The dialog appears after the user picks a date or a time, before the new value takes effect.
+The action carries the `confirm` object, except in an `input` block.
 
 ## Interactivity
 

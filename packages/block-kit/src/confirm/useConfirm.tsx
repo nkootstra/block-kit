@@ -5,16 +5,24 @@ import { useCloseWhenDisabled } from "../elements/disabled";
 import { useInInputBlock } from "../elements/inputBlockContext";
 
 /**
+ * What the action of an element with a `confirm` sends back: the object, but in an `input` block
+ * nothing. Recorded for a static select, a date picker and a date-time picker in a modal
+ * (extra/modal/input-confirm, datetime-confirm); inferred for the others, and for input blocks of a
+ * message or App Home.
+ */
+export function useConfirmEcho(confirm: ConfirmationDialog | undefined) {
+  const inInputBlock = useInInputBlock();
+  return confirm && !inInputBlock ? { confirm } : {};
+}
+
+/**
  * Wires up a confirm-before-acting flow for an element's `confirm` object. `ask()` resolves
  * `true` immediately when there is no `confirm` object; otherwise it opens the dialog and
  * resolves once the user picks confirm or deny. Render the returned `dialog` next to the
  * element so it can appear when open. An open dialog keeps the texts it was opened with: the answer
  * goes to the element that was pressed, also when an update puts another one in its place meanwhile.
  * `closed()` resolves once the answered dialog is gone and has handed back the focus, for an element
- * that moves the focus itself. `echo` is what the element's action sends back: the `confirm`, but in an
- * `input` block nothing. Recorded for a static select, a date picker and a date-time picker
- * (extra/modal/input-confirm, datetime-confirm) in a modal; inferred for the others, and for input
- * blocks of a message or App Home.
+ * that moves the focus itself. `echo` is `useConfirmEcho`'s.
  */
 export function useConfirm(confirm: ConfirmationDialog | undefined) {
   const [open, setOpen] = useState<{
@@ -57,8 +65,7 @@ export function useConfirm(confirm: ConfirmationDialog | undefined) {
     />
   ) : null;
 
-  const inInputBlock = useInInputBlock();
-  const echo = confirm && !inInputBlock ? { confirm } : {};
+  const echo = useConfirmEcho(confirm);
 
   return { ask, closed, dialog, echo };
 }

@@ -1,0 +1,24 @@
+{
+  "": {
+    "colors": [
+      "#f3f3f3>#efefef"
+    ]
+  },
+  "@dark": {
+    "colors": [
+      "#212428>#282b2f",
+      "#626467>#56595c"
+    ]
+  },
+  "@link-hovered": {
+    "colors": [
+      "#f3f3f3>#efefef"
+    ]
+  },
+  "@link-hovered+dark": {
+    "colors": [
+      "#212428>#282b2f",
+      "#626467>#56595c"
+    ]
+  }
+}

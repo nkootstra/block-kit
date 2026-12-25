@@ -17,6 +17,8 @@ import { fixtureSentences, foreignBlocks, foreignState, foreignText, missingText
 import { FIXTURES } from "./paths";
 
 const LOCK_SUFFIX = ".lock.json";
+/** What the name of a fixture's baseline ends with, after its platform (fixtureBaseline.ts). */
+export const FIXTURE_BASELINE_SUFFIX = ".baseline.json";
 
 export interface LockEntry {
   /** sha256 of the payload's content, see hashPayload(). */
@@ -57,9 +59,16 @@ export function payloadName(reference: string): string {
  * JSON files that sit next to a fixture without being one: `<fixture>@<interaction>.actions.json`,
  * payloads recorded in Block Kit Builder's Actions Preview; `<fixture>@<probe>.probe.json`, a
  * behaviour probe's steps; `<fixture>@<probe>.behaviour.json`, what Slack did (probes.ts);
- * `<fixture>.lock.json`, the lock of its references.
+ * `<fixture>.lock.json`, the lock of its references; `<fixture>.<platform>.baseline.json`, its known
+ * differences (fixtureBaseline.ts).
  */
-export const SIDECARS = [".actions.json", ".probe.json", ".behaviour.json", LOCK_SUFFIX];
+export const SIDECARS = [
+  ".actions.json",
+  ".probe.json",
+  ".behaviour.json",
+  LOCK_SUFFIX,
+  FIXTURE_BASELINE_SUFFIX,
+];
 
 /**
  * Whether a JSON file under fixtures/ (its path relative to it) is a fixture payload. Files at the
@@ -201,11 +210,15 @@ function unscrolled(name: string, html: string): boolean {
 function leftScrolled(name: string, html: string): boolean {
   if (parseReferenceName(name).interaction) return false;
   const meta = metaJson(html);
-  const { scrollers = [], hiddenScrollers = [] } = (meta ? JSON.parse(meta) : {}) as Record<
-    string,
-    { scrollLeft: number }[]
-  >;
-  return [...scrollers, ...hiddenScrollers].some((s) => s.scrollLeft !== 0);
+  const {
+    scrollers = [],
+    hiddenScrollers = [],
+    scrolledDown = [],
+  } = (meta ? JSON.parse(meta) : {}) as Record<string, { scrollLeft: number }[]>;
+  // Only what is scrolled down is in `scrolledDown`.
+  return (
+    scrolledDown.length > 0 || [...scrollers, ...hiddenScrollers].some((s) => s.scrollLeft !== 0)
+  );
 }
 
 export function verify(

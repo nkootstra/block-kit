@@ -1,0 +1,26 @@
+{
+  "": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@focus-checkbox-1+dark": {
+    "colors": []
+  },
+  "@focus-checkbox-1+mobile": {
+    "colors": []
+  },
+  "@hover-checkbox-1+dark": {
+    "colors": []
+  },
+  "@hover-checkbox-1+mobile": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  }
+}

@@ -26,6 +26,8 @@ If you have ten minutes, check these first:
   [one message or view](#an-actions-state-holds-only-its-own-message-or-view), no longer of all of them.
   Values of [blocks an update removed](#values-of-blocks-an-update-removed-are-no-longer-sent) are no longer
   sent, so a modal with steps can lose the answers of earlier ones without a sign.
+- **A `confirm` on a `datetimepicker`:** it
+  [no longer asks](#a-date-time-pickers-confirm-no-longer-asks), so the value is sent at once.
 - **`disabled: true` in your payloads:** those elements
   [no longer send an action](#elements-with-disabled-true-are-disabled).
 - **Slack files:** `resolvers.slackFile` should return an image
@@ -219,6 +221,14 @@ When you update a view or message, an element now keeps what the user entered on
 `block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
 keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
 If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
+
+#### A date-time picker's `confirm` no longer asks
+
+A [`datetimepicker`](/elements/datetime-picker) with a `confirm` now sends a picked date or time at once, in a
+message and in a modal. Until now it showed the dialog first. Slack's docs describe that dialog, but Slack
+shows none (Block Kit Builder, 25 December 2026). If your app relied on the question, ask it yourself before
+you act on the value, for example in a modal. In the [testing helpers](/guides/testing), `{ confirm: false }`
+no longer holds the value back.
 
 #### Message times follow the provider's timeZone
 
@@ -488,6 +498,8 @@ from the stylesheet.
 "Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
 `--sbk-code-text`, and its highlight from `--sbk-danger`.
 
+The edge of an open select or time list now takes its color from `--sbk-outline-ter` too.
+
 The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
 other outline button, and its background on hover from `--sbk-button-hover-bg`.
 
@@ -496,6 +508,12 @@ other outline button, and its background on hover from `--sbk-button-hover-bg`.
 A rich text `tag` is now drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg`
 and `--sbk-tag-text` still set the colors of a blue tag, and each other color has
 [properties of its own](/guides/theming).
+
+#### Code has its own background
+
+Inline code and code blocks without a language now have the same background everywhere: `#f8f8f8`, and
+`#1a1d21` in the dark theme, as in Slack. It was a faint tint over what lay behind it. If you set `--sbk-bg` or
+draw messages on a color of your own, set `--sbk-code-bg` too.
 
 #### A data table's page arrows are no longer `disabled`
 
@@ -577,6 +595,12 @@ together on one line. Each part now has its own line, so a task can be taller. I
 red (`rgb(192, 19, 67)` in the light theme) instead of gray, and a link in a plan's task is underlined,
 as in a `rich_text` block. If your CSS styles
 links in a task by `.sbk-rtmini__link`, use `.sbk-link`.
+
+#### The edge of a dialog no longer follows `--sbk-border`
+
+The thin edge around a modal and a confirm dialog now takes its color from `--sbk-dialog-ring`, as that of
+the select dialog did. In dark it has Slack's value; in light nothing changes. If you set `--sbk-border` to
+color it, set this property as well.
 
 #### Nested lists in a rich text input are indented
 
@@ -780,9 +804,8 @@ that look for the list behind the dialog, or pick again without opening it, need
 #### A date picker's calendar closes when its confirm dialog opens
 
 Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the
-calendar before the dialog asks, as in Slack. So does typing a date, there and in a
-`datetimepicker`. The calendar stays closed, with the old date, if the reader says no. Tests that
-pick again after a no need to open the calendar first.
+calendar before the dialog asks, as in Slack. So does typing a date. The calendar stays closed, with the
+old date, if the reader says no. Tests that pick again after a no need to open the calendar first.
 
 #### An error your app returned goes when its field changes
 

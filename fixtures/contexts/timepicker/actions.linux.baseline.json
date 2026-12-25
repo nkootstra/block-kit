@@ -1,0 +1,29 @@
+{
+  "": {
+    "colors": []
+  },
+  "@click-pick": {
+    "colors": []
+  },
+  "@dark": {
+    "colors": []
+  },
+  "@mobile": {
+    "colors": []
+  },
+  "@mobile+dark": {
+    "colors": []
+  },
+  "@open": {
+    "colors": []
+  },
+  "@open-hover-option-2": {
+    "colors": []
+  },
+  "@open-hover-option-2+dark": {
+    "colors": []
+  },
+  "@open+dark": {
+    "colors": []
+  }
+}
