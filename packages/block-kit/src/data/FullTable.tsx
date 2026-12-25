@@ -45,6 +45,8 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
     if (!el || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    // The table grows when an emoji's image loads.
+    if (scrollRef.current) observer.observe(scrollRef.current);
     return () => observer.disconnect();
   }, [measure]);
 
@@ -61,7 +63,8 @@ export function FullTable({ title, rows, cellStyle, onClose }: FullTableProps) {
       event.stopPropagation();
       onClose();
     } else if (event.key === "Tab") {
-      // As in Slack, Tab goes from the table to what its cells hold, the close button and back, and stays in the modal.
+      // As in Slack, Tab goes from the table to what its cells hold, the close button and back, and
+      // stays in the modal (extra/fidelity/table/rows-14-rich@full-table).
       event.preventDefault();
       const inCells = scrollRef.current?.querySelectorAll<HTMLElement>(CELL_STOPS) ?? [];
       const order = [scrollRef.current, ...inCells, closeRef.current];
