@@ -1,0 +1,57 @@
+{
+  "blocks": [
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/1",
+              "text": "Source 1",
+              "index": 1,
+              "details": {
+                "citation_type": "file",
+                "file_id": "F0123456789",
+                "descriptor": "Canvas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rich_text",
+      "elements": [
+        {
+          "type": "rich_text_section",
+          "elements": [
+            {
+              "type": "text",
+              "text": "See "
+            },
+            {
+              "type": "citation",
+              "url": "https://example.com/2",
+              "text": "Source 2",
+              "index": 2,
+              "details": {
+                "citation_type": "web",
+                "display_name": "example.com",
+                "title": "A cited page",
+                "snippet": "A snippet of the page"
+              },
+              "from_llm": true,
+              "is_slack_url": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

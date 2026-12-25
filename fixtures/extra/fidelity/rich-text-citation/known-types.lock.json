@@ -1,0 +1,52 @@
+{
+  "": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "8ff47224414dddb31067828a1a7f825b12832697993a1051c8633f03c21191d8",
+    "captured": "2026-12-25"
+  },
+  "@dark": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "cbfa02eb4f8367a84c928dae25d01ba383ecd61f30df69ece3732b9e1094a97d",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-1": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "875f34b56d4c9c18b4ebb16e9be1e451d05214eb2c3ddf8c8dca8b3c18495484",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-1+dark": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "2c7af94ee076d07cf9c272dac3562982496d5c2aafc3c3350958d7f6c513ec38",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-2": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "1c3a26e47de2e35bb0f95e0f79612fb0eb12f17fb7a87146f446f4f1a09edf44",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-2+dark": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "c2ffb6ff1541509926575d3a0b48e8e8fc5c5daaeec416651817fe0637ca8e80",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-3": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "41689d29d9a9356352b63ce59ddb411c39e6bdb337ef001670195b7f5c1725c0",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-3+dark": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "917a23a8bd25522a93bcda2dfe6cfbb8ce63ec80c6ecd286d40d1a76e283627d",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-4": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "0d32dd05697588c877a818e90ad3e6c700d0f92c24e85086d76682b02e9dea1b",
+    "captured": "2026-12-25"
+  },
+  "@hover-link-4+dark": {
+    "payload": "6d738424b807e9056a5df1ff62af32c236c69158b086882fd2c78d5f0f0e5d17",
+    "reference": "ca00a099493f36c7ff1693e86f765c631c2eaa36c0948c32bb23aa887205db58",
+    "captured": "2026-12-25"
+  }
+}
