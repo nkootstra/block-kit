@@ -73,7 +73,7 @@ export function AuthProvider({ block, blockId }: BlockProps) {
         )}
       </div>
       {element.type === "overflow" ? (
-        <Overflow element={element} blockId={blockId} />
+        <Overflow element={element} blockId={blockId} label={`More options for ${name}`} />
       ) : isConnected ? (
         <button
           type="button"
