@@ -12,7 +12,8 @@ export interface KnownDifference {
   until?: string;
 }
 
-const PEOPLE = /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick/;
+const PEOPLE =
+  /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick|all-selects@tab-down/;
 
 export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
