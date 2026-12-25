@@ -1030,6 +1030,11 @@ shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` s
 and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
 check them again.
 
+#### Mentions show the icon at their `icon_url`
+
+A rich text `attachment_mention` with an `icon_url` is now a blue pill with that icon; it was an underlined
+link. A `work_object_mention` shows its `icon_url` before the icon `resolvers.app` gives.
+
 #### A markdown block takes away the space between blocks
 
 A message or view with a [`markdown`](/blocks/markdown) block has less space between all its blocks,

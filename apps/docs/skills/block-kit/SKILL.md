@@ -152,8 +152,9 @@ Rich text elements that point at something only Slack can look up have no resolv
 `workflow_mention`, `message_mention`, `file`, `canvas` or `list_record` shows Slack's pill for
 something the viewer can't open ("Deleted workflow", "Private message", "Hidden file", "Private
 canvas", "Private list"), whatever
-its `text`; a `work_object_mention` (behind its app's icon from `app: (id) => ({ iconUrl })`, a
-placeholder square without it) and an `attachment_mention` show their `text` linked to `url`,
+its `text`; a `work_object_mention` (behind its `icon_url`, or its app's icon from
+`app: (id) => ({ iconUrl })`, or a placeholder square) and an `attachment_mention` (a pill behind its
+`icon_url`, or a plain link) show their `text` linked to `url`,
 a `citation` shows Slack's chip, its `index` and `details.display_name` linked to `url` (and, with both
 `details.title` and `details.snippet`, a card with them and the host under the pointer), and a
 `team` mention draws nothing, as in Slack. A `link` with `truncated: true` is drawn as a blue chip with

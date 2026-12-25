@@ -292,6 +292,36 @@ inEachEngine((engine, harness) => {
           .evaluate((el) => getComputedStyle(el).textDecorationLine);
         expect(drawn).toBe(line);
       });
+
+    // extra/rich-text/mention-details, light and dark
+    for (const [theme, tint] of [
+      ["light", "rgba(54, 197, 240, 0.13)"],
+      ["dark", "rgba(3, 102, 150, 0.25)"],
+    ] as const)
+      it(`draws one with an icon as a blue chip behind it (${theme})`, async () => {
+        const page = await harness.open({
+          ...(await fixture("extra/rich-text/mention-details")),
+          theme,
+        });
+        await settle(page);
+        const chips = await page.$$eval(".sbk-rich-text__slug:has(img)", (els) =>
+          els.map((el) => {
+            const chip = getComputedStyle(el);
+            const icon = getComputedStyle(el.querySelector("img")!);
+            return [
+              el.textContent,
+              [chip.backgroundColor, chip.padding, chip.borderRadius],
+              [icon.width, icon.height, icon.marginRight, icon.borderRadius],
+              getComputedStyle(el.closest("a")!).textDecorationLine,
+            ];
+          }),
+        );
+        const look = [[tint, "1px 2px", "2px"], ["16px", "16px", "4px", "2px"], "none"];
+        expect(chips).toEqual([
+          ["An attachment", ...look],
+          ["A work object", ...look],
+        ]);
+      });
   });
 
   // extra/fidelity/rich-text-rich-text-preformatted/mixed: a bordered block sits 13px into its
