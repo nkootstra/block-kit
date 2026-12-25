@@ -1,0 +1,30 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@pick+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  }
+}

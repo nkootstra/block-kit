@@ -95,7 +95,7 @@ function namedRefs(meta: Record<string, unknown>, body: string): Set<string> {
   const refs = new Set([...keys(meta.motion), ...keys(meta.stateStyles)]);
   for (const ref of Object.values((meta.targets ?? {}) as Record<string, unknown>))
     refs.add(String(ref));
-  for (const list of [meta.scrollers, meta.hiddenScrollers])
+  for (const list of [meta.scrollers, meta.hiddenScrollers, meta.scrolledDown])
     if (Array.isArray(list)) for (const s of list as { ref?: unknown }[]) refs.add(String(s.ref));
   for (const [, ref] of body.matchAll(/\[data-ref="(\d+)"\]/g)) refs.add(ref!);
   return refs;
@@ -141,7 +141,7 @@ export function rendering(html: string): Rendering {
   if (meta.motion) meta.motion = relabel(meta.motion);
   if (meta.stateStyles) meta.stateStyles = relabel(meta.stateStyles);
   if (meta.targets) meta.targets = Object.keys(meta.targets as Record<string, unknown>).toSorted();
-  for (const key of ["scrollers", "hiddenScrollers"])
+  for (const key of ["scrollers", "hiddenScrollers", "scrolledDown"])
     if (Array.isArray(meta[key]))
       meta[key] = (meta[key] as { ref?: unknown }[]).map((s) => ({
         ...s,
