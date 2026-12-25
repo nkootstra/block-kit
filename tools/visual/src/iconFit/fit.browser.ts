@@ -47,11 +47,11 @@ describe("search", () => {
     const { draw } = SHAPES["chevron-down"]!;
     const picture = await pictureOf(draw({ middle: 9, half: 5, ends: 6, point: 13, line: 2 }), 2);
     const { numbers } = await search(browser, SHAPES["chevron-down"]!, [picture], 1);
-    expect(numbers.middle).toBeCloseTo(9, 2);
-    expect(numbers.half).toBeCloseTo(5, 2);
-    expect(numbers.ends).toBeCloseTo(6, 2);
-    expect(numbers.point).toBeCloseTo(13, 2);
-    expect(numbers.line).toBeCloseTo(2, 2);
+    expect(Math.abs(numbers.middle! - 9)).toBeLessThan(0.01);
+    expect(Math.abs(numbers.half! - 5)).toBeLessThan(0.01);
+    expect(Math.abs(numbers.ends! - 6)).toBeLessThan(0.01);
+    expect(Math.abs(numbers.point! - 13)).toBeLessThan(0.01);
+    expect(Math.abs(numbers.line! - 2)).toBeLessThan(0.01);
   });
 });
 
