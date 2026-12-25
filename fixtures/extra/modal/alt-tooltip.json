@@ -1,0 +1,40 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Pictures"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Close"
+  },
+  "blocks": [
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Start"
+          },
+          "action_id": "start"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/laptop-icon.4575d6fc.png",
+      "alt_text": "A laptop"
+    },
+    {
+      "type": "image",
+      "image_url": "https://cdn.block-kit.dev/samples/cat.da842b96.jpg",
+      "alt_text": "A cat looking up",
+      "title": {
+        "type": "plain_text",
+        "text": "Whiskers"
+      }
+    }
+  ]
+}

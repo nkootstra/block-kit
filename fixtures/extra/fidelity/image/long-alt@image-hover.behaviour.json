@@ -1,0 +1,87 @@
+{
+  "steps": [
+    {
+      "hover": {
+        "role": "link",
+        "name": ""
+      }
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "tooltip-over-image"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      }
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop on a wooden desk next to a cup of coffee, a notebook with a list of thi",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop on a wooden desk next to a cup of coffee, a notebook with a list of thi",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": null,
+      "layers": [
+        {
+          "kind": "popover",
+          "role": null,
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": "A laptop on a wooden desk next to a cup of coffee, a notebook with a list of thi",
+      "busy": false,
+      "controls": {
+        "expand-1": {
+          "expanded": "true"
+        }
+      },
+      "action": null
+    }
+  ]
+}
