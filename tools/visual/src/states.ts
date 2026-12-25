@@ -497,19 +497,21 @@ export function inputState({ input, target }: InputState): State {
   return {
     ours: async (p) => {
       const el = await ourTarget(p, target);
-      // capture.js brings the control into view (`nearest`) when it asks for the Tab, so a control
-      // a scroller hides (a chart's menu button in a narrow message) is focused scrolled into view
-      // (catalog/data-visualization/area-multi-series@focus-menu-1+mobile).
-      await el.evaluate((node) =>
-        (node as Element).scrollIntoView({ block: "nearest", inline: "nearest" }),
-      );
+      // As capture.js does, the browser scrolls to what takes focus, from an unscrolled page: a
+      // control a container cuts off (a chart's menu button in a narrow message) ends up where a
+      // user's Tab puts it (catalog/data-visualization/area-multi-series@focus-menu-1+mobile). The
+      // Tab below can scroll to the control after it, and focusing what already has focus scrolls
+      // nothing.
       const focus = () =>
         el.evaluate((node) => {
           const FOCUSABLE =
             'input, textarea, select, button, a[href], [tabindex], [contenteditable="true"]';
           const el = node as Element;
           const into = el.matches(FOCUSABLE) ? el : (el.querySelector(FOCUSABLE) ?? el);
-          (into as HTMLElement).focus({ preventScroll: true });
+          for (const e of document.querySelectorAll("*"))
+            if (e.scrollLeft || e.scrollTop) e.scrollTo({ left: 0, top: 0, behavior: "instant" });
+          if (document.activeElement === into) (into as HTMLElement).blur();
+          (into as HTMLElement).focus();
         });
       await focus();
       if (await keyboardFocused(el)) return;
