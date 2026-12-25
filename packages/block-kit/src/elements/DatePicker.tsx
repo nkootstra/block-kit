@@ -38,7 +38,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
   const medium = useMediumField();
   const inInputBlock = useInInputBlock();
   const clearable = useInClearableInput();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   // A malformed initial_date is left out, as any field of the wrong shape is: the field starts empty.
   const initialDate = isoDateValue(element.initial_date);
   const [date, setDate] = useState<string | undefined>(initialDate);
@@ -88,7 +88,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
       selected_date: next,
       // Slack echoes the element's initial_date back in the action, but not its placeholder.
       ...(initialDate !== undefined ? { initial_date: initialDate } : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 
@@ -103,7 +103,7 @@ export function DatePicker({ element, blockId }: ElementProps<Datepicker>) {
       block_id: blockId,
       selected_date: null,
       ...(initialDate !== undefined ? { initial_date: initialDate } : {}),
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   }
 

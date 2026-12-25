@@ -17,7 +17,7 @@ function sameOption(a: Option, b: Option) {
 
 export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>) {
   const { setValue, dispatch } = useBlockKitConfig();
-  const { ask, dialog } = useConfirm(element.confirm);
+  const { ask, dialog, echo } = useConfirm(element.confirm);
   const [selected, setSelected] = useState<Option[]>(() =>
     objectsIn<Option>(element.initial_options),
   );
@@ -49,7 +49,7 @@ export function Checkboxes({ element, blockId }: ElementProps<CheckboxesElement>
       block_id: blockId,
       selected_options: next,
       // Slack echoes the confirm dialog back in the action, as for a button.
-      ...(element.confirm ? { confirm: element.confirm } : {}),
+      ...echo,
     });
   };
 
