@@ -280,9 +280,10 @@ text-run check (`src/textRuns.ts`):
 2. Runs are matched in order by their text, with a longest common subsequence, so a run only one
    side has doesn't shift the rest.
 3. Each pair is compared by position and width (±0.5px; a height also by the whole pixel the
-   browser paints the text on, which can be one apart where the layout is half a pixel apart, but not in an element with a
-   transform, which Chromium moves after it chose the pixel), font
-   size, weight and style, and color as painted: the color, faded by the opacity of the element and
+   browser paints the text on, which can be one apart where the layout is half a pixel apart, but not
+   in an `<svg>`, nor where a transform turns, scales or moves the text by part of a pixel up or
+   down, is announced by `will-change` or animates: there Chromium chooses the pixel before it moves
+   the text), font size, weight and style, and color as painted: the color, faded by the opacity of the element and
    its ancestors, blended over the backgrounds behind it, which fade along with their own elements. `rgba(29, 28, 29, 0.7)` on white and
    `#616061` count as the same color.
 

@@ -161,21 +161,53 @@ export function collectTextRuns(selector: string): TextRun[] {
     return (parse(fill)?.[3] ?? 0) > 0 ? fill : style.color;
   };
 
+  // Whether an element with these styles moves by a part of a pixel up or down, turns or scales.
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const movesOffPixel = (s: CSSStyleDeclaration): boolean => {
+    const { a, b, c, d, f, is2D } = new DOMMatrix(s.transform);
+    const straight = is2D && a === 1 && b === 0 && c === 0 && d === 1;
+    return (
+      !(straight && Number.isInteger(f)) ||
+      // "none", "<x>" or "<x> <y>"; a percentage down isn't resolved here and counts as a part.
+      !/^(none|\S+( -?\d+px)?)$/.test(s.translate) ||
+      !/^(none|1)$/.test(s.scale) ||
+      !/^(none|0deg)$/.test(s.rotate)
+    );
+  };
+
+  // Whether Chromium may place the text in an element apart from the page around it: a transform
+  // that is announced, runs, or was left by an animation (which can read as "none").
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
+  const paintsApart = (el: Element, s: CSSStyleDeclaration): boolean =>
+    /transform|scale|rotate/.test(s.willChange) ||
+    el
+      .getAnimations()
+      .some(
+        ({ effect }) =>
+          effect instanceof KeyframeEffect &&
+          effect
+            .getKeyframes()
+            .some((frame) =>
+              ["transform", "translate", "scale", "rotate"].some((prop) => prop in frame),
+            ),
+      );
+
   // Chromium paints a line of text on a whole pixel, half a pixel rounded up. Both sides' roots start
   // at the same fraction of a pixel (subpixel.ts alignRoot), so the difference is a whole number. It
-  // puts an element with a transform on a whole pixel before it moves it, so there the place says
-  // nothing about the pixel.
+  // puts an element with a transform on a whole pixel before it moves it, and an <svg> before the
+  // text in it, so there the place says nothing about the pixel, unless the move is a whole number
+  // of pixels up or down.
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- page.evaluate only sends this function
   const placeOf = (rect: DOMRect, el: Element, own: CSSStyleDeclaration = getComputedStyle(el)) => {
-    let moved = own.transform !== "none";
-    for (let e: Element | null = el; e && !moved; e = e.parentElement) {
+    let unknown = movesOffPixel(own);
+    for (let e: Element | null = el; e && !unknown; e = e.parentElement) {
       const s = getComputedStyle(e);
-      moved = [s.transform, s.translate, s.scale, s.rotate].some((value) => value !== "none");
+      unknown = e instanceof SVGElement || movesOffPixel(s) || paintsApart(e, s);
     }
     return {
       x: rect.x - origin.x,
       y: rect.y - origin.y,
-      ...(!moved && { paintedY: Math.round(rect.y) - origin.y }),
+      ...(!unknown && { paintedY: Math.round(rect.y) - origin.y }),
     };
   };
 

@@ -174,6 +174,65 @@ describe("collectTextRuns", () => {
       },
     );
 
+    // The same text a quarter of a pixel lower, in a box at a quarter: 0.25 rounds down, 0.5 up.
+    const quarterLower = async (html: (inner: number) => string) => {
+      const sides = [];
+      for (const inner of [10, 10.25]) {
+        await page.setContent(
+          `${SHEET}<style>@keyframes grow{from{transform:scale(0.95)}to{transform:none}}</style><body style="margin:0;background:#fff"><div id="root">${html(inner)}</div></body>`,
+        );
+        await page.evaluate(async () => {
+          await Promise.all([...document.fonts].map((font) => font.load()));
+          await Promise.all(document.getAnimations().map((animation) => animation.finished));
+        });
+        const { data, width } = PNG.sync.read(
+          await page.screenshot({ clip: { x: 0, y: 0, width: 100, height: 80 } }),
+        );
+        const dark = data.findIndex((value, i) => i % 4 === 0 && value < 120);
+        sides.push({
+          runs: await page.evaluate(collectTextRuns, "#root"),
+          painted: Math.floor(dark / 4 / width),
+        });
+      }
+      const [slack, ours] = sides as [(typeof sides)[0], (typeof sides)[0]];
+      expect(Math.round(ours.runs[0]!.y) - Math.round(slack.runs[0]!.y)).toBe(1);
+      return {
+        painted: ours.painted - slack.painted,
+        findings: compareTextRuns(slack.runs, ours.runs).findings,
+      };
+    };
+    const inBox = (style: string) => (inner: number) =>
+      `<div style="position:absolute;top:29.25px;width:50px;height:40px;${style}"><div style="position:absolute;top:${inner}px;font:15px/18px Main">H</div></div>`;
+
+    // The cards of a carousel move sideways.
+    it.each([
+      "transform:translateX(5.5px)",
+      "transform:translateY(0)",
+      "transform:translateY(-3px)",
+      "translate:0",
+      "translate:5.5px 3px",
+      "scale:1",
+      "rotate:0deg",
+      "animation:grow 1ms",
+    ])("sees text painted a pixel lower in a box with %s", async (style) => {
+      expect(await quarterLower(inBox(style))).toEqual({ painted: 1, findings: ["y|H|0"] });
+    });
+
+    it.each([
+      "will-change:transform",
+      "will-change:scale",
+      "will-change:rotate",
+      "animation:grow 1ms forwards",
+    ])("doesn't take text in a box with %s for painted lower", async (style) => {
+      expect(await quarterLower(inBox(style))).toEqual({ painted: 0, findings: [] });
+    });
+
+    it("doesn't take text in an <svg> for painted lower", async () => {
+      const svg = (inner: number) =>
+        `<svg style="position:absolute;top:29.25px" width="50" height="40"><text y="${inner + 10}" style="font:15px Main">H</text></svg>`;
+      expect(await quarterLower(svg)).toEqual({ painted: 0, findings: [] });
+    });
+
     it("still reads a field that stands a pixel lower as a pixel lower", async () => {
       const style = "font-family:Missing,Tall,Main;line-height:18px";
       const at = await measure("value", style);
