@@ -82,7 +82,8 @@ count in the order they render, nested ones included. A `condition` block counts
 first, then those of its other branches, which don't render but still count.
 
 One `markdown` block changes the space between all the blocks of its message or view, as in Slack: they
-stand against each other, with only their own margins between them.
+stand against each other, with only their own margins between them. Each attachment counts on its own,
+and a `markdown` block inside another block, such as a container, changes nothing around it.
 
 ## Examples
 
