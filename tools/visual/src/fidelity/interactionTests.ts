@@ -172,6 +172,14 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "lists with a border": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
   ],
+  "a mention of a user an LLM made up": [
+    {
+      components: ["rich_text.user"],
+      states: ["default"],
+      facts: ["styles"],
+      themes: BOTH,
+    },
+  ],
   "numbered lists": [
     { components: ["rich_text.rich_text_list"], states: ["default"], facts: ["styles"] },
   ],

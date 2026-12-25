@@ -18,6 +18,7 @@
   --sbk-skeleton-bg: #eaeaea;
   /* The outline Slack draws for a mention of someone who doesn't exist (c-missing_text--non-existent). */
   --sbk-missing-border: #dddddd;
+  --sbk-mention-not-found-bg: #eaeaea;
   --sbk-mention-bg: rgba(54, 197, 240, 0.13);
   --sbk-mention-text: #1264a3;
   --sbk-mention-private-bg: rgba(29, 28, 29, 0.13);
@@ -421,6 +422,19 @@ a.sbk-mention {
   height: 8px;
   border: 1px solid var(--sbk-missing-border);
   border-radius: 1000px;
+}
+
+/* A user an LLM mentioned who doesn't exist (extra/rich-text/more-styles). */
+.sbk-mention--not-found {
+  color: var(--sbk-block-error-text);
+  background: var(--sbk-mention-not-found-bg);
+  border-radius: 2px;
+  padding: 1px 2px;
+}
+
+.sbk-mention--not-found > svg {
+  display: inline-block;
+  vertical-align: -1.875px;
 }
 
 .sbk-mention--broadcast {
