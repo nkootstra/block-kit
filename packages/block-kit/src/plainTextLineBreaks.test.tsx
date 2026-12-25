@@ -32,6 +32,20 @@ describe("a line break in plain text", () => {
     expect(linesOf(container, ".sbk-section__field")).toEqual(["One", "[gap]", "Three"]);
   });
 
+  // extra/fidelity/text-object/plain-line-breaks-more
+  it("leaves one gap more for each blank line", () => {
+    const container = show({ type: "section", fields: [plain("One\n\n\nFour")] });
+    expect(container.querySelectorAll(".sbk-section__field .sbk-rich-text__br")).toHaveLength(2);
+  });
+
+  it.each(["\nOne", "\n\nOne", "One\n", "One\n\n", "\r\nOne\r\n"])(
+    "is left out at the start and the end: %j",
+    (text) => {
+      const container = show({ type: "section", fields: [plain(text)] });
+      expect(linesOf(container, ".sbk-section__field")).toEqual(["One"]);
+    },
+  );
+
   it("reads Windows line breaks the same way", () => {
     const container = show({ type: "section", fields: [plain("One\r\nTwo\r\n\r\nThree")] });
     expect(linesOf(container, ".sbk-section__field")).toEqual(["One", "Two", "[gap]", "Three"]);

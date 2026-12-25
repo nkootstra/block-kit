@@ -5,6 +5,7 @@ import {
   type RenderCtx,
   renderLeaf,
   renderTextWithBreaks,
+  type TextStart,
 } from "../blocks/RichText";
 import { useBlockKitConfig } from "../context";
 import { emojiImage } from "../emoji/Emoji";
@@ -58,12 +59,14 @@ export function RichTextMini({
           <span key={i} className="sbk-rtmini__section">
             {objectsIn<Json>(section.elements).map((el, j) => {
               const from = offset;
+              const start = j > 0 ? undefined : i > 0 ? "part" : "block";
               offset += cellText(el, config).length;
               return (
                 <RichTextMiniLeaf
                   key={j}
                   element={el}
                   from={from}
+                  start={start}
                   mark={mark}
                   breaks={breaks}
                   config={config}
@@ -80,12 +83,14 @@ export function RichTextMini({
 function RichTextMiniLeaf({
   element,
   from = 0,
+  start,
   mark,
   breaks,
   config,
 }: {
   element: Json;
   from?: number;
+  start?: TextStart;
   mark?: TextMark;
   breaks?: boolean;
   config: TextConfig;
@@ -122,7 +127,7 @@ function RichTextMiniLeaf({
       </>
     );
   }
-  return applyStyle(breaks ? renderTextWithBreaks(text, from === 0) : marked, style);
+  return applyStyle(breaks ? renderTextWithBreaks(text, start) : marked, style);
 }
 
 const renderCellLeaf = (element: Json, ctx: RenderCtx) =>

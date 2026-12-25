@@ -116,6 +116,7 @@ describe("<Table>", () => {
     ["two line breaks in a row", "a\n\nb"],
     ["three line breaks in a row", "a\n\n\nb"],
   ])("keeps %s in the downloaded table", async (_count, text) => {
+    const raw = { type: "raw_text", text };
     const files: Blob[] = [];
     vi.stubGlobal(
       "URL",
@@ -126,7 +127,10 @@ describe("<Table>", () => {
     );
     const press = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     try {
-      const block = asTableBlock({ type: "table", rows: [[richText("Task")], [richText(text)]] });
+      const block = asTableBlock({
+        type: "table",
+        rows: [[richText("Task")], [richText(text)], [raw]],
+      });
       render(<Table block={block} blockId="b1" index={0} />);
       fireEvent.click(screen.getByRole("button", { name: "Download table" }));
       expect(files).toHaveLength(1);
@@ -135,11 +139,48 @@ describe("<Table>", () => {
         reader.onload = () => done(reader.result);
         reader.readAsText(files[0]!);
       });
-      expect(saved).toBe(`Task\n"${text}"`);
+      expect(saved).toBe(`Task\n"${text}"\n"${text}"`);
     } finally {
       press.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+
+  // extra/fidelity/table/cell-breaks, cell-breaks-edges, cell-breaks-elements
+  describe("line breaks in a cell", () => {
+    /** What a cell draws: a `<br>` as `/`, a gap of 8px as `_`. */
+    const drawn = (cell: Json) => {
+      const block = asTableBlock({ type: "table", rows: [[richText("Task")], [cell]] });
+      const { container } = render(<Table block={block} blockId="b1" index={0} />);
+      const td = container.querySelector("td")!;
+      for (const br of td.querySelectorAll("br")) br.replaceWith("/");
+      for (const gap of td.querySelectorAll(".sbk-rich-text__br")) gap.replaceWith("_");
+      return td.textContent;
+    };
+    const raw = (text: string): Json => ({ type: "raw_text", text });
+
+    it.each([
+      ["one", "a\nb", "a/b", "a/b"],
+      ["two", "a\n\nb", "a_b", "a_b"],
+      ["three", "a\n\n\nb", "a__b", "a__b"],
+      ["four", "a\n\n\n\nb", "a___b", "a___b"],
+      ["one at the start", "\na", "a", "/a"],
+      ["two at the start", "\n\na", "a", "_a"],
+      ["one at the end", "a\n", "a/", "a/"],
+      ["two at the end", "a\n\n", "a_", "a_"],
+    ])("draws %s as Slack does", (_which, text, rich, plain) => {
+      expect(drawn(richText(text))).toBe(rich);
+      expect(drawn(richText(text, true))).toBe(rich);
+      expect(drawn(raw(text))).toBe(plain);
+    });
+
+    it("leaves a gap for one at the start of a later section", () => {
+      const section = (text: string) => ({
+        type: "rich_text_section",
+        elements: [{ type: "text", text }],
+      });
+      expect(drawn({ type: "rich_text", elements: [section("a\n"), section("\nb")] })).toBe("a/_b");
+    });
   });
 
   it("renders nothing when there are no rows", () => {

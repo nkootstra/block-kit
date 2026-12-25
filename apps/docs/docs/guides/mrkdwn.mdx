@@ -56,7 +56,7 @@ import { Text } from "@nkootstra/block-kit";
 <Text text={{ type: "plain_text", text: "Hello :wave:" }} />;
 ```
 
-A line break in a `plain_text` object starts a new line, and a blank line leaves a small gap, as in
+A line break in a `plain_text` object starts a new line, and each blank line leaves a gap of 8px, as in
 Slack. It stays a space with `emoji: false`, in a confirm dialog's title and buttons, and in a
 container's title and subtitle. A card's title and subtitle show only their first line.
 `<Text lineBreaks={false}>` keeps it a space too.
