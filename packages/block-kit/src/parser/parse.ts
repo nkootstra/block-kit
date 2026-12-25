@@ -40,8 +40,8 @@ const BARE_HOST_RE =
   /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
 /**
  * What can end the path after a host: a space, `>`, an escaped `<` or `>` (Slack wants those as `&lt;`
- * and `&gt;`), a typed `\n`, or a mention or date in `<...>`. That a mention ends it is inferred. A quote
- * or bracket ends it only when it closes one from before the URL.
+ * and `&gt;`), a typed `\n`, or a mention or date in `<...>` (extra/section/mention-after-address).
+ * A quote or bracket ends it only when it closes one from before the URL.
  */
 const PATH_MARK_RE = /[\s>]|&[lg]t;|\\n|<[@#!]|["'()[\]{}]/g;
 /** Punctuation a bare URL's host doesn't end with: `see https://slack.com.` links without the period. */
