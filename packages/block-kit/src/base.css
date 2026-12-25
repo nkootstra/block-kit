@@ -314,8 +314,9 @@
 }
 
 /* A link in code keeps the code's color, underlined, also in a rich_text block
-   (extra/fidelity/confirm/bare-links, extra/section/urls-in-code). */
-.sbk-mrkdwn__code .sbk-link {
+   (extra/fidelity/confirm/bare-links, extra/section/urls-in-code, code-block-links). */
+.sbk-mrkdwn__code .sbk-link,
+.sbk-mrkdwn__pre .sbk-link {
   color: inherit;
 }
 
@@ -422,8 +423,9 @@ a.sbk-mention {
   font-weight: 700;
 }
 
-/* Slack's has no room around it in code (extra/section/urls-in-code). */
-.sbk-mrkdwn__code .sbk-mention--broadcast {
+/* Slack's has no room around it in code (extra/section/urls-in-code, code-block-links). */
+.sbk-mrkdwn__code .sbk-mention--broadcast,
+.sbk-mrkdwn__pre .sbk-mention--broadcast {
   padding: 0;
 }
 

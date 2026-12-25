@@ -220,6 +220,29 @@ describe("parse", () => {
     },
   );
 
+  // extra/section/code-block-links
+  it("links a bare URL in a code block unless verbatim", () => {
+    const value = "a\nhttps://example.com/a\nb";
+    expect(inline(`\`\`\`${value}\`\`\``)).toEqual([
+      {
+        type: "preformatted",
+        value,
+        children: [
+          { type: "text", value: "a\n" },
+          {
+            type: "link",
+            url: "https://example.com/a",
+            children: [{ type: "text", value: "https://example.com/a" }],
+          },
+          { type: "text", value: "\nb" },
+        ],
+      },
+    ]);
+    expect(parse(`\`\`\`${value}\`\`\``, { verbatim: true }).children).toEqual([
+      { type: "preformatted", value },
+    ]);
+  });
+
   // extra/section/link-schemes
   it.each([
     "<a:b|a label>",

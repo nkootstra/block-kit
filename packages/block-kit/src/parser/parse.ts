@@ -82,7 +82,7 @@ function parseBlocks(input: string, options: ParseOptions): MrkdwnNode[] {
     const value = rest.slice(open + 3, close);
     // Slack drops a single newline directly after the opening and before the closing fence.
     const code = trimFenceNewlines(value);
-    const children = parseCodeParts(code, options, false);
+    const children = parseCodeParts(code, options);
     nodes.push({
       type: "preformatted",
       value: decodeEntities(code),
@@ -271,21 +271,16 @@ function bareLink(typed: string): InlineNode {
 }
 
 function parseCode(text: string, options: ParseOptions): InlineNode {
-  const children = parseCodeParts(text, options, !options.verbatim);
+  const children = parseCodeParts(text, options);
   return { type: "code", value: decodeEntities(text), ...(children ? { children } : {}) };
 }
 
 /**
- * Code keeps what's in it as typed, but `<...>` is what it is outside code: a link, a mention or a date
- * (extra/section/urls-in-code, brackets-in-code). In inline code bare URLs are links too
- * (extra/fidelity/confirm/bare-links); in a code block that isn't recorded, so they stay as typed.
+ * Code keeps what's in it as typed, but bare URLs are links, and `<...>` is what it is outside code: a
+ * link, a mention or a date (extra/section/urls-in-code, brackets-in-code, code-block-links).
  * Undefined when nothing in it is more than text.
  */
-function parseCodeParts(
-  text: string,
-  options: ParseOptions,
-  bareUrls: boolean,
-): InlineNode[] | undefined {
+function parseCodeParts(text: string, options: ParseOptions): InlineNode[] | undefined {
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
   let from = 0;
@@ -303,7 +298,7 @@ function parseCodeParts(
       i = end === -1 ? i + 1 : end + 1;
       continue;
     }
-    const url = bareUrls ? bareUrlAt(text, i) : "";
+    const url = options.verbatim ? "" : bareUrlAt(text, i);
     if (url && !followsEscapedBracket(text, i)) add(bareLink(url), i, i + url.length);
     i += url.length || 1;
   }
