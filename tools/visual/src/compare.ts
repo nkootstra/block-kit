@@ -265,6 +265,9 @@ const names = options.select(
 // hashes its class names (December 2026) the chart's is marked by markChartScrollers and the
 // table's found by its role; our
 // .sbk-dataviz-scroll, .sbk-table__scroll and .sbk-markdown__table-wrap) get the overlay's footprint instead: none.
+// So does the wide table in our full table's dialog (.sbk-chart-table__scroll): a 15px track made the
+// dialog's content taller than Slack's and its own thumb 13px shorter
+// (extra/fidelity/table/rows-30-columns-20@full-table).
 // So do code blocks' (Slack's bk_code_element_html, our .sbk-code-block__scroll) since their
 // references were captured again with overlay scrollbars (December 2026): Slack's frozen box ends
 // at its last line, and a 15px track made ours 15px taller (catalog/rich-text/preformatted).
@@ -288,7 +291,7 @@ const markChartScrollers = (page: Page) =>
 const SCROLLBAR_CSS = `
 ::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(29, 28, 29, 0.35); border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
-[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
+[class*="scrollContainer__"]::-webkit-scrollbar, [class*="tableContainerHorizontalOverflow__"]::-webkit-scrollbar, [data-sbk-chart-scroller]::-webkit-scrollbar, [role="table"][tabindex="0"]:not([id^="data-table-"])::-webkit-scrollbar, .sbk-dataviz-scroll::-webkit-scrollbar, .sbk-table__scroll::-webkit-scrollbar, .sbk-chart-table__scroll::-webkit-scrollbar, .sbk-markdown__table-wrap::-webkit-scrollbar, [data-qa="bk_code_element_html"]::-webkit-scrollbar, .sbk-code-block__scroll::-webkit-scrollbar { width: 0; height: 0; }
 `;
 
 /** What every page gets, on both sides: the scrollbars above and the system emoji's width. */
