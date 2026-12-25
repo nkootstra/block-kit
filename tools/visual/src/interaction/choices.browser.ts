@@ -73,8 +73,6 @@ inEachEngine((engine, harness) => {
     const BOX = ".sbk-checkboxes__input";
     // An unchecked box under Slack's 6% `interaction-hover` overlay (#4544470f over white).
     const TINTED: [number, number, number] = [244, 244, 244];
-    // The checked blue under Slack's `#122a5921` multiply overlay.
-    const DARKENED: [number, number, number] = [16, 89, 149];
 
     it("declares Slack's 1.5px border", async () => {
       const page = await harness.open(checkboxes);
@@ -139,29 +137,22 @@ inEachEngine((engine, harness) => {
       expectColor(await paintedAt(page, BOX, ...FILL), [18, 100, 163]);
     });
 
-    it("darkens a checked box under the pointer", async () => {
+    // extra/fidelity/checkboxes/many-items@hover-checkbox-1 and @focus-checkbox-1,
+    // long-content@pick+mobile: a checked box is plain blue in each, in dark too.
+    it("keeps a checked box plain blue under the pointer and with either focus", async () => {
       const page = await harness.open(checkboxes);
       await checked(page);
+      const fill = async () => {
+        await settle(page);
+        return paintedAt(page, BOX, ...FILL);
+      };
       await page.hover(BOX);
-      await settle(page);
-      expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
-    });
-
-    // extra/fidelity/checkboxes/long-content@pick+mobile and +dark: a box just clicked is plain blue.
-    it("leaves a checked box its plain blue with pointer focus", async () => {
-      const page = await harness.open(checkboxes);
-      await checked(page);
+      expectColor(await fill(), [18, 100, 163]);
+      await page.mouse.move(790, 690);
       await pointerFocus(page, BOX);
-      await settle(page);
-      expectColor(await paintedAt(page, BOX, ...FILL), [18, 100, 163]);
-    });
-
-    it("darkens a checked box with keyboard focus", async () => {
-      const page = await harness.open(checkboxes);
-      await checked(page);
+      expectColor(await fill(), [18, 100, 163]);
       await tabTo(page, `${BOX}:checked`);
-      await settle(page);
-      expectColor(await paintedAt(page, BOX, ...FILL), DARKENED);
+      expectColor(await fill(), [18, 100, 163]);
     });
 
     it("draws the checkmark over the pixels Slack's covers", async () => {

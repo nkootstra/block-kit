@@ -208,6 +208,8 @@ const INTERACTIONS: Record<string, () => Promise<void>> = {
   // The long first checkbox; SMS is checked from the start.
   "extra/fidelity/checkboxes/long-content@pick": () =>
     clickAsync(screen.getAllByRole("checkbox")[0]!),
+  "extra/fidelity/checkboxes/many-items@uncheck": () =>
+    clickAsync(screen.getAllByRole("checkbox")[0]!),
   "extra/fidelity/confirm/long-content@pick": async () => {
     fireEvent.click(screen.getByRole("combobox", { name: "Pick a channel" }));
     await clickAsync(screen.getByRole("option", { name: /channel-one/ }));
