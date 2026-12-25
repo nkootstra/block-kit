@@ -31,6 +31,14 @@
     "colors": [],
     "sizes": []
   },
+  "@menu+mobile": {
+    "colors": [],
+    "sizes": []
+  },
+  "@menu+mobile+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@mobile": {
     "colors": [],
     "sizes": []
