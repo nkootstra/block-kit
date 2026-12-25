@@ -109,7 +109,9 @@ Like Slack, the library leaves out a button, icon button or group of checkboxes 
 <BlockKitProvider identity={{ user: { id: session.slackUserId } }}>
 ```
 
-A button in a [data table](/blocks/data-table)'s cell shows for everyone, as in Slack.
+An empty list hides nothing, and a button in a [data table](/blocks/data-table)'s cell shows for everyone,
+as in Slack. The [playground](https://play.block-kit.dev) looks as `U0ADA`, and
+[`block-kit dev`](/guides/local-development) as `U0123456789`.
 
 This hides a button, it doesn't protect it: the message with the button in it is still in the page. Check
 on your server that the person may do what an action asks.

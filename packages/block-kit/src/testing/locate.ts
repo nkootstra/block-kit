@@ -14,7 +14,7 @@ export type Json = Record<string, unknown>;
  */
 export type Target = string | { actionId?: string; blockId?: string; label?: string };
 
-/** Where an element sits in its block, which decides where it renders. */
+/** Where an element sits in its block, which decides where it renders. An `index` counts what's drawn. */
 type Slot =
   | { kind: "actions"; index: number }
   | { kind: "context_actions"; index: number }
@@ -45,6 +45,8 @@ export interface Hit {
   slot?: Slot;
   /** In a branch of a condition block that doesn't render. */
   hidden?: boolean;
+  /** The user looking, when the element is left out because it's for someone else. */
+  leftOutFor?: string;
 }
 
 function str(value: unknown): string | undefined {
@@ -96,6 +98,23 @@ function authProviderElement(block: Json): Json {
 }
 
 /**
+ * Whether the user `viewer` may see an element, as elements/useVisibleTo.ts decides; this entry
+ * can't import the renderer's modules, so a test keeps the two equal.
+ */
+export function isVisibleTo(element: Json, viewer: string | undefined): boolean {
+  const ids = element.visible_to_user_ids;
+  return viewer === undefined || !Array.isArray(ids) || ids.length === 0 || ids.includes(viewer);
+}
+
+/** A card's buttons in the order blocks/Card.tsx draws them. */
+function cardButtons(actions: Json[]): Json[] {
+  const place = ({ style }: Json) => (style === "danger" ? 0 : style === "primary" ? 2 : 1);
+  return actions
+    .filter(({ type }) => type === "button" || type === "workflow_button")
+    .sort((a, b) => place(a) - place(b));
+}
+
+/**
  * Whether a condition's case matches, as blocks/Condition.tsx decides: the renderer is Slack's
  * desktop client, so only `client` conditions on `desktop` hold.
  */
@@ -125,19 +144,24 @@ function childLists(block: Json): Array<{ blocks: Json[]; shown: boolean }> {
   ].filter((list) => list.blocks.length > 0);
 }
 
-/** Every block and element in `blocks`, depth first, in payload order. */
-export function walk(blocks: unknown): Hit[] {
+/** Every block and element in `blocks`, depth first, in payload order, as the user `viewer` sees them. */
+export function walk(blocks: unknown, viewer?: string): Hit[] {
   const hits: Hit[] = [];
+  const isShown = (element: Json) => isVisibleTo(element, viewer);
   const visit = (block: Json, steps: Step[], hidden: boolean) => {
     const path = steps.map((s) => s.id);
     hits.push({ path, steps, block, hidden });
     const add = (element: Json | undefined, slot: Slot) => {
-      if (element) hits.push({ path, steps, block, element, slot, hidden });
+      if (!element) return;
+      // A data table draws a button for everyone.
+      const leftOutFor = slot.kind === "cell" || isShown(element) ? undefined : viewer;
+      hits.push({ path, steps, block, element, slot, hidden, leftOutFor });
     };
-    if (block.type === "actions") {
-      objects(block.elements).forEach((e, index) => add(e, { kind: "actions", index }));
-    } else if (block.type === "context_actions") {
-      objects(block.elements).forEach((e, index) => add(e, { kind: "context_actions", index }));
+    if (block.type === "actions" || block.type === "context_actions") {
+      const kind = block.type;
+      const elements = objects(block.elements);
+      const drawn = elements.filter(isShown);
+      for (const e of elements) add(e, { kind, index: drawn.indexOf(e) });
     } else if (block.type === "section") {
       add(objects([block.accessory])[0], { kind: "accessory" });
     } else if (block.type === "auth_provider") {
@@ -145,7 +169,9 @@ export function walk(blocks: unknown): Hit[] {
     } else if (block.type === "input") {
       add(objects([block.element])[0], { kind: "input" });
     } else if (block.type === "card") {
-      objects(block.actions).forEach((e, index) => add(e, { kind: "card", index }));
+      const actions = objects(block.actions);
+      const drawn = cardButtons(actions.filter(isShown));
+      for (const e of actions) add(e, { kind: "card", index: drawn.indexOf(e) });
     } else if (block.type === "data_table") {
       // The header, row 0, shows a button's label as text.
       list(block.rows).forEach((cells, row) => {
@@ -243,12 +269,18 @@ export function describeTarget(target: Target): string {
 }
 
 /**
- * The one block or element `target` names in `blocks`, drawn in `root`. When several match, only the
- * rendered ones count, or else those a user can bring in sight: a condition block often
- * repeats an element in a case and its default. Throws when nothing matches or more than one thing does, listing what it found.
+ * The one block or element `target` names in `blocks`, drawn in `root` for the user `viewer`. When
+ * several match, only the rendered ones count, or else those a user can bring in sight: a condition
+ * block often repeats an element in a case and its default, and a message can hold one button for
+ * some people and another for the rest. Throws when nothing matches or more than one thing does, listing what it found.
  */
-export function find(blocks: unknown, target: Target, root: HTMLElement): Hit {
-  const hits = walk(blocks);
+export function find(
+  blocks: unknown,
+  target: Target,
+  root: HTMLElement,
+  viewer: string | undefined,
+): Hit {
+  const hits = walk(blocks, viewer);
   const elements = hits.filter((h) => h.element);
   let matches: Hit[];
   if (typeof target === "string") {
@@ -271,6 +303,9 @@ export function find(blocks: unknown, target: Target, root: HTMLElement): Hit {
     }
   }
   if (matches.length > 1) {
+    const seen = matches.filter((h) => h.leftOutFor === undefined);
+    // None of them shows, so which one it is makes no difference.
+    matches = seen.length > 0 ? seen : matches.slice(0, 1);
     const shown = matches.filter((h) => blockNode(root, h) !== undefined);
     const reachable = matches.filter((h) => !h.hidden);
     if (shown.length > 0) matches = shown;
@@ -365,6 +400,7 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
   const block = blockNode(root, hit);
   const slot = hit.slot;
   if (!block || !slot) return block;
+  if (hit.leftOutFor !== undefined) return undefined;
   switch (slot.kind) {
     case "actions":
       // The "+ N more" button sits in a wrapper of its own, which is no element.
@@ -379,14 +415,8 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
       return own(block, ".sbk-auth-provider > .sbk-button, .sbk-auth-provider > .sbk-overflow")[0];
     case "input":
       return own(block, ".sbk-input__element")[0];
-    case "card": {
-      // As blocks/Card.tsx orders them; this entry can't import the renderer's modules.
-      const place = ({ style }: Json) => (style === "danger" ? 0 : style === "primary" ? 2 : 1);
-      const drawn = objects(hit.block.actions)
-        .filter(({ type }) => type === "button" || type === "workflow_button")
-        .sort((a, b) => place(a) - place(b));
-      return own(block, ".sbk-card__actions .sbk-button")[drawn.indexOf(hit.element!)];
-    }
+    case "card":
+      return own(block, ".sbk-card__actions .sbk-button")[slot.index];
     case "cell":
       return own(
         block,
@@ -395,12 +425,23 @@ export function nodeOf(root: HTMLElement, hit: Hit): HTMLElement | undefined {
   }
 }
 
+/** Why a hit that has no node isn't rendered, as the end of "… isn't rendered". */
+export function whyNotRendered(root: HTMLElement, hit: Hit): string {
+  if (hit.leftOutFor !== undefined) {
+    return `: its visible_to_user_ids don't name "${hit.leftOutFor}", the user in identity.`;
+  }
+  return blockNode(root, hit) ? "." : ": its block isn't.";
+}
+
 /**
  * {@link nodeOf}, first opening the collapsed containers around the element, pressing an actions
  * block's "+ N more" button when the element is one it hides, or going through a data table's pages
  * to the one its row is on, as a user would. Throws when the hit isn't rendered.
  */
 export async function expand(root: HTMLElement, hit: Hit): Promise<HTMLElement> {
+  if (hit.leftOutFor !== undefined) {
+    throw new Error(`${describe(hit)} isn't rendered${whyNotRendered(root, hit)}`);
+  }
   await openContainers(root, hit);
   const block = blockNode(root, hit);
   if (!block) throw new Error(`Block ${hit.path.join(" > ")} isn't rendered.`);

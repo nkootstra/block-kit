@@ -5,9 +5,10 @@ import type { ViewLike } from "../index";
 import { readFileSync } from "node:fs";
 import { authProviderElement } from "../blocks/authProviderElement";
 import { CHARACTER_DISPATCH_DELAY } from "../elements/characterDispatch";
+import { isVisibleTo as drawnFor } from "../elements/useVisibleTo";
 import { CHARACTER_DELAY, DEFAULT_MIN_QUERY_LENGTH, SLACK_ID, SUGGESTION_DELAY } from "./drivers";
 import { click as press } from "./dom";
-import { walk } from "./locate";
+import { isVisibleTo, walk } from "./locate";
 import { MAX_STACK } from "./render";
 import {
   boltTransport,
@@ -1875,6 +1876,109 @@ describe("state, rerender and cleanup", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("an element for someone else", () => {
+  const identity = { user: { id: "U0EVE" } };
+  const button = (label: string, more: object = {}) => ({
+    type: "button",
+    action_id: label.toLowerCase(),
+    text: text(label),
+    ...more,
+  });
+  const icon = (label: string, more: object = {}) => ({
+    ...button(label, more),
+    type: "icon_button",
+    icon: "trash",
+  });
+  const forAda = { visible_to_user_ids: ["U0ADA"] };
+  const why = `isn't rendered: its visible_to_user_ids don't name "U0EVE", the user in identity.`;
+  const places = [
+    [
+      "an actions block",
+      { type: "actions", elements: [button("Hidden", forAda), button("One"), button("Two")] },
+    ],
+    [
+      "a card",
+      {
+        type: "card",
+        title: text("Card"),
+        // A card draws its danger button first and its primary button last.
+        actions: [
+          button("Hidden", { ...forAda, style: "danger" }),
+          button("One", { style: "primary" }),
+          button("Two"),
+        ],
+      },
+    ],
+    [
+      "a row of context actions",
+      { type: "context_actions", elements: [icon("Hidden", forAda), icon("One"), icon("Two")] },
+    ],
+  ] as const;
+
+  it.each(places)("isn't counted in %s", async (_, block) => {
+    const ui = renderBlocks([block] as unknown as AnyBlock[], { identity });
+    await ui.click("One");
+    await ui.click("Two");
+    expect(ui.actions.map((action) => action.action_id)).toEqual(["one", "two"]);
+  });
+
+  it.each([
+    ...places,
+    ["a section", { type: "section", text: text("Plan"), accessory: button("Hidden", forAda) }],
+  ] as const)("can't be used in %s, and the error says why", async (_, block) => {
+    const ui = renderBlocks([block] as unknown as AnyBlock[], { identity });
+    await expect(ui.click("Hidden")).rejects.toThrow(`"hidden" in block block-0 ${why}`);
+    expect(() => ui.getElement("hidden")).toThrow(why);
+    expect(ui.findElement("hidden")).toBeNull();
+    expect(ui.actions).toEqual([]);
+  });
+
+  it("leaves a name it shares to the one that shows", async () => {
+    const elements = [
+      button("Edit", { ...forAda, value: "ada" }),
+      button("Edit", { visible_to_user_ids: ["U0EVE"], value: "eve" }),
+    ];
+    const ui = renderBlocks([{ type: "actions", elements }] as unknown as AnyBlock[], { identity });
+    await ui.click("edit");
+    expect(ui.lastAction).toMatchObject({ value: "eve" });
+  });
+
+  it("doesn't count toward the five an actions block shows at first", async () => {
+    const names = ["One", "Two", "Three", "Four", "Five", "Six"];
+    const elements = [button("Hidden", forAda), ...names.map((name) => button(name))];
+    const ui = renderBlocks([{ type: "actions", elements }] as unknown as AnyBlock[], { identity });
+    await ui.click("Six");
+    expect(ui.lastAction).toMatchObject({ action_id: "six" });
+  });
+
+  it("can be used in a data table's cell, where it shows for everyone", async () => {
+    const cell = (value: string) => ({ type: "raw_text", text: value });
+    const rows = [
+      [cell("Request"), cell("Action")],
+      [cell("Laptop"), { type: "action_cell", element: button("Approve", forAda) }],
+    ];
+    const table = { type: "data_table", caption: "Approvals", rows };
+    const ui = renderBlocks([table] as unknown as AnyBlock[], { identity });
+    await ui.click("Approve");
+    expect(ui.lastAction).toMatchObject({ action_id: "approve" });
+  });
+
+  it("is left out by the same rule as the renderer's", () => {
+    const lists = [undefined, null, "U0EVE", [], ["U0ADA"], ["U0ADA", "U0EVE"]];
+    const cases = lists.flatMap((visible_to_user_ids) =>
+      [undefined, "U0EVE"].map(
+        (viewer) => [{ type: "button", visible_to_user_ids }, viewer] as const,
+      ),
+    );
+    const shown = cases.map(([element, viewer]) => isVisibleTo(element, viewer));
+    expect(shown).toEqual(cases.map(([element, viewer]) => drawnFor(element, viewer)));
+    // Only a list that names others, for someone it doesn't name.
+    expect(cases.filter((_, i) => !shown[i])).toEqual([
+      [{ type: "button", visible_to_user_ids: ["U0ADA"] }, "U0EVE"],
+    ]);
   });
 });
 

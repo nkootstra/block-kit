@@ -43,6 +43,11 @@ describe("an element with visible_to_user_ids", () => {
     expect(buttons()).toEqual(["Approve", "Read"]);
   });
 
+  it("shows for everyone when the list is empty", () => {
+    show([{ type: "actions", elements: [button("Approve", [])] }], "U0EVE");
+    expect(buttons()).toEqual(["Approve"]);
+  });
+
   it("doesn't count among the five elements an actions block shows at first", () => {
     const rest = ["One", "Two", "Three", "Four", "Five"].map((text) => button(text));
     show([{ type: "actions", elements: [button("Approve", ["U0ADA"]), ...rest] }], "U0EVE");

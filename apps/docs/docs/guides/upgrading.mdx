@@ -237,6 +237,10 @@ group of checkboxes whose `visible_to_user_ids` don't name that user is now left
 the library drew it for everyone. If one is missing for a person who should have it, check that
 `identity.user.id` is that person's Slack user ID. Without a `user` nothing changes.
 
+[`block-kit dev`](/guides/local-development) has a user of its own, `U0123456789`, so a button that names only
+others no longer shows there. The [testing helpers](/guides/testing) can't press a button the user in their
+`identity` doesn't see.
+
 #### Message times follow the provider's timeZone
 
 `<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
