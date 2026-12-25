@@ -28,35 +28,100 @@ const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
  */
 const LINK_TARGET_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:)/i;
 
-const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
+/** `:name:`, but not the `:https:` of `{u:https://example.com}` (extra/section/url-ends). */
+const EMOJI_RE = /^:([a-z0-9_+'-]+):(?!\/\/)(?::skin-tone-([2-6]):)?/i;
 /**
- * A URL typed without `<` and `>`. Its host starts with a letter, a digit, `_` or an IPv6 address:
- * `*www.*`, `http://$HOST` and `https://🍕.example` are no links (extra/section/urls-in-code). Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and
- * those end it too.
+ * The start and host of a URL typed without `<` and `>`. The host starts with a letter, a digit, `_` or
+ * an IPv6 address: `*www.*`, `http://$HOST` and `https://🍕.example` are no links
+ * (extra/section/urls-in-code). A mark that can't be in a host ends the URL, as in
+ * `https://example.com,b` (extra/section/url-ends, url-ends-more).
  */
-const BARE_URL_RE =
-  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>])+/iu;
-/** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
-const UNFORMATTED_URL_RE =
-  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>`])+/iu;
-/** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
-const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
+const BARE_HOST_RE =
+  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:\[[\da-f:]+\]|[\p{L}\p{M}\p{N}_.:;@+%-])+/iu;
+/**
+ * What can end the path after a host: a space, `>`, an escaped `<` or `>` (Slack wants those as `&lt;`
+ * and `&gt;`), a typed `\n`, or a mention or date in `<...>` (extra/section/mention-after-address).
+ * A quote or bracket ends it only when it closes one from before the URL.
+ */
+const PATH_MARK_RE = /[\s>]|&[lg]t;|\\n|<[@#!]|["'()[\]{}]/g;
+/** Punctuation a bare URL's host doesn't end with: `see https://slack.com.` links without the period. */
+const AFTER_HOST = new Set([".", ":", ";", "_"]);
+/** The same for its path, which can end with a `;` or `_`. */
+const AFTER_PATH = new Set([".", ",", ":", "!", "?", "…", "`", "“", "”", "‘", "’"]);
+const CLOSERS: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
+
+/** `text` without the characters of `marks` at its end. */
+function trimEnd(text: string, marks: ReadonlySet<string>): string {
+  let end = text.length;
+  while (end > 0 && marks.has(text[end - 1] as string)) end--;
+  return text.slice(0, end);
+}
 
 /**
- * `url` without its trailing punctuation. A loop from the end rather than a regex, which would
- * retry from every punctuation character and take time quadratic in a run of them. The `;` of an
- * `&amp;` isn't punctuation.
+ * Where the path that starts at `from` ends, before `trimPath`. It reads no further than that end, so
+ * compact text with many URLs takes linear time.
  */
-function trimTrailingPunctuation(url: string): string {
-  let end = url.length;
-  while (
-    end > 0 &&
-    TRAILING_PUNCTUATION.has(url[end - 1] as string) &&
-    !url.startsWith("&amp;", end - 5)
-  ) {
-    end--;
+function pathEnd(
+  text: string,
+  from: number,
+  before: string | undefined,
+  isOpen: (closer: string) => boolean,
+): number {
+  if (!/[/?#]/.test(text[from] ?? "")) return from;
+  const depth: Record<string, number> = {};
+  PATH_MARK_RE.lastIndex = from;
+  for (let match = PATH_MARK_RE.exec(text); match; match = PATH_MARK_RE.exec(text)) {
+    const mark = match[0];
+    if (mark === '"' || mark === "'") {
+      if (mark === before) return match.index;
+    } else if (CLOSERS[mark]) {
+      depth[CLOSERS[mark]] = (depth[CLOSERS[mark]] ?? 0) + 1;
+    } else if (mark === ")" || mark === "]" || mark === "}") {
+      if (depth[mark]) depth[mark]--;
+      else if (isOpen(mark)) return match.index;
+    } else {
+      return match.index;
+    }
   }
-  return url.slice(0, end);
+  return text.length;
+}
+
+/**
+ * A bare URL's path without what doesn't belong to it at its end (extra/section/url-ends,
+ * url-ends-more): punctuation, a quote without its other half, or a single `)`.
+ */
+function trimPath(enclosed: string): string {
+  let kept = trimEnd(enclosed, AFTER_PATH);
+  for (let quote = kept.at(-1); quote === '"' || quote === "'"; quote = kept.at(-1)) {
+    if (kept.split(quote).length % 2 === 1) break;
+    kept = trimEnd(kept.slice(0, -1), AFTER_PATH);
+  }
+  // `/a)` ends before the `)`, but `/a(b)`, `/a).` and `/a")` keep it.
+  const isLone = kept === enclosed && !kept.includes("(") && /[^"']\)$/.test(kept);
+  return isLone ? kept.slice(0, -1) : kept;
+}
+
+/**
+ * Which brackets are open at an index of `text`, by the mark that closes them, counted per line. It
+ * counts the whole text once, the first time it is asked.
+ */
+function openBrackets(text: string): (i: number, closer: string) => boolean {
+  const bits: Record<string, number> = { ")": 1, "]": 2, "}": 4 };
+  let open: Uint8Array | undefined;
+  return (i, closer) => {
+    if (!open) {
+      open = new Uint8Array(text.length);
+      let depth: Record<string, number> = {};
+      for (let j = 0; j < text.length; j++) {
+        const ch = text[j] as string;
+        for (const mark in bits) if (depth[mark]) open[j]! |= bits[mark]!;
+        if (ch === "\n") depth = {};
+        else if (CLOSERS[ch]) depth[CLOSERS[ch]] = (depth[CLOSERS[ch]] ?? 0) + 1;
+        else if (depth[ch]) depth[ch]--;
+      }
+    }
+    return Boolean((open[i] ?? 0) & (bits[closer] ?? 0));
+  };
 }
 
 /** Parses Slack mrkdwn into an AST. Never throws: malformed markup is kept as text. */
@@ -169,7 +234,8 @@ function parseInline(
   let i = 0;
   const formatting = options.formatting !== false;
   const nextIndex = indexFinder(text);
-  const closers = closerFinder(text, !options.verbatim);
+  const bareUrlAt = options.verbatim ? () => "" : bareUrlFinder(text);
+  const closers = closerFinder(text, bareUrlAt);
 
   const flush = () => {
     if (buffer) pushText(nodes, decodeEntities(buffer));
@@ -234,7 +300,7 @@ function parseInline(
       }
     }
 
-    const url = options.verbatim ? "" : bareUrlAt(text, i, formatting);
+    const url = bareUrlAt(i);
     if (url) {
       if (followsEscapedBracket(text, i) || afterMark?.has(i)) buffer += url;
       else {
@@ -253,13 +319,20 @@ function parseInline(
   return nodes;
 }
 
-/** The bare URL that starts at `text[i]`, as typed, or an empty string. */
-function bareUrlAt(text: string, i: number, formatting = true): string {
-  const ch = text[i];
-  if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
-  if (!isBoundary(text[i - 1])) return "";
-  const match = (formatting ? BARE_URL_RE : UNFORMATTED_URL_RE).exec(text.slice(i));
-  return trimTrailingPunctuation(match?.[0] ?? "");
+/** Finds the bare URL that starts at an index of `text`, as typed, or an empty string. */
+function bareUrlFinder(text: string): (i: number) => string {
+  const isOpen = openBrackets(text);
+  return (i) => {
+    const ch = text[i];
+    if (ch !== "h" && ch !== "w" && ch !== "H" && ch !== "W") return "";
+    if (!isBoundary(text[i - 1])) return "";
+    const host = BARE_HOST_RE.exec(text.slice(i))?.[0];
+    if (!host) return "";
+    const from = i + host.length;
+    const end = pathEnd(text, from, text[i - 1], (closer) => isOpen(i, closer));
+    const kept = trimPath(text.slice(from, end));
+    return kept ? host + kept : trimEnd(host, AFTER_HOST);
+  };
 }
 
 /** Slack links no URL right after an escaped `<` or `>` (extra/section/urls-in-code). */
@@ -267,13 +340,38 @@ function followsEscapedBracket(text: string, i: number): boolean {
   return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
 }
 
+/**
+ * Slack writes a `|` in a bare URL as `%7C`, in the address and in its text, and a `"` as `%22` in the
+ * address only (extra/section/url-ends).
+ */
 function bareLink(typed: string): InlineNode {
-  const url = decodeEntities(typed);
+  const text = decodeEntities(typed).replaceAll("|", "%7C");
+  const url = text.replaceAll('"', "%22");
   return {
     type: "link",
     url: /^www\./i.test(url) ? `http://${url}` : url,
-    children: [{ type: "text", value: url }],
+    children: [{ type: "text", value: shownUrl(text) }],
   };
+}
+
+/**
+ * A bare URL as Slack shows it: the host in its `xn--` form when a part of it mixes Latin letters with
+ * another script, so it can't pass for another address (extra/section/url-ends-more). The host comes
+ * after a user name, if there is one.
+ */
+function shownUrl(url: string): string {
+  const match = /^((?:https?:\/\/)?(?:[^/?#]*@)?)([^/?#:]+)/i.exec(url);
+  const [start = "", before = "", host = ""] = match ?? [];
+  const mixed = host
+    .split(".")
+    .some((part) => /\p{Script=Latin}/u.test(part) && /(?!\p{Script=Latin})\p{L}/u.test(part));
+  if (!mixed) return url;
+  try {
+    return before + new URL(`http://${host}`).hostname + url.slice(start.length);
+  } catch {
+    // Not a host a browser accepts: it stays as typed.
+    return url;
+  }
 }
 
 function parseCode(text: string, options: ParseOptions): InlineNode {
@@ -289,6 +387,7 @@ function parseCode(text: string, options: ParseOptions): InlineNode {
 function parseCodeParts(text: string, options: ParseOptions): InlineNode[] | undefined {
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
+  const bareUrlAt = options.verbatim ? () => "" : bareUrlFinder(text);
   let from = 0;
   const add = (node: InlineNode, start: number, end: number) => {
     if (start > from) pushText(children, decodeEntities(text.slice(from, start)));
@@ -304,7 +403,7 @@ function parseCodeParts(text: string, options: ParseOptions): InlineNode[] | und
       i = end === -1 ? i + 1 : end + 1;
       continue;
     }
-    const url = options.verbatim ? "" : bareUrlAt(text, i);
+    const url = bareUrlAt(i);
     if (url && !followsEscapedBracket(text, i)) add(bareLink(url), i, i + url.length);
     i += url.length || 1;
   }
@@ -411,7 +510,7 @@ function codeEnd(nextIndex: (char: string, from: number) => number, from: number
 /**
  * Finds the closing marker for a `*`, `_` or `~` span opening at a given index. The span must stay
  * on one line, have non-empty content that doesn't start or end with whitespace, and be followed by
- * a word boundary. Code spans, `<...>` markup and bare URLs (with `links`) are skipped so markers inside
+ * a word boundary. Code spans, `<...>` markup and bare URLs are skipped so markers inside
  * them don't count.
  *
  * A scan's path from any index it visits doesn't depend on where it started, so a scan that
@@ -419,7 +518,10 @@ function codeEnd(nextIndex: (char: string, from: number) => number, from: number
  * marker, and later scans stop there. Each index is then scanned at most once per marker, where
  * scanning every opener to the end of its line took quadratic time.
  */
-function closerFinder(text: string, links: boolean): (start: number, marker: Marker) => number {
+function closerFinder(
+  text: string,
+  bareUrlAt: (i: number) => string,
+): (start: number, marker: Marker) => number {
   const nextIndex = indexFinder(text);
   const dead: Partial<Record<Marker, Uint8Array>> = {};
 
@@ -446,7 +548,7 @@ function closerFinder(text: string, links: boolean): (start: number, marker: Mar
         if (end !== -1) j = end;
         continue;
       }
-      const url = links ? bareUrlAt(text, j) : "";
+      const url = bareUrlAt(j);
       if (url) {
         j += url.length - 1;
         continue;

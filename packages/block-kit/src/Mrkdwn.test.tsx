@@ -37,6 +37,14 @@ describe("<Mrkdwn>", () => {
     expect(screen.getByText("@here").closest("code")?.textContent).toBe("@here <b>");
   });
 
+  // extra/section/url-ends
+  it("straightens curly quotes in code only", () => {
+    const { container } = render(
+      <Mrkdwn text={"“a” `“b”` `“c” https://example.com` ```“d”``` ```“e” <!here>```"} />,
+    );
+    expect(container.textContent).toBe('“a” "b" "c" https://example.com "d" "e" @here');
+  });
+
   // extra/section/brackets-in-code
   it("draws a command it doesn't know as code, and a channel in a code block", () => {
     const { container } = render(<Mrkdwn text={"<!doctype html> ```a\n<#include>```"} />);

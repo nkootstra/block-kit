@@ -289,8 +289,9 @@ inEachEngine((engine, harness) => {
       expect(widths[3]! - widths[2]!).toBeGreaterThan(13);
     });
 
-    // No Slack reference has one; a line break in a Markdown code span is a space (CommonMark 6.1).
-    it("turns a line break into a space and stays on one line", async () => {
+    // In mrkdwn Slack then draws no code (extra/fidelity/text-object/code-line-break). No reference has
+    // one in a Markdown code span, where a line break is a space (CommonMark 6.1).
+    it("shows a line break between backticks as typed in mrkdwn, and as a space in Markdown", async () => {
       const text = "x `aa\nbb` y";
       const page = await harness.open({
         blocks: [
@@ -298,15 +299,13 @@ inEachEngine((engine, harness) => {
           { type: "markdown", text },
         ],
       });
+      expect(await page.locator(".sbk-section .sbk-mrkdwn").innerText()).toBe(text);
       const drawn = await page
         .locator("code")
         .evaluateAll((codes) =>
           codes.map((code) => [(code as HTMLElement).innerText, code.getClientRects().length]),
         );
-      expect(drawn).toEqual([
-        ["aa bb", 1],
-        ["aa bb", 1],
-      ]);
+      expect(drawn).toEqual([["aa bb", 1]]);
     });
   });
 
