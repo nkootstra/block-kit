@@ -1,0 +1,597 @@
+{
+  "steps": [
+    {
+      "click": "pill-1"
+    },
+    {
+      "click": "pill-2"
+    },
+    {
+      "click": "pill-3"
+    },
+    {
+      "click": "pill-4"
+    },
+    {
+      "click": "pill-5"
+    },
+    {
+      "click": "pill-6"
+    },
+    {
+      "click": "pill-7"
+    },
+    {
+      "click": "pill-8"
+    },
+    {
+      "hover": "sender-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "opened"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "pill-1",
+        "role": "button",
+        "name": "Emoji",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-2",
+        "role": "button",
+        "name": "Link and bold",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-3",
+        "role": "button",
+        "name": "In a link, and 250 characters",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-4",
+        "role": "button",
+        "name": "Lists",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-5",
+        "role": "button",
+        "name": "List item and code",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-6",
+        "role": "button",
+        "name": "Quote and empty lines",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "false",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-7",
+        "role": "button",
+        "name": "Mention and two sections",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "false",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-8",
+        "role": "button",
+        "name": "251 characters and three lines",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-8",
+        "role": "button",
+        "name": "251 characters and three lines",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-8",
+        "role": "button",
+        "name": "251 characters and three lines",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "pill-8",
+        "role": "button",
+        "name": "251 characters and three lines",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "pill-1": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-2": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-3": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-4": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-5": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-6": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-7": {
+          "expanded": "true",
+          "disabled": "false"
+        },
+        "pill-8": {
+          "expanded": "true",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}
