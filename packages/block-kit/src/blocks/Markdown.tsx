@@ -21,6 +21,7 @@ import { TableActions } from "../data/HoverActions";
 import { NumberText } from "../data/NumberText";
 import { CheckboxIcon, LinkIcon } from "../icons";
 import { drawEmoji, drawTypedEmoji, EMOJI_SIZE } from "../emoji/EmojiText";
+import { splitTypedEmoji } from "../emoji/typed";
 // mdast has its own `Link` type.
 import { Link as TextLink } from "../Link";
 import type { BlockProps } from "../types";
@@ -369,7 +370,12 @@ function isBareUrl({ url, children }: Link): boolean {
 
 /** Slack leaves a bare address with a user name in it as text (extra/fidelity/markdown/short-links). */
 const URL_WITH_USER = /^https?:\/\/[^/?#]*@/i;
-const staysText = (link: Link) => isBareUrl(link) && URL_WITH_USER.test(link.url);
+/** Such an address without a colon or a typed emoji, so drawing it as text finds no emoji in it. */
+const joinsText = (link: Link) =>
+  isBareUrl(link) &&
+  URL_WITH_USER.test(link.url) &&
+  !link.url.includes(":", link.url.indexOf(":") + 1) &&
+  splitTypedEmoji(plainText(link)).every((piece) => typeof piece === "string");
 
 function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactNode {
   if (depth >= MAX_DEPTH) return strike(nodes.map(plainText).join(""), look.struck);
@@ -382,7 +388,7 @@ function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactN
 function joinText(nodes: PhrasingContent[]): PhrasingContent[] {
   const joined: PhrasingContent[] = [];
   for (const node of nodes) {
-    const text = node.type === "text" || (node.type === "link" && staysText(node));
+    const text = node.type === "text" || (node.type === "link" && joinsText(node));
     const last = joined.at(-1);
     if (text && last?.type === "text")
       joined[joined.length - 1] = { type: "text", value: last.value + plainText(node) };
@@ -417,6 +423,7 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       if (look.heading || !link.url)
         return renderInline(link.children, depth + 1, { ...look, typed: false });
       if (isBareUrl(link)) {
+        if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (
           // The icon isn't part of the link, nor of what the hover card is centered on.
           <span className="sbk-rich-text__slug sbk-rich-text__slug--url">

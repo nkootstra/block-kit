@@ -546,3 +546,13 @@ it("an address that stays text in a markdown block is one piece with the text ar
   const text = "User: https://ada@example.com/docs and on";
   expect(pieces(draw({ type: "markdown", text }))).toEqual([text]);
 });
+
+it.each([
+  "https://ada:key:@example.com/x",
+  "https://ada@example.com/:tada:",
+  "https://ada@example.com/✅",
+])("an address that stays text in a markdown block keeps its emoji as typed: %s", (address) => {
+  const container = draw({ type: "markdown", text: `User: ${address} and on` });
+  expect(container.textContent).toBe(`User: ${address} and on`);
+  expect(emoji(container)).toEqual([]);
+});
