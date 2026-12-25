@@ -3,7 +3,7 @@
  *
  *   bun tools/visual/src/renormalize.ts
  *
- * Moves each rewritten reference's hash in references.lock.json along, but only for a reference
+ * Moves each rewritten reference's hash in its fixture's lock file along, but only for a reference
  * that still matched its lock entry, so a hand edit can't ride along with a normalize rule.
  */
 import { readLock, readReferences, sha256, writeLock } from "./lock";
@@ -21,7 +21,7 @@ for (const [name, html] of await readReferences()) {
   await writeReference(FIXTURES, name, next);
   const entry = lock[name];
   if (entry?.reference === sha256(html)) entry.reference = sha256(next);
-  else console.warn(`  ${name} didn't match references.lock.json; its entry is left as is`);
+  else console.warn(`  ${name} didn't match its lock entry, which is left as is`);
   console.log(`normalized ${name}`);
   changed++;
 }

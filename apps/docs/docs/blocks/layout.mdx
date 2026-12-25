@@ -132,10 +132,11 @@ one row. Those are drawn here anyway, so a preview that looks right can still be
 An unknown `width`, `grid_lines` or `horizontal_alignment` counts as left out. An item without a block
 isn't drawn.
 
-A `section` or a `divider` takes the whole width of its item, also when it's aligned: only the
-section's text moves. An aligned `context` or `actions` block is as wide as its content. The other
-blocks, such as `input`, `table`, `container` and `alert`, are drawn that way too, but we haven't
-recorded how Slack draws those.
+An aligned `actions`, `alert`, `card` or `context` block is as wide as its content. The other blocks
+take the whole width of their item, also when they're aligned: only their text moves, and in an `input`,
+`rich_text`, `table` or `data_table` that stays at the start too. A `container` is at most as wide as
+its own `width` allows, and moves in a wider item. An aligned `file` is as wide as its content here, but
+we haven't recorded how Slack draws it.
 
 :::note
 Each width has a smallest size. Where a row can't fit its items, as in a narrow message, they move to

@@ -68,9 +68,19 @@
   text-align: end;
 }
 
-/* A section or a divider takes the whole width of an aligned item, so its fields and its line stay
-   where they are; other blocks are as wide as their content (extra/fidelity/layout/aligned-lines). */
-.sbk-layout__item > :is(.sbk-block--section, .sbk-block--divider) {
+/* An aligned block takes the whole width of its item too, so its frame, its lines and its fields stay
+   where they are (extra/fidelity/layout/aligned-lines, aligned-blocks, aligned-data). Those
+   left out here are as wide as their content, but for the image, below; how wide Slack draws a file
+   isn't recorded. */
+.sbk-layout__item
+  > .sbk-block:not(
+    .sbk-block--actions,
+    .sbk-block--alert,
+    .sbk-block--card,
+    .sbk-block--context,
+    .sbk-block--file,
+    .sbk-block--image
+  ) {
   width: 100%;
 }
 
@@ -78,7 +88,46 @@
    the line to itself, so a large one sends the next item to a line of its own (outer-lines). */
 .sbk-layout__item > .sbk-block--image {
   width: max-content;
+  min-width: 100%;
   max-width: 100%;
+}
+
+/* A card is 340px wide, or as wide as its item when that's narrower (aligned-blocks@mobile), but not
+   below 180px: cards that don't fit beside each other wrap. */
+.sbk-layout__item > .sbk-block--card {
+  width: 100%;
+  min-width: 180px;
+  max-width: 340px;
+}
+
+.sbk-layout__item > .sbk-block--card .sbk-card__box {
+  width: 100%;
+}
+
+/* Rich text, an input's label and field, and a data table's caption stay at the start, in a container
+   too; an input's hint and a container's title follow the item (aligned-blocks, aligned-data,
+   item-parts). */
+.sbk-layout__item
+  :is(.sbk-block--rich_text, .sbk-input__label, .sbk-input__element, .sbk-data-table__caption) {
+  text-align: start;
+}
+
+.sbk-layout__item > .sbk-block--container .sbk-container__header {
+  text-align: inherit;
+}
+
+/* Slack aligns the container itself, which is at most 480px wide, or what its `width` allows. */
+.sbk-layout__item--align-center > .sbk-block--container > .sbk-container {
+  margin-inline: auto;
+}
+
+.sbk-layout__item--align-end > .sbk-block--container > .sbk-container {
+  margin-inline-start: auto;
+}
+
+/* Slack keeps an empty 4px behind what stands beside a section's text (item-parts). */
+.sbk-layout__item > .sbk-block--section .sbk-section__accessory {
+  margin-inline-end: 4px;
 }
 
 /* Slack ends an actions block with an empty 4px, which shows once the item is aligned (columns). */

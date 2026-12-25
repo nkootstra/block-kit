@@ -1,0 +1,92 @@
+{
+  "": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "605305eb1f34ee29d8eab4c132ecbe7363276c21d6bf2946846534676fb1724b",
+    "captured": "2026-12-17"
+  },
+  "@dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "2a1207beca8c5198fd84e2b0c0daf00f17ad2cfa00716e5314cf4a5ee9c3fabf",
+    "captured": "2026-12-17"
+  },
+  "@focus-arrow-1": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "fd5ec1a7b1ae64fd33403508bd7cdec6e4682db42d345a4e0ccdb2a9bd3f4ccd",
+    "captured": "2026-12-17"
+  },
+  "@focus-arrow-2+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "e9fabf87569c2c7a81aaf37e58f698f8520f770325eae9a8e80eb5d797363614",
+    "captured": "2026-12-17"
+  },
+  "@focus-arrow-2+mobile": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "a17ed5aaca2eb0855649b1aed0390f847a1e7c39d22b911ae0608fdb4050b4f9",
+    "captured": "2026-12-17"
+  },
+  "@focus-arrow-2+mobile+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "9029681ae67bf127e7d2a4fa3b29b34a835b7ef0a3b6cb34b47df35e8e9573b6",
+    "captured": "2026-12-17"
+  },
+  "@full": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "602776c4a9dcbabaa85ab0c50df327832c99aff2889b0360d164159d493acd6e",
+    "captured": "2026-12-17"
+  },
+  "@full+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "c7f6e6478defb568a0971f8db792459f88b5b1ce3aa656c94e4f79d7403a1a07",
+    "captured": "2026-12-17"
+  },
+  "@hover-arrow-2+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "76ebe73db9c17c9749172737c2de8c98bbaeecb4360026a055c55a4d2467f8d0",
+    "captured": "2026-12-17"
+  },
+  "@hover-arrow-2+mobile": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "db1cba8ee22b2e433237e43f8c6ee0a6e53c734dbcc880531a29911da6268450",
+    "captured": "2026-12-17"
+  },
+  "@mobile": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "4da94fe047b016d39cacc26c75e5e403407ccc05f1a79e53478ea7aa4d17e621",
+    "captured": "2026-12-17"
+  },
+  "@mobile+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "1db1054115f3b855c35b8b98c93587cc0b0a60f3c055273a469e10ba804638ec",
+    "captured": "2026-12-17"
+  },
+  "@mobile+full": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "4dc0b644fae87ab8fe10fea3136fd518656b4df93222bbfe2b3eecb6aa0c62ef",
+    "captured": "2026-12-17"
+  },
+  "@mobile+full+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "ade2ab9d1accadcc49eb5beac584d7b43a96883f67d4747f90b389a80b5bb9b1",
+    "captured": "2026-12-17"
+  },
+  "@scrolled": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "175962502f16819a4a77f3b314a13acd5b41e50d31795b37eb9dbd2cb1594568",
+    "captured": "2026-12-17"
+  },
+  "@scrolled+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "b755b39b178f4b4eed874e7e03a8d3f53a16d947a14095aa212a7c34c6dcdac7",
+    "captured": "2026-12-17"
+  },
+  "@scrolled+mobile": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "5d46d0c916ced64c6ebc49a9d1f8b2306258cdf62cc9a0782941c3aef1294289",
+    "captured": "2026-12-17"
+  },
+  "@scrolled+mobile+dark": {
+    "payload": "bc33585e75d34b342eaf391582c8e394cc72547919a28637cafdcf13e96a045a",
+    "reference": "2b85ca5de9a8da6370e1d1dfcfcf6ce69108a45f185fb0b83bd09694440e553f",
+    "captured": "2026-12-17"
+  }
+}

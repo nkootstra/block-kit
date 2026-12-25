@@ -87,8 +87,9 @@ describe("turbo --affected", () => {
     expect(tasks).toContain("@block-kit/visual#test");
   }, 30_000);
 
-  it("runs the tools/visual tests for a pull request that only changes the reference lock", () => {
-    const tasks = affectedBy((path) => appendFileSync(path("fixtures/references.lock.json"), "\n"));
+  it("runs the tools/visual tests for a pull request that only changes a lock file", () => {
+    const lock = tracked("fixtures", ".lock.json");
+    const tasks = affectedBy((path) => appendFileSync(path(lock), "\n"));
     expect(tasks).toContain("@block-kit/visual#test");
   }, 30_000);
 
