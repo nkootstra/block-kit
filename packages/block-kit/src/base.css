@@ -24,7 +24,8 @@
   --sbk-chip-bg: rgba(54, 197, 240, 0.13);
   --sbk-mention-private-text: rgba(29, 28, 29, 0.7);
   --sbk-broadcast-bg: rgba(255, 198, 0, 0.18);
-  --sbk-broadcast-text: #1d1c1d;
+  /* In light, Slack's @here has the color of the text around it (extra/section/urls-in-code). */
+  --sbk-broadcast-text: currentcolor;
   --sbk-bg: #fff;
   --sbk-muted: #616061;
   /* Secondary text: the timestamp, context, image titles and card subtext. */
@@ -398,6 +399,11 @@ a.sbk-mention {
   border-radius: 2px;
   padding: 1px 2px;
   font-weight: 700;
+}
+
+/* Slack's has no room around it in code (extra/section/urls-in-code). */
+.sbk-mrkdwn__code .sbk-mention--broadcast {
+  padding: 0;
 }
 
 .sbk-mention--private {

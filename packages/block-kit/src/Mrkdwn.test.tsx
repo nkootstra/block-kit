@@ -31,6 +31,12 @@ describe("<Mrkdwn>", () => {
     expect(document.querySelector("code")?.textContent).toBe("https://e.com/a notes");
   });
 
+  // extra/section/urls-in-code
+  it("draws a mention in code", () => {
+    render(<Mrkdwn text={"`<!here> <b>`"} />);
+    expect(screen.getByText("@here").closest("code")?.textContent).toBe("@here <b>");
+  });
+
   it("shows the locked pill only for a channel id long enough to be one", () => {
     const { container } = render(
       <Mrkdwn text="<#C0123456789> <#C12345678> <#C1234567> <#G0123456789>" />,

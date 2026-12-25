@@ -19,15 +19,15 @@ const MARKER_TYPES = { "*": "bold", _: "italic", "~": "strike" } as const;
 
 const EMOJI_RE = /^:([a-z0-9_+'-]+):(?::skin-tone-([2-6]):)?/i;
 /**
- * A URL typed without `<` and `>`. Its host has a letter, a digit or an emoji in it, so `*www.*` is
- * no link (extra/section/urls-in-code). Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and
+ * A URL typed without `<` and `>`. Its host starts with a letter, a digit, `_` or an IPv6 address:
+ * `*www.*`, `http://$HOST` and `https://🍕.example` are no links (extra/section/urls-in-code). Slack wants a `<` or `>` in a text as `&lt;` or `&gt;`, and
  * those end it too.
  */
 const BARE_URL_RE =
-  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>])+/iu;
+  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>])+/iu;
 /** The same where code isn't formatted: a backtick still ends the URL, a `*` or `_` doesn't. */
 const UNFORMATTED_URL_RE =
-  /^(?:https?:\/\/|www\.)(?=[^\s<>/?#&]*[\p{L}\p{N}\p{Extended_Pictographic}])(?:(?!&[lg]t;)[^\s<>`])+/iu;
+  /^(?:https?:\/\/|www\.)(?=[\p{L}\p{N}_]|\[[\da-f:]+\])(?:(?!&[lg]t;)[^\s<>`])+/iu;
 /** Punctuation a bare URL doesn't end with: `see https://slack.com.` links without the period. */
 const TRAILING_PUNCTUATION = new Set([".", ",", ";", ":", "!", "?", "'", '"', ")", "]"]);
 
@@ -88,6 +88,14 @@ function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
   const lines = text.split("\n");
   let plain: string[] = [];
   let quoted: string[] = [];
+  // Where a quoted line starts right after its `>`, without a space, in the lines joined.
+  let quotedLength = 0;
+  let afterMark = new Set<number>();
+  const addQuoted = (line: string, rest: string) => {
+    if (line[line.length - rest.length - 1] !== " ") afterMark.add(quotedLength);
+    quoted.push(rest);
+    quotedLength += rest.length + 1;
+  };
 
   const flushPlain = () => {
     if (plain.length === 0) return;
@@ -96,8 +104,10 @@ function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
   };
   const flushQuoted = () => {
     if (quoted.length === 0) return;
-    nodes.push({ type: "quote", children: parseInline(quoted.join("\n"), options) });
+    nodes.push({ type: "quote", children: parseInline(quoted.join("\n"), options, afterMark) });
     quoted = [];
+    quotedLength = 0;
+    afterMark = new Set();
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -105,13 +115,14 @@ function parseQuotes(text: string, options: ParseOptions): MrkdwnNode[] {
     const multi = matchQuotePrefix(line, true);
     if (multi !== null) {
       flushPlain();
-      quoted.push(multi, ...lines.slice(i + 1));
+      addQuoted(line, multi);
+      quoted.push(...lines.slice(i + 1));
       break;
     }
     const single = matchQuotePrefix(line, false);
     if (single !== null) {
       flushPlain();
-      quoted.push(single);
+      addQuoted(line, single);
     } else {
       flushQuoted();
       plain.push(line);
@@ -130,7 +141,12 @@ function matchQuotePrefix(line: string, multi: boolean): string | null {
   return match ? line.slice(match[0].length) : null;
 }
 
-function parseInline(text: string, options: ParseOptions): InlineNode[] {
+/** `afterMark`: where in `text` a quote's `>` came right before. */
+function parseInline(
+  text: string,
+  options: ParseOptions,
+  afterMark?: ReadonlySet<number>,
+): InlineNode[] {
   const nodes: InlineNode[] = [];
   let buffer = "";
   let i = 0;
@@ -202,7 +218,7 @@ function parseInline(text: string, options: ParseOptions): InlineNode[] {
 
     const url = options.verbatim ? "" : bareUrlAt(text, i, formatting);
     if (url) {
-      if (followsEscapedLt(text, i)) buffer += url;
+      if (followsEscapedBracket(text, i) || afterMark?.has(i)) buffer += url;
       else {
         flush();
         nodes.push(bareLink(url));
@@ -228,9 +244,9 @@ function bareUrlAt(text: string, i: number, formatting = true): string {
   return trimTrailingPunctuation(match?.[0] ?? "");
 }
 
-/** Slack links no URL right after an escaped `<` (extra/section/urls-in-code). */
-function followsEscapedLt(text: string, i: number): boolean {
-  return text.startsWith("&lt;", i - 4);
+/** Slack links no URL right after an escaped `<` or `>` (extra/section/urls-in-code). */
+function followsEscapedBracket(text: string, i: number): boolean {
+  return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
 }
 
 function bareLink(typed: string): InlineNode {
@@ -243,17 +259,17 @@ function bareLink(typed: string): InlineNode {
 }
 
 /**
- * Code keeps what's in it as typed, but bare URLs and `<https://example.com|label>` are links
- * (extra/fidelity/confirm/bare-links, extra/section/urls-in-code).
+ * Code keeps what's in it as typed, but bare URLs are links, and `<...>` is what it is outside code: a
+ * link, a mention or a date (extra/fidelity/confirm/bare-links, extra/section/urls-in-code).
  */
 function parseCode(text: string, options: ParseOptions): InlineNode {
   const value = decodeEntities(text);
   const children: InlineNode[] = [];
   const nextIndex = indexFinder(text);
   let from = 0;
-  const addLink = (link: InlineNode, start: number, end: number) => {
+  const add = (node: InlineNode, start: number, end: number) => {
     if (start > from) pushText(children, decodeEntities(text.slice(from, start)));
-    children.push(link);
+    children.push(node);
     from = end;
   };
   let i = 0;
@@ -261,12 +277,12 @@ function parseCode(text: string, options: ParseOptions): InlineNode {
     if (text[i] === "<") {
       const end = nextIndex(">", i + 1);
       const node = end === -1 ? null : parseAngle(text.slice(i + 1, end), options);
-      if (node?.type === "link") addLink(node, i, end + 1);
+      if (node) add(node, i, end + 1);
       i = end === -1 ? i + 1 : end + 1;
       continue;
     }
     const url = options.verbatim ? "" : bareUrlAt(text, i);
-    if (url && !followsEscapedLt(text, i)) addLink(bareLink(url), i, i + url.length);
+    if (url && !followsEscapedBracket(text, i)) add(bareLink(url), i, i + url.length);
     i += url.length || 1;
   }
   if (children.length === 0) return { type: "code", value };

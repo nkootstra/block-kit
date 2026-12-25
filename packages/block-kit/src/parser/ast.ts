@@ -59,7 +59,7 @@ export interface Code {
   type: "code";
   /** The code as typed. */
   value: string;
-  /** The code as Slack shows it, with its links: `<url|label>` is its label. Absent without links. */
+  /** The code as Slack shows it, with its links, mentions and dates. Absent when it has none. */
   children?: InlineNode[];
 }
 

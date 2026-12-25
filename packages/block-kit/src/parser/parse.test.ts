@@ -122,7 +122,7 @@ describe("parse", () => {
   });
 
   it.each([
-    ["&lt;br&gt;https://e.com/a&gt;", ["<br>", "https://e.com/a", ">"]],
+    ["&lt;br&gt; https://e.com/a&gt;", ["<br> ", "https://e.com/a", ">"]],
     ['&lt;b href="https://e.com/a"&gt;', ['<b href="', "https://e.com/a", '">']],
     ["https://e.com/a?x=1&amp;y=2&lt;br&gt;", ["", "https://e.com/a?x=1&y=2", "<br>"]],
     ["https://e.com/a&amp; b", ["", "https://e.com/a&", " b"]],
@@ -147,6 +147,24 @@ describe("parse", () => {
     }
   });
 
+  // extra/section/urls-in-code
+  it.each(["&gt;", ">", "&gt;&gt;&gt;"])("doesn't link a URL right after a quote's %s", (mark) => {
+    const url = "https://e.com/a";
+    expect(inline(`${mark}${url}`)).toEqual([
+      { type: "quote", children: [{ type: "text", value: url }] },
+    ]);
+    expect(inline(`${mark} ${url}`)).toMatchObject([{ type: "quote", children: [{ url }] }]);
+    expect(inline(`&gt; a\n&gt;${url}\n&gt; ${url}`)).toMatchObject([
+      { type: "quote", children: [{ value: `a\n${url}\n` }, { url }] },
+    ]);
+  });
+
+  it("doesn't link a URL right after an escaped > in a line", () => {
+    expect(inline("a &gt;https://e.com/a")).toEqual([
+      { type: "text", value: "a >https://e.com/a" },
+    ]);
+  });
+
   it.each([true, false])("links <url> and <url|label> in code, with verbatim %s", (verbatim) => {
     const value = "a <https://www.e.com/a> <http://www.e.com|www.e.com> b";
     expect(inline(`\`${value}\``, verbatim)).toEqual([
@@ -168,12 +186,9 @@ describe("parse", () => {
     ]);
   });
 
-  it.each(['<a href="https://e.com/a">', "<@U0123456789>", "<b>"])(
-    "keeps %j in code as typed",
-    (value) => {
-      expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
-    },
-  );
+  it.each(['<a href="https://e.com/a">', "<b>"])("keeps %j in code as typed", (value) => {
+    expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+  });
 
   it.each(["www.", "http://", "https://"])("doesn't link %j without a host", (start) => {
     expect(inline(`*${start}*`)).toEqual([
@@ -182,15 +197,36 @@ describe("parse", () => {
     expect(inline(`\`${start}*\``)).toEqual([{ type: "code", value: `${start}*` }]);
   });
 
-  it.each([
-    "http://[::1]:8080/a",
-    "https://ünï.example/a",
-    "https://🍕.example",
-    "http://_x.example.com",
-    "https://*.example.com",
-    "http://$HOST/a",
-  ])("links %s, whose host isn't only marks", (url) => {
-    expect(inline(url)).toMatchObject([{ type: "link", url }]);
+  it.each(["http://[::1]:8080/a", "https://ünï.example/a", "http://_x.example.com"])(
+    "links %s",
+    (url) => {
+      expect(inline(url)).toMatchObject([{ type: "link", url }]);
+    },
+  );
+
+  // extra/section/urls-in-code
+  it.each(["https://🍕.example/a", "http://$HOST/a"])("doesn't link %s", (value) => {
+    expect(inline(value)).toEqual([{ type: "text", value }]);
+    expect(inline(`\`${value}\``)).toEqual([{ type: "code", value }]);
+  });
+
+  it("reads mentions, dates and mail links in code", () => {
+    const value = "<!here> <@U0123456789> <!date^0^{date}|then> <mailto:a@example.com|mail>";
+    expect(inline(`\`${value}\``)).toMatchObject([
+      {
+        type: "code",
+        value,
+        children: [
+          { type: "broadcast", range: "here" },
+          { type: "text", value: " " },
+          { type: "user", id: "U0123456789" },
+          { type: "text", value: " " },
+          { type: "date", timestamp: 0, fallback: "then" },
+          { type: "text", value: " " },
+          { type: "link", url: "mailto:a@example.com" },
+        ],
+      },
+    ]);
   });
 
   it("splits code into children that together are its value", () => {
