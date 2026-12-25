@@ -94,9 +94,10 @@
   text-align: center;
 }
 
-/* The buttons stick out to the left of an image narrower than they are, as in Slack
-   (extra/modal/small-images). A container or a callout cuts that off, so there they start at the
-   image: 1px for their outline and 72px wide. */
-:is(.sbk-container, .sbk-callout) .sbk-hover-actions--image {
+/* The buttons stick out to the left of an image narrower than they are, also where a container cuts
+   them off, as in Slack (extra/modal/small-images, extra/fidelity/container/images). In a callout,
+   which isn't recorded with an image this small, they start at the image: 1px for their outline and
+   72px wide. */
+.sbk-callout .sbk-hover-actions--image {
   inset-inline-end: min(10px, 100% - 73px);
 }

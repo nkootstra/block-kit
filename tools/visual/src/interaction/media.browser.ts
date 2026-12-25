@@ -551,12 +551,29 @@ inEachEngine((engine, harness) => {
         expect(await measure(mount)).toEqual({ left: -42, clickable: [true, true] });
       });
 
-      // These cut off what sticks out, so the buttons start at the image instead.
+      // extra/fidelity/container/images, extra/home/container-images: the same place, and the container
+      // cuts off what is more than its 12px beside the image: most of Open in new window.
       it.each([
         ["a container", { blocks: [boxed("container")] }],
+        ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
+      ])("stick out to the left and are cut off in %s, as in Slack", async (_, mount) => {
+        expect(await measure(mount)).toEqual({ left: -42, clickable: [false, true] });
+      });
+
+      it("can be reached with the keyboard where a container cuts them off", async () => {
+        const page = await harness.open({ blocks: [boxed("container")] });
+        const before = await box(page, ".sbk-image__frame");
+        const button = page.getByLabel("Open in new window");
+        await button.focus();
+        expect(await button.evaluate((el) => el === document.activeElement)).toBe(true);
+        // The browser doesn't scroll the container's content aside for it.
+        expect(await box(page, ".sbk-image__frame")).toEqual(before);
+      });
+
+      // Not recorded for an image this small: here the buttons start at the image, all in sight.
+      it.each([
         ["a callout", { blocks: [boxed("callout")] }],
         ["the Home tab", { view: { type: "home", blocks: [bot] } }],
-        ["a container on the Home tab", { view: { type: "home", blocks: [boxed("container")] } }],
       ])("stay in sight in %s", async (_, mount) => {
         expect(await measure(mount)).toEqual({ left: 1, clickable: [true, true] });
       });
