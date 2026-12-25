@@ -1132,6 +1132,7 @@ async ({
   const LISTENED = [
     "pointerdown",
     "mousedown",
+    "mouseup",
     "click",
     "keydown",
     "wheel",
@@ -1167,6 +1168,8 @@ async ({
   // A time picker's matched input sits under its value overlay (and the chevron beside it), so the
   // control counts as hovered, and the pointer as moved onto it, anywhere in the field.
   const hovers = (el) => clickArea(el).some((c) => c.matches(":hover"));
+  // The mouse button is down on the control.
+  const holdsPress = (el) => clickArea(el).some((c) => c.matches(":active"));
   const pressed = (since, el, box) => {
     const area = clickArea(el);
     return trusted
@@ -1518,7 +1521,7 @@ async ({
           win.sbkCaptureReady,
       );
     }
-    const spec = step.click ?? step.hover;
+    const spec = step.click ?? step.hover ?? step.press;
     const el = await found(() => resolveStep(spec));
     if (!el) throw new Error(`${name}: step ${i + 1} finds no ${describe(spec)}`);
     const t = typeof spec === "string" ? target(spec) : undefined;
@@ -1534,6 +1537,14 @@ async ({
         name,
         { ...where, do: "hover", target: describe(spec), ...center(el) },
         () => hovers(el) && movedOnto(el, since),
+      );
+      return el;
+    }
+    if (step.press !== undefined) {
+      if (!real) throw new Error(`${name}: step ${i + 1} holds a press, which needs real input`);
+      const at = await clickable(el);
+      await ask(name, { ...where, do: "press", target: describe(spec), ...at }, () =>
+        holdsPress(el),
       );
       return el;
     }
@@ -1959,17 +1970,30 @@ async ({
             // A reference mid-probe, named after the step, with the item's theme and width; a
             // hover just before it is held through it.
             const el = hovered;
+            const pressing = steps[i - 1]?.press;
             if (!resting) await pointerAway(name);
             await freezeAs([`${want.fixture}@${step.snapshot}`, ...modifiers].join("+"), {
               want: { ...want, interaction: step.snapshot },
               ...(el && {
-                held: { input: "hover", target: describe(steps[i - 1].hover) },
-                holds: () => hovers(el),
+                held:
+                  pressing !== undefined
+                    ? { input: "press", target: describe(pressing) }
+                    : { input: "hover", target: describe(steps[i - 1].hover) },
+                holds: () => (pressing !== undefined ? holdsPress(el) : hovers(el)),
               }),
             });
+            // Released off the control, so nothing is clicked.
+            if (pressing !== undefined) {
+              const since = trusted.length;
+              await ask(name, { do: "release", target: describe(pressing) }, () =>
+                trusted.slice(since).some((e) => e.type === "mouseup"),
+              );
+              hovered = undefined;
+              resting = false;
+            }
           } else {
             hovered = await runStep(name, step, i, steps.length);
-            if (step.hover !== undefined) resting = true;
+            if (step.hover !== undefined || step.press !== undefined) resting = true;
             else if (step.click !== undefined || step.scroll !== undefined) resting = false;
           }
           await sleep(Math.min(400, settle || 1));

@@ -602,8 +602,8 @@ do the same. Three things cover what a frozen snapshot can't scroll to:
 
 **State styles.** A rest capture also records, for every control, what its `:hover`, `:active`,
 `:focus` and `:focus-visible` rules change, as resolved values in the meta's `stateStyles` (keyed by
-`data-ref`, with the address). A page script can't make `:active` match, and a pressed button can't
-be held through a snapshot, so `snapshot.js` emulates the states: each rule with a state
+`data-ref`, with the address). A page script can't make `:active` match, and holding real input on
+every control would take a capture each, so `snapshot.js` emulates the states: each rule with a state
 pseudo-class gets a copy right after it in its sheet, with the pseudo-class swapped for an
 attribute of the same weight (`[data-sbk-state~="active"]`), and the attributes go where the
 browser would match (the control and its ancestors for hover and active; focus-within on the
@@ -932,12 +932,14 @@ window.sbkCapture({ items, snap: window.sbkSnap, observe: window.sbkObserve, dow
 | `move-away` | Move the pointer off the preview                                                            |
 | `key`       | Press `key` once (`Tab` for focus: anywhere, the run focuses the control itself afterwards) |
 | `click`     | Click at `x`, `y`                                                                           |
+| `press`     | Move the pointer to `x`, `y` and hold the mouse button down                                 |
+| `release`   | Move the pointer off the preview, then let the button go                                    |
 | `type`      | Type `text` into what has focus                                                             |
 
 The run sees the input take effect (the control matches `:hover` or `:focus-visible`, a trusted
 click or key press arrives) and continues by itself; no flag to set. It checks a held state still
-holds after the snapshot and stops with an error when it doesn't. A pressed state (`:active`) can't
-be held this way: it's recorded as state styles instead. `real: false` dispatches scripted events
+holds after the snapshot and stops with an error when it doesn't. A pressed state (`:active`) is held
+by a probe's `press` step (below); a rest capture records it as state styles. `real: false` dispatches scripted events
 for clicks, keys and typing instead (a quick run; React's handlers see them, the browser's default
 actions don't).
 
@@ -1416,8 +1418,9 @@ next to its fixture, written like a fixture payload (`src/probes.ts`):
 { "steps": [{ "click": "field-1" }, { "key": "ArrowDown" }, { "key": "Enter" }] }
 ```
 
-A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "key": "Shift+Tab" }` (Playwright's
-key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
+A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "press": <target> }` (the mouse button
+held down on it through the `snapshot` step that must follow, then released off the control, so
+nothing is clicked), `{ "key": "Shift+Tab" }` (Playwright's key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
 input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
 `{ "snapshot": "<label>" }`; a target is a control address or
@@ -1462,7 +1465,7 @@ offset), the highlighted option, a tooltip that's showing, whether anything is l
 (`aria-busy`, a spinner), and the states controls report (expanded, checked, value, pressed,
 current page, selected, disabled, a column's sort, a Show more toggle's label). A recording counts
 for the fidelity inventory's behavior cells (`src/fidelity/captures.ts`): hover when a step hovers
-(a tooltip with `{ "wait": … }` steps around it shows its delay), pressed when one clicks, open,
+(a tooltip with `{ "wait": … }` steps around it shows its delay), pressed when one clicks or presses, open,
 selected, loading, many items (a list that scrolled) and toggled (a control whose state changed)
 when the observations show them. A `view_submission` counts as `selected` only for a control type
 with a nonempty selection in `view.state.values`. A submitted option also counts for `option`

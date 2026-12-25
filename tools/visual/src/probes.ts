@@ -12,6 +12,9 @@
  *   tag, IMPLICIT_ROLES: a link, a button) whose text (or aria-label, or an image's alt) is the
  *   name, in the message or an open layer: an option in an open list, a menu item, a link. A link
  *   named "" is Slack's image block, and ours is the image in it.
+ * - `{ "press": <target> }`: the mouse button held down on a control through the `snapshot` step that
+ *   must come right after it, so the reference shows the control's `:active` look. The pointer then
+ *   leaves the control before the button is released, so nothing is clicked.
  * - `{ "key": "ArrowDown" }`: a key press to whatever has focus, with Playwright's names
  *   (`Shift+Tab`, `Space`).
  * - `{ "type": "hello" }`: typed into whatever has focus.
@@ -61,6 +64,7 @@ export type TargetSpec = string | { role: string; name: string };
 export type Step =
   | { click: TargetSpec }
   | { hover: TargetSpec }
+  | { press: TargetSpec }
   | { key: string }
   | { type: string }
   | { wait: number }
@@ -152,11 +156,14 @@ export function parseProbe(value: unknown): Probe {
       };
     }
     if (keys.length !== 1)
-      throw new Error(`${where}: one of click, hover, key, type, wait, scroll, wheel or snapshot`);
+      throw new Error(
+        `${where}: one of click, hover, press, key, type, wait, scroll, wheel or snapshot`,
+      );
     const [kind] = keys as [string];
     const v = step[kind];
     if (kind === "click") return { click: parseTargetSpec(v, where) };
     if (kind === "hover") return { hover: parseTargetSpec(v, where) };
+    if (kind === "press") return { press: parseTargetSpec(v, where) };
     if (kind === "key" && typeof v === "string" && v !== "") return { key: v };
     if (kind === "type" && typeof v === "string") return { type: v };
     if (kind === "wait" && typeof v === "number" && v >= 0 && v <= 10_000) return { wait: v };
@@ -170,6 +177,10 @@ export function parseProbe(value: unknown): Probe {
       return { snapshot: v };
     }
     throw new Error(`${where}: ${kind} ${JSON.stringify(v)} isn't a step`);
+  });
+  steps.forEach((step, i) => {
+    if ("press" in step && !("snapshot" in (steps[i + 1] ?? {})))
+      throw new Error(`step ${i + 1}: a press is held for the snapshot step right after it`);
   });
   return {
     steps,
@@ -299,11 +310,21 @@ export async function reveal(el: ElementHandle<Element>): Promise<void> {
 
 /** Performs the steps on our rendering with Playwright's real pointer and keyboard. */
 export async function runSteps(page: Page, steps: Step[]): Promise<void> {
-  for (const step of steps) await runStep(page, step);
+  for (const [i, step] of steps.entries()) await runStep(page, step, steps[i - 1]);
 }
 
-export async function runStep(page: Page, step: Step): Promise<void> {
-  if ("snapshot" in step) return;
+/** Releases a held press off the control, so the browser clicks nothing. */
+export async function releasePress(page: Page): Promise<void> {
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+}
+
+/** Performs one step; `before` is the step it follows, whose press a snapshot ends. */
+export async function runStep(page: Page, step: Step, before?: Step): Promise<void> {
+  if ("snapshot" in step) {
+    if (before && "press" in before) await releasePress(page);
+    return;
+  }
   if ("wait" in step) await page.waitForTimeout(step.wait);
   else if ("wheel" in step) await page.mouse.wheel(0, step.wheel);
   else if ("scroll" in step) {
@@ -325,9 +346,16 @@ export async function runStep(page: Page, step: Step): Promise<void> {
   } else if ("key" in step) await page.keyboard.press(step.key);
   else if ("type" in step) await page.keyboard.type(step.type);
   else {
-    const el = await locate(page, "hover" in step ? step.hover : step.click);
+    const el = await locate(
+      page,
+      "hover" in step ? step.hover : "press" in step ? step.press : step.click,
+    );
     await reveal(el);
     if ("hover" in step) return el.hover();
+    if ("press" in step) {
+      await el.hover();
+      return page.mouse.down();
+    }
     // Playwright waits until an aria-disabled control is enabled again; the Builder got a real press.
     const force = await el.evaluate((node) => node.closest('[aria-disabled="true"]') !== null);
     await el.click({ force });
@@ -351,8 +379,8 @@ export async function observeOurs(page: Page): Promise<Observation> {
 export async function replay(page: Page, steps: Step[]): Promise<Observation[]> {
   const settle = () => page.waitForTimeout(400);
   const observations = [await observeOurs(page)];
-  for (const step of steps) {
-    await runStep(page, step);
+  for (const [i, step] of steps.entries()) {
+    await runStep(page, step, steps[i - 1]);
     await settle();
     observations.push(await observeOurs(page));
   }
@@ -456,6 +484,7 @@ export function describeStep(step: Step | undefined): string {
   const target = (t: TargetSpec) => (typeof t === "string" ? t : `${t.role} "${t.name}"`);
   if ("click" in step) return `click ${target(step.click)}`;
   if ("hover" in step) return `hover ${target(step.hover)}`;
+  if ("press" in step) return `press ${target(step.press)}`;
   if ("key" in step) return `key ${step.key}`;
   if ("type" in step) return `type ${JSON.stringify(step.type)}`;
   if ("scroll" in step)

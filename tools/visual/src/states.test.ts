@@ -31,6 +31,7 @@ describe("states", () => {
     expect(keeps([{ hover: "option-2" }])).toBe(true);
     expect(keeps([{ hover: "field-1" }, { click: "field-1" }, { wait: 300 }])).toBe(false);
     expect(keeps([{ key: "Tab" }])).toBe(false);
+    expect(keeps([{ hover: "button-1" }, { press: "button-2" }])).toBe(true);
   });
 
   it("names the control recorded steps left the pointer on", () => {
