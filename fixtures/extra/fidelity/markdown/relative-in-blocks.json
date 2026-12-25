@@ -1,0 +1,72 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: docs"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item[^1]\n\n  [^1]: https://example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "Item[^1]\n\n[^1]: Note"
+    },
+    {
+      "type": "markdown",
+      "text": "[^1]\n\n[^1]: Note"
+    },
+    {
+      "type": "markdown",
+      "text": "- [a](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [b](/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- Item [c](docs/page)"
+    },
+    {
+      "type": "markdown",
+      "text": "1. [d](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [ ] [e](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- ![f](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [g](mailto:name@example.com)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [h](tel:+15550100)"
+    },
+    {
+      "type": "markdown",
+      "text": "- [i](//example.com/x)"
+    },
+    {
+      "type": "markdown",
+      "text": "> [j](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "# [k](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "| [l](docs) |\n| - |\n| [m](/docs) |"
+    },
+    {
+      "type": "markdown",
+      "text": "- [n](https://example.com/docs)"
+    }
+  ]
+}

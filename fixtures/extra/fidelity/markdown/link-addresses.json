@@ -1,0 +1,64 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "[a](/docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "[b](./docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "[c](docs/page)"
+    },
+    {
+      "type": "markdown",
+      "text": "[d](#part)"
+    },
+    {
+      "type": "markdown",
+      "text": "[e](?a=b)"
+    },
+    {
+      "type": "markdown",
+      "text": "[f](//example.com/x)"
+    },
+    {
+      "type": "markdown",
+      "text": "[g](example.com/x)"
+    },
+    {
+      "type": "markdown",
+      "text": "[h](example.com:80/x)"
+    },
+    {
+      "type": "markdown",
+      "text": "[i](mailto:name@example.com)"
+    },
+    {
+      "type": "markdown",
+      "text": "[j](tel:+15550100)"
+    },
+    {
+      "type": "markdown",
+      "text": "[k](slack://open)"
+    },
+    {
+      "type": "markdown",
+      "text": "![l](docs/image.png)"
+    },
+    {
+      "type": "markdown",
+      "text": "![](docs/image.png)"
+    },
+    {
+      "type": "markdown",
+      "text": "[m][1]\n\n[1]: /docs"
+    },
+    {
+      "type": "markdown",
+      "text": "[n]()"
+    }
+  ]
+}

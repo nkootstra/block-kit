@@ -151,11 +151,11 @@ In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_ital
 code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
 and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
 
-### A select closes its list when its confirm dialog opens
+### A select or overflow menu closes when its confirm dialog opens
 
-Picking an option in a select with a [`confirm`](/elements/confirmation-dialogs) now closes the list
-before the dialog asks, as in Slack. It stays closed if the reader says no. Tests that look for the
-list behind the dialog, or pick again without opening it, need to open it first.
+Picking an option in a select or overflow menu with a [`confirm`](/elements/confirmation-dialogs) now
+closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. Tests
+that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
 ### Every modal has a footer
 
@@ -242,7 +242,8 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes "^1". Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
+heading is now only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
@@ -424,7 +425,7 @@ instead of standing below it. When the two don't fit, the line is cut off.
 
 A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
 channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you search, sort, copy or download, and for the width of a column. If your tests read a cell's
+when you sort, copy or download, and for the width of a column. If your tests read a cell's
 text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 
 ### Styled links and code in tables look like Slack's
@@ -432,7 +433,16 @@ text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
 A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
 [`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
 underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
-[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. Code
+in a cell also keeps its spaces and line breaks, so a line break in it makes the row taller.
+If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
+
+### Searching a data table skips the names of people and channels
+
+As in Slack, the search box of a [`data_table`](/blocks/data-table) no longer finds a user in a
+`rich_text` cell by name, and doesn't find a channel either. It does find dates, `@here`, user groups
+and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
+name in a `raw_text` cell.
 
 ### A number input is a number field
 

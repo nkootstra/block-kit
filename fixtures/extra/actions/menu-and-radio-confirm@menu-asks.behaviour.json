@@ -1,0 +1,165 @@
+{
+  "steps": [
+    {
+      "click": "overflow-1"
+    },
+    {
+      "click": "menuitem-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "menu-asks"
+    },
+    {
+      "key": "Escape"
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "menu",
+        "name": "Archive Share",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "menu",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Use this action?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Use this action?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Use this action?",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "overflow-1",
+        "role": "button",
+        "name": "More options",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "radio-1": {
+          "checked": false
+        },
+        "radio-2": {
+          "checked": false
+        }
+      },
+      "action": null
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "[a](docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "[b][1]\n\n[1]: docs"
+    },
+    {
+      "type": "markdown",
+      "text": "[^1]\n\n[^1]: docs"
+    },
+    {
+      "type": "markdown",
+      "text": "[^1]\n\n[^1]: docs/page"
+    },
+    {
+      "type": "markdown",
+      "text": "[^1]\n\n[^1]: https://example.com/docs"
+    },
+    {
+      "type": "markdown",
+      "text": "[^c](docs/page)"
+    },
+    {
+      "type": "markdown",
+      "text": "[d](Docs)"
+    },
+    {
+      "type": "markdown",
+      "text": "[e](page.html)"
+    },
+    {
+      "type": "markdown",
+      "text": "[f](docs/)"
+    },
+    {
+      "type": "markdown",
+      "text": "[g](localhost:3000/x)"
+    },
+    {
+      "type": "markdown",
+      "text": "![h](docs)"
+    }
+  ]
+}
