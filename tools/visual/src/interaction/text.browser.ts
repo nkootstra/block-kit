@@ -758,6 +758,25 @@ inEachEngine((engine, harness) => {
       }
     }
 
+    // extra/fidelity/data-table/filter-mentions@loaded and extra/fidelity/task-card/long-rich@opened
+    for (const [theme, tint] of [
+      ["light", "rgba(54, 197, 240, 0.13)"],
+      ["dark", "rgba(3, 102, 150, 0.25)"],
+    ] as const) {
+      it(`draws a member mention as a chip with 2px corners in ${theme}`, async () => {
+        const page = await harness.open({
+          theme,
+          users: { U0123456789: "Ada Lovelace" },
+          blocks: [{ type: "section", text: { type: "mrkdwn", text: "Ask <@U0123456789>" } }],
+        });
+        await settle(page);
+        const look = ["background-color", "padding", "border-radius"].map((property) =>
+          prop(page, ".sbk-mention", property),
+        );
+        expect(await Promise.all(look)).toEqual([tint, "1px 2px", "2px"]);
+      });
+    }
+
     it("draws a private channel mention in Slack's dark grey on its dark tint", async () => {
       const page = await harness.open({
         theme: "dark",
