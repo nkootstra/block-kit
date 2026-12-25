@@ -161,6 +161,15 @@ describe("long text of a section in an attachment", () => {
   });
 
   it.each([
+    ["a quote", lines(5).replace(/^/gm, "> ")],
+    ["a code block", `\`\`\`${lines(5)}\`\`\``],
+  ])("has no button for empty lines after %s of five lines", (_, block) => {
+    render(message(section(mrkdwn(`${block}\n\n\n`))));
+    expect(seen()).toContain("Line 5");
+    expect(button()).toBeUndefined();
+  });
+
+  it.each([
     ["a mention", "<@U0123456789> did it"],
     ["bold text", "*and more*"],
     ["a link", "<https://example.com|and more>"],
