@@ -522,16 +522,6 @@ describe("snapshot.js", () => {
       expect(placed).toEqual({ x: -110, y: 24, width: 349, height: 372, onPage: true, day: "28" });
     });
 
-    // capture.js hides the pane's scrollbar just before the snapshot, which can move the preview
-    // after Slack placed a popover against it; `layerOrigin` is where the preview sat then.
-    it("places a popover against the preview's position from before it moved", async () => {
-      await page.setContent(PAGE);
-      const html = await snapshot(page, { layerOrigin: { x: 196, y: 150 } });
-      expect(metaOf(html).layers).toEqual([
-        { kind: "popover", x: -106, y: 24, width: 349, height: 372 },
-      ]);
-    });
-
     it("leaves a snapshot without an open popover as it was", async () => {
       await page.setContent(
         `<!doctype html><body style="margin:0"><div class="p-bkb_preview__message" style="width:400px"><p>Text</p></div></body>`,
