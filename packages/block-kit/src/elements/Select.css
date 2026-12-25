@@ -102,6 +102,12 @@
   line-height: 22.5px;
 }
 
+/* What's typed after a chip stands 2px below the middle of the chip's row
+   (contexts/multi_static_select/modal-input@pick-type). */
+.sbk-select--field-typed.sbk-select--chips .sbk-select__input {
+  padding-top: 4px;
+}
+
 /* Slack's p-block_kit_max_selected_items__info, tucked into the label's 8px bottom padding. */
 .sbk-select__max-info {
   display: none;
