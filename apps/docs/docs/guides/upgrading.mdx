@@ -104,6 +104,15 @@ Slack, so Enter picks that row. Before, Enter did nothing until an arrow key hig
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
 
+### A video without `author_name` has no provider line
+
+As in Slack, a [`video`](/blocks/video) block shows its `provider_name` and `provider_icon_url` only
+when it has an `author_name`. Add one if your message should name the provider.
+
+### An image smaller than 1 kB shows its size in bytes
+
+The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
+
 ### An image in a modal or on the Home tab has its title below it
 
 As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
@@ -252,8 +261,9 @@ or numbers, and a done task is struck through, as in Slack. A heading, quote, co
 inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
 draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
 and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A link in a
-heading is now only its text. Text after a nested list now stands
+note of a single word disappears, and its `[^1]` becomes a link that reads "^1". A
+heading is now plain text with emoji, without the bold, code or links in it, and a link without an
+address (`[text]()`) is only its text. Text after a nested list now stands
 above that list. The 4px gap between `markdown` blocks that follow each other is gone too.
 
 ### Tab picks in a multi-select
@@ -285,6 +295,10 @@ link to the image, and the `<summary>` of `<details>` is bold text. If your app 
 shouldn't see, take it out of the text first; Slack shows it too.
 
 The last paragraph of a `markdown` block also no longer has an 8px space below it.
+
+Resting the pointer on any link in a `markdown` block now opens Slack's card with the address. The
+buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
+they no longer cover a narrow table.
 
 ### Markdown quotes show all they hold
 

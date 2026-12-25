@@ -84,11 +84,17 @@ function renderBlocks(children: RootContent[]): ReactNode[] {
         const depth = Math.min(heading.depth, 4);
         const Tag = HEADING_TAGS[depth as 1 | 2 | 3] ?? "h4";
         const level = depth >= 3 ? 3 : depth;
-        nodes.push(
-          <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
-            <span dir="auto">{renderInline(heading.children, 0, IN_HEADING)}</span>
-          </Tag>,
-        );
+        // Slack turns it into a header block, whose text has no bold, code or link, only emoji. Only in
+        // a quote it keeps those (extra/fidelity/markdown/heading-marks).
+        const text = plainText(heading);
+        if (text.trim())
+          nodes.push(
+            <Tag key={key++} className={`sbk-header sbk-header--level-${level}`}>
+              <span className="sbk-plain-text" dir="auto">
+                {drawEmoji(text, EMOJI_SIZE, (value) => renderSoftBreaks(value, keepSpaces))}
+              </span>
+            </Tag>,
+          );
         break;
       }
       case "thematicBreak":
@@ -199,7 +205,9 @@ function plainText(node: Nodes): string {
   let text = "";
   const stack: Nodes[] = [node];
   for (let next = stack.pop(); next; next = stack.pop()) {
-    if ("value" in next && typeof next.value === "string") text += next.value;
+    if (next.type === "break") text += "\n";
+    else if (next.type === "inlineCode") text += next.value.replace(/\s+/g, " ");
+    else if ("value" in next && typeof next.value === "string") text += next.value;
     else if ("children" in next)
       for (let i = next.children.length - 1; i >= 0; i--) stack.push(next.children[i] as Nodes);
   }
@@ -265,8 +273,10 @@ function itemLines(node: RootContent, look: Look, depth = 0): ReactNode[] {
   if (depth >= MAX_DEPTH) return [strike(plainText(node), look.struck)];
   switch (node.type) {
     case "paragraph":
+      // Outside a list a comment leaves an empty paragraph (extra/fidelity/markdown/comments).
+      return plainText(node) ? [renderInline(node.children, 0, look)] : [];
     case "heading":
-      return [renderInline(node.children, 0, look)];
+      return [strike(drawText(plainText(node), look.typed), look.struck)];
     case "code":
       return [renderCodeText(node.value, look.struck)];
     case "table":
@@ -300,7 +310,7 @@ function MarkdownTable({ table }: { table: Table }) {
   const tableRef = useRef<HTMLTableElement>(null);
 
   return (
-    <div className="sbk-hover-actions-host sbk-hover-actions-host--fit">
+    <div className="sbk-hover-actions-host">
       <div className="sbk-markdown__table-wrap">
         <table className="sbk-markdown__table" ref={tableRef}>
           {headerRow && (
@@ -348,12 +358,9 @@ interface Look {
    * through inline code has the code's color.
    */
   struck: boolean;
-  /** In a heading a link is only its text (extra/fidelity/markdown/links and relative-in-blocks). */
-  heading?: boolean;
 }
 const PLAIN: Look = { typed: true, struck: false };
 const IN_TABLE: Look = { typed: false, struck: false };
-const IN_HEADING: Look = { typed: true, struck: false, heading: true };
 
 /**
  * A web address without a text of its own, which Slack draws as a chip: typed bare, in angle
@@ -376,10 +383,7 @@ function renderInline(nodes: PhrasingContent[], depth = 0, look = PLAIN): ReactN
 function renderInlineNode(node: PhrasingContent, depth: number, look: Look): ReactNode {
   switch (node.type) {
     case "text":
-      return strike(
-        drawEmoji((node as Text).value, EMOJI_SIZE, (value) => renderSoftBreaks(value, look.typed)),
-        look.struck,
-      );
+      return strike(drawText((node as Text).value, look.typed), look.struck);
     case "strong":
       return <b>{renderInline(node.children, depth + 1, look)}</b>;
     case "emphasis":
@@ -395,9 +399,8 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
       );
     case "link": {
       const link = node as Link;
-      // Slack also shows one without an address as text (extra/fidelity/markdown/link-addresses).
-      if (look.heading || !link.url)
-        return renderInline(link.children, depth + 1, { ...look, typed: false });
+      // Slack shows one without an address as text (extra/fidelity/markdown/link-addresses).
+      if (!link.url) return renderInline(link.children, depth + 1, { ...look, typed: false });
       if (isBareUrl(link)) {
         if (URL_WITH_USER.test(link.url)) return strike(plainText(link), look.struck);
         return (
@@ -418,9 +421,11 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
         );
       }
       return (
-        <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
-          {renderInline(link.children, depth + 1, { ...look, typed: false })}
-        </TextLink>
+        <LinkHoverCard url={link.url}>
+          <TextLink className="sbk-link" href={link.url} target="_blank" rel="noopener noreferrer">
+            {renderInline(link.children, depth + 1, { ...look, typed: false })}
+          </TextLink>
+        </LinkHoverCard>
       );
     }
     case "break":
@@ -430,14 +435,32 @@ function renderInlineNode(node: PhrasingContent, depth: number, look: Look): Rea
   }
 }
 
+/**
+ * Slack keeps spaces next to each other in a heading: all but the first don't collapse, and the line
+ * can break after them (extra/fidelity/markdown/heading-marks).
+ */
+const keepSpaces = (line: string): ReactNode =>
+  line.split(/(?<= {2})(?! )/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {drawTypedEmoji(part.replace(/(?<= ) +$/, (spaces) => "\u00a0".repeat(spaces.length)))}
+    </Fragment>
+  ));
+
+/** Text with its emoji codes, line breaks and, when `typed`, its emoji characters drawn. */
+const drawText = (text: string, typed: boolean): ReactNode =>
+  drawEmoji(text, EMOJI_SIZE, (value) =>
+    renderSoftBreaks(value, typed ? drawTypedEmoji : (line) => line),
+  );
+
 /** A GFM "lazy continuation" line within a paragraph/blockquote is a literal `\n` in the text
  * node's value; render each as a visual line break rather than letting it collapse to a space. */
-function renderSoftBreaks(value: string, typed: boolean): ReactNode {
+function renderSoftBreaks(value: string, draw: (line: string) => ReactNode): ReactNode {
   const lines = value.split("\n");
   return lines.map((line, i) => (
     <Fragment key={i}>
       {i > 0 && <br />}
-      {typed ? drawTypedEmoji(line) : line}
+      {draw(line)}
     </Fragment>
   ));
 }

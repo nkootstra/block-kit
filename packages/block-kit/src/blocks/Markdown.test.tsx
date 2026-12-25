@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "./Markdown";
 
 afterEach(cleanup);
@@ -325,7 +325,9 @@ describe("<Markdown>", () => {
     const { container } = render(
       <Markdown block={block("# ![Alt](https://example.com/a.png)")} blockId="b1" index={0} />,
     );
-    expect(container.querySelector("h1")?.innerHTML).toBe('<span dir="auto">Alt</span>');
+    expect(container.querySelector("h1")?.innerHTML).toBe(
+      '<span class="sbk-plain-text" dir="auto">Alt</span>',
+    );
   });
 
   it("finds the address of a link or image by reference, wherever it is defined", () => {
@@ -365,6 +367,66 @@ describe("<Markdown>", () => {
     expect(container.querySelector("h1 a")).toBeNull();
   });
 
+  // extra/fidelity/markdown/heading-marks
+  describe("a heading", () => {
+    const html = (text: string) =>
+      render(<Markdown block={block(text)} blockId="b1" index={0} />).container;
+
+    it.each([
+      ["marks", "**a** *b* ~~c~~ ***d*** `e  f`", "a b c d e f"],
+      ["marks in marks and links", "**a `b` *c*** [**d**](https://example.com)", "a b c d"],
+      ["escaped marks", "\\*a\\* \\_b\\_ \\`c\\`", "*a* _b_ `c`"],
+      ["mentions", "<@U0123456789> <!here> @here", "&lt;@U0123456789&gt; &lt;!here&gt; @here"],
+      ["HTML", "<b>a</b><!-- b --> &copy;", "&lt;b&gt;a&lt;/b&gt; ©"],
+      ["images", '![](https://example.com/a.png)![a](b.png) <img src="c.png">', "a image"],
+    ])("has only the text of %s", (_, text, out) => {
+      for (const level of [1, 2, 3, 4])
+        expect(html(`${"#".repeat(level)} ${text}`).querySelector(`h${level}`)?.innerHTML).toBe(
+          `<span class="sbk-plain-text" dir="auto">${out}</span>`,
+        );
+      expect(html(`- # ${text}`).querySelector("li")?.innerHTML).toBe(out);
+    });
+
+    it("draws every emoji, also in code, a link and after a backslash", () => {
+      const heading = html("# :tada: `:tada:` \\:tada\\: [:tada:](https://example.com)");
+      expect(heading.querySelectorAll("h1 img")).toHaveLength(4);
+      expect(heading.querySelector("h1 code, h1 a")).toBeNull();
+    });
+
+    it("keeps its line breaks", () => {
+      expect(html("a\nb  \nc\n===").querySelector("h1 > span")?.innerHTML).toBe("a<br>b<br>c");
+    });
+
+    it("keeps spaces next to each other, but not in code", () => {
+      expect(html("# a  b `c  d`").querySelector("h1 > span")?.innerHTML).toBe(
+        "a &nbsp;<wbr>b c d",
+      );
+    });
+
+    it("isn't drawn without text", () => {
+      expect(html("#").querySelector("h1")).toBeNull();
+      expect(html("# ![](a.png)").querySelector("h1")).toBeNull();
+    });
+
+    it("is only text with both a list and a quote around it", () => {
+      for (const start of ["> - #", "- > #"]) {
+        const item = html(`${start} a **b** [c](docs) ![](d.png)`).querySelector("li");
+        expect(item?.textContent?.trim()).toBe("a b c");
+        expect(item?.querySelector("b, a")).toBeNull();
+      }
+    });
+
+    it("keeps its marks and links in a quote", () => {
+      const quote = html("> # *a* `b` [c](docs) ![d](e.png)").querySelector("blockquote");
+      expect(quote?.querySelector("b > i")?.textContent).toBe("a");
+      expect(quote?.querySelector("b > code")?.textContent).toBe("b");
+      expect([...(quote?.querySelectorAll("b a") ?? [])].map((a) => a.textContent)).toEqual([
+        "c",
+        "d",
+      ]);
+    });
+  });
+
   // extra/fidelity/markdown/html-edges
   it("decodes entities in the description and address of an image, and keeps one in a summary", () => {
     const image = 'src="https://example.com/a.png?b&amp;c"';
@@ -390,6 +452,10 @@ describe("<Markdown>", () => {
       <Markdown block={block("```\n<!-- a\n\nb\n```")} blockId="b1" index={0} />,
     );
     expect(container.querySelector("pre")?.textContent).toContain("<!-- a\n\nb");
+    for (const code of ["    <!-- a\n    b\n\nc", "> ```\n> <!-- a\n> b\n>\n> c\n> ```"])
+      expect(
+        render(<Markdown block={block(code)} blockId="b1" index={0} />).container.textContent,
+      ).toContain("<!-- a\nb");
   });
 
   it("ends an open comment at a blank line with Windows line endings, also in a quote", () => {
@@ -399,24 +465,56 @@ describe("<Markdown>", () => {
     expect(shown("> Before\r\n>\r\n> <!-- a\r\n>\r\n> after\r\n\r\nlast")).toBe("Beforeafterlast");
   });
 
-  it("shows what follows the last open comment it ends as typed", () => {
-    const text = Array.from({ length: 11 }, (_, i) => `<!-- c${i}\n\ntext *${i}*`).join("\n\n");
-    const { container } = render(<Markdown block={block(text)} blockId="b1" index={0} />);
-    expect(container.textContent).toBe(
-      `${Array.from({ length: 10 }, (_, i) => `text ${i}`).join("")}<!-- c10text *10*`,
+  it.each([
+    ["a fence on the line of a list marker", "1. ```js\n   run()\n   ```\n2. b"],
+    ["a fence that its quote ends", "> ```\n> x"],
+    ["a fence that its list item ends", "- ```\n  x\n\ny"],
+    ["a fence in a comment", "<!--\n```\n-->\n\nmid"],
+    ["a fence in an open comment", "<!-- a\n```\nx"],
+  ])("ends a comment at a blank line after %s", (_, before) => {
+    const { container } = render(
+      <Markdown block={block(`${before}\n\n<!-- note\n\nafter\n\nmore`)} blockId="b1" index={0} />,
     );
+    expect(container.textContent).toMatch(/aftermore$/);
+    expect(container.textContent).not.toContain("note");
+    expect(container.querySelector("pre")?.textContent ?? "").not.toContain("after");
+  });
+
+  it("caps the list markers before a comment as on any line", () => {
+    const { container } = render(
+      <Markdown block={block(`${"- ".repeat(5950)}<!-- a\n\nb`)} blockId="b1" index={0} />,
+    );
+    expect(container.querySelectorAll("ul").length).toBeLessThanOrEqual(32);
+    expect(container.textContent).toMatch(/b$/);
+  });
+
+  it("ends a comment where its list item or quote ends", () => {
+    // extra/fidelity/markdown/comments
+    expect(
+      listItems("- a\n\n  <!-- b\n\n  c\n- <!-- d\n\n  e").map((item) => item.innerHTML),
+    ).toEqual(["a<br>c", "e"]);
+    expect(listItems("- <!-- a\n- b\n\n  <!-- c\n- d").map((item) => item.textContent)).toEqual([
+      "\u00a0",
+      "b",
+      "d",
+    ]);
+    const { container } = render(
+      <Markdown block={block("> <!-- a\n>b\n>\n>c\n\nd")} blockId="b1" index={0} />,
+    );
+    expect(container.textContent).toBe("cd");
   });
 
   it.each([
-    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text ${i}.\n\nBetween.`],
-    ["list items", (i: number) => `- <!-- c${i}.\n\n  text ${i}.`],
-  ])("keeps the text after every open comment in more than ten %s", (_, part) => {
-    const all = Array.from({ length: 13 }, (__, i) => i);
+    ["paragraphs", (i: number) => `<!-- c${i}.\n\ntext *${i}*.`],
+    ["quotes", (i: number) => `> <!-- c${i}.\n>\n> text *${i}*.\n\nBetween.`],
+    ["list items", (i: number) => `- <!-- c${i}.\n\n  text *${i}*.`],
+  ])("ends every comment at a blank line, however many %s have one", (_, part) => {
+    const all = Array.from({ length: 50 }, (__, i) => i);
     const { container } = render(
       <Markdown block={block(all.map(part).join("\n\n"))} blockId="b1" index={0} />,
     );
     expect(all.filter((i) => !container.textContent?.includes(`text ${i}.`))).toEqual([]);
-    expect(all.filter((i) => container.textContent?.includes(`<!-- c${i}.`))).toEqual([10, 11, 12]);
+    expect(container.textContent).not.toMatch(/c\d/);
   });
 
   it("gives an image no unsafe address", () => {
@@ -461,6 +559,16 @@ describe("<Markdown>", () => {
         '&lt;img-x src="https://example.com/a.png"&gt;|&lt;details-menu&gt;<br>hello<br>&lt;/details-menu&gt;|&lt;div&gt;&lt;summary-x&gt;a&lt;/summary-x&gt;&lt;/div&gt;',
       ],
       ["ends a comment at its first `-->`", "<!--> kept? -->\n\nafter", "after"],
+      // extra/fidelity/markdown/comments
+      [
+        "ends a comment that is closed later at a blank line too",
+        "a\n\n<!-- b\n\nc\n\nd --> e",
+        "a||c|d --&gt; e",
+      ],
+      ["leaves out a comment over two lines", "a <!-- b\nc --> d", "a  d"],
+      ["goes on after a comment that closes on the next line", "<!-- a\nb --> c\n\nd", "c|d"],
+      ["ends a comment right below a line", "a\n<!-- b\n\nc", "a<br>|c"],
+      ["ends a comment below a table", "| a |\n| - |\n<!-- b\n\nc", "|c"],
       ["ends an open comment at a blank line", "a\n\n<!-- b\nc\n\n*d*", "a||<i>d</i>"],
       [
         "ends each open comment at its own blank line",
@@ -599,5 +707,45 @@ describe("<Markdown> deep nesting", () => {
     const out = html(`${"*".repeat(500)}a${"*".repeat(500)}`);
     expect(out).toContain("a");
     expect(out.match(/<[bi]>/g)?.length).toBeLessThanOrEqual(32);
+  });
+});
+
+// Slack's HTML marks every link in a markdown block that has the card (`mrkdwn-link-url-hover-card`).
+describe("<Markdown> card on a link", () => {
+  it.each([
+    [
+      "with a text of its own",
+      "[Guide](https://example.com/guide)",
+      "Guide",
+      "https://example.com/guide",
+    ],
+    [
+      "for an image",
+      "![Chart](https://example.com/chart.png)",
+      "Chart",
+      "https://example.com/chart.png",
+    ],
+    [
+      "in a table",
+      "| [Cell](https://example.com/cell) |\n| - |",
+      "Cell",
+      "https://example.com/cell",
+    ],
+    [
+      "in a quote in a list",
+      "- > [Item](https://example.com/item)",
+      "Item",
+      "https://example.com/item",
+    ],
+  ])("shows the address of a link %s", (_, text, name, address) => {
+    vi.useFakeTimers();
+    try {
+      render(<Markdown block={block(text)} blockId="b1" index={0} />);
+      fireEvent.mouseEnter(screen.getByRole("link", { name }));
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(document.querySelector(".sbk-link-card__url")?.textContent).toBe(address);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

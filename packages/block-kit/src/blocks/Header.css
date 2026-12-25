@@ -24,9 +24,3 @@
   line-height: 1.5;
   font-weight: 700;
 }
-
-/* Slack has no bold element in a markdown heading: a bold word keeps the heading's own weight, 900 in
-   a "#" heading and 700 in a "###" one (extra/fidelity/markdown/bold-in-bold). */
-.sbk-header b {
-  font-weight: inherit;
-}

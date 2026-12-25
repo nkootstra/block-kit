@@ -1,0 +1,32 @@
+{
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Before\n\n<!-- a\n\nmiddle\n\nend --> after"
+    },
+    {
+      "type": "markdown",
+      "text": "Before <!-- a\nb --> after"
+    },
+    {
+      "type": "markdown",
+      "text": "Before\n\n<!-- a\n\nmiddle\n\n<!-- b\n\nafter"
+    },
+    {
+      "type": "markdown",
+      "text": "Before\r\n\r\n<!-- a\r\n\r\nafter"
+    },
+    {
+      "type": "markdown",
+      "text": "> Before\n>\n> <!-- a\n>\n> middle\n\nafter"
+    },
+    {
+      "type": "markdown",
+      "text": "- Before\n\n  <!-- a\n\n  middle\n\nafter"
+    },
+    {
+      "type": "markdown",
+      "text": "Before\n<!-- a\n\nafter"
+    }
+  ]
+}
