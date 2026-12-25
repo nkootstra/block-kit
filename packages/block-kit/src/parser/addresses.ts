@@ -51,19 +51,21 @@ export function hostFinder(
   text: string,
   after: string | undefined,
 ): (i: number, before: string | undefined) => string {
-  // The last run of host characters it looked at. A part of a run links no more than all of it does, so
-  // one look is enough.
+  // The last run of host characters it looked at. When all of it is no link, no part of it is one: in
+  // `/sub.example.com` nothing links (inferred). So one look is enough.
   let from = -1;
   let to = -1;
   return (i, before) => {
     if (i > from && i < to) return "";
-    if (before !== undefined && /[\p{L}\p{N}_+%/@]/u.test(before)) return "";
+    const isBlocked = before !== undefined && /[\p{L}\p{N}_+%/@]/u.test(before);
+    // A host starts after the dashes before it: `-example.com`.
+    if (text[i] === "-" && !isBlocked) return "";
     const host = matchAt(HOST_RE, text, i)?.[0];
-    if (!host || host.startsWith("-")) return "";
+    if (!host) return "";
     from = i;
     to = i + host.length;
     const next = text[to] ?? after;
-    if (next === "@" || next === "_") return "";
+    if (isBlocked || next === "@" || next === "_") return "";
     const parts = host.split(".");
     const ending = (parts.at(-1) as string).toLowerCase();
     const name = parts.at(-2);

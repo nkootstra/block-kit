@@ -468,7 +468,8 @@ function parseAngle(inner: string, options: ParseOptions): InlineNode | null {
       : { type: "link", url };
   }
   // `<example.com>`. Slack leaves out the `http://` here, which makes it an address on the page itself.
-  const address = addressFinder(target)(0);
+  // One with a `<` in it is none. Looking for that first keeps many unclosed `<` linear.
+  const address = target.includes("<") ? undefined : addressFinder(target)(0);
   if (address?.kind === "host" && address.typed === target) {
     const link = bareLink(address);
     return label && link.type === "link"

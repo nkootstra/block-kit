@@ -146,6 +146,34 @@ describe("parse", () => {
     expect(inline(typed, true)).toEqual([{ type: "text", value: typed }]);
   });
 
+  // Inferred: these places are recorded with `user@example.com` and `example.com`, which are text there.
+  it.each([
+    "[user@mail.example.com]",
+    "=user@mail.example.com",
+    ",user@mail.example.com",
+    "to:user@mail.example.com",
+    "&lt;user@mail.example.com&gt;",
+    "üser@mail.example.com",
+    "user@mail.example.COM",
+    "/sub.example.com",
+    "/-sub.example.com",
+    "a/sub.example.com",
+    "~/sub.example.com/x",
+    "ftp://sub.example.com/a",
+    "//cdn.example.com/x",
+    "sub.example.com.dev",
+  ])("links no part of %s", (typed) => {
+    const value = decodeEntities(typed);
+    expect(inline(typed)).toEqual([{ type: "text", value }]);
+    expect(inline(`\`${typed}\``)).toEqual([{ type: "code", value }]);
+  });
+
+  it("links no part of an email in a formatted span", () => {
+    expect(inline("*user@mail.example.com*")).toEqual([
+      { type: "bold", children: [{ type: "text", value: "user@mail.example.com" }] },
+    ]);
+  });
+
   // extra/section/domain-edges, domain-edges-more
   it("reads the marks around an address without http as Slack does", () => {
     const link = (typed: string, url: string) => ({
@@ -666,6 +694,10 @@ describe("parse on hostile input", () => {
     "a bare URL with quotes at its end": (n) => `http://a/${`"'`.repeat(n / 2)}`,
     "a bare URL with brackets in it": (n) => `(http://a/${"(".repeat(n / 2)}${")".repeat(n / 2)}`,
     "hosts in brackets without spaces": (n) => "(example.com/a)".repeat(Math.floor(n / 15)),
+    dashes: (n) => "-".repeat(n),
+    "dashes and dots": (n) => "-.".repeat(n / 2),
+    "hosts after unclosed <": (n) => `${"[<aa.com/a]".repeat(Math.floor(n / 11))} >`,
+    "hosts after unclosed < in brackets": (n) => `${"(<aa.com/a)".repeat(Math.floor(n / 11))}.>`,
     "a long host without an ending": (n) => "a.".repeat(n / 2),
     "a long host with an ending": (n) => `${"aa.".repeat(Math.floor(n / 3))}com`,
     "hosts between marks": (n) => "_aa.com ".repeat(Math.floor(n / 8)),

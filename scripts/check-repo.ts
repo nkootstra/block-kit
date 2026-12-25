@@ -205,10 +205,20 @@ const PRIVATE_DATA_ALLOWED: { file: string; value: RegExp; why: string }[] = [
   { file: "SECURITY.md", value: /@/, why: "the maintainer's contact address" },
   { file: "tools/visual/src/redact", value: /.*/, why: "the redaction names what it redacts" },
   {
+    file: "fixtures/extra/section/domain-endings.json",
+    value: /^name@example\.(app|dev|md|nl|notatld|zip)$/,
+    why: "made-up addresses at endings Slack links and doesn't",
+  },
+  {
+    file: "fixtures/extra/section/domain-edges.json",
     // `\nuser@` in JSON reads as `nuser@`.
-    file: "fixtures/extra/section/domain-e",
-    value: /^n?(user|name)@/,
-    why: "made-up addresses at the endings Slack links and doesn't",
+    value: /^n?user@(example\.nl|sub\.example\.co\.uk)$/,
+    why: "made-up addresses at hosts of all shapes",
+  },
+  {
+    file: "fixtures/extra/section/domain-edges-more.json",
+    value: /^n?user@(example\.(dev|md|com\.dev|com\.nl)|ex-ample\.com|[1e]\.com|x\.nl)$/,
+    why: "made-up addresses at hosts of all shapes",
   },
   {
     file: "fixtures/extra/section/email-endings.json",
