@@ -44,6 +44,25 @@ describe("<Container>", () => {
     expect(screen.getByText("Body content")).toBeTruthy();
   });
 
+  // extra/fidelity/container/images
+  it("shows the title of an image in it, without the caret", () => {
+    const block = {
+      type: "container",
+      title: { type: "plain_text", text: "Pets" },
+      child_blocks: [
+        {
+          type: "image",
+          image_url: "https://example.com/bot.png",
+          alt_text: "A bot",
+          title: { type: "plain_text", text: "Mascot" },
+        },
+      ],
+    };
+    render(<Container block={block as never} blockId="b1" index={0} />);
+    expect(screen.getByText("Mascot")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Image preview" })).toBeNull();
+  });
+
   it("draws a rich text title with its bold text and emoji", () => {
     const block = {
       type: "container",

@@ -6724,6 +6724,16 @@
     "reference": "100f13c780233d7e9e72d9f37d22c441f5a6fc9b722b5a7681d7db4ca53b8245",
     "captured": "2026-12-18"
   },
+  "extra/fidelity/container/images": {
+    "payload": "a481896da8a003ed29185ffa44ee9c85972be585fd6adf4415c13278211994b4",
+    "reference": "7e86af92b1e485878ce80b3de22804c7b9089e00c902ac9780a023bbfc801191",
+    "captured": "2026-12-24"
+  },
+  "extra/fidelity/container/images@dark": {
+    "payload": "a481896da8a003ed29185ffa44ee9c85972be585fd6adf4415c13278211994b4",
+    "reference": "c76d6695f51a4c3328ffd1969034526cd94fc2fb1fbff100ea288dca0c86a363",
+    "captured": "2026-12-24"
+  },
   "extra/fidelity/container/long-content": {
     "payload": "9efd0b1ac2de7192e49ba92df35f198da989d4f2480d508282ab67e00c7e5267",
     "reference": "d19635e79db0ccdd1697dde6af7527c14e91ae2321c3a06f3d815d94167bdfdd",
@@ -11079,6 +11089,16 @@
     "reference": "c0a8ce138d9bd8afadd0050a0f48e267560b7a3dcd38493b0d0c6769e6421035",
     "captured": "2026-12-24"
   },
+  "extra/home/container-images": {
+    "payload": "59c84919104f089469afa24f89f1df2244b8654a0cedc1da09425b623fe8c134",
+    "reference": "032b9b087f27745a8211b9fd61c56086159aea5f97816545c64f9b4d28ba5ec7",
+    "captured": "2026-12-24"
+  },
+  "extra/home/container-images@dark": {
+    "payload": "59c84919104f089469afa24f89f1df2244b8654a0cedc1da09425b623fe8c134",
+    "reference": "fe49c546a0cbabf77ae249ce712d7becf775824f4963bae0ed2ca1561394055a",
+    "captured": "2026-12-24"
+  },
   "extra/home/container-media": {
     "payload": "cb4ff70539a80518a764a9c2e3757387cc5091096e199e2b5313ab2738d11f38",
     "reference": "db7ad194a091fb819141a257c49b4c9db1dbbb6c9b04c7bb0fe9f87bf54cc930",
@@ -11627,6 +11647,16 @@
   "extra/modal/typed-emoji@open+dark": {
     "payload": "83e642de37521a2b45427efd450a39847d362f1d1890ddafa0f3262de1d8604e",
     "reference": "052cdcc569f7fe622f601f3298004b2094f46a9e4e57c0eaa03f898ae7dc9e54",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/untitled-images": {
+    "payload": "a0bdf00a2f3aa92baa3702878d579ff17c97534edb9da80a68c535d79a307683",
+    "reference": "344168f0b3d9e5251b4e73470557f289b7726a02c5955372b2b9313c2fbcbc06",
+    "captured": "2026-12-24"
+  },
+  "extra/modal/untitled-images@dark": {
+    "payload": "a0bdf00a2f3aa92baa3702878d579ff17c97534edb9da80a68c535d79a307683",
+    "reference": "8ed6c0924a382ee85623c1ad4db09fbe02e92279c35c1cd21a8fa62c1a4575df",
     "captured": "2026-12-24"
   },
   "extra/payloads/accessory-multi-selects": {

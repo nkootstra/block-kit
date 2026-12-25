@@ -55,17 +55,42 @@ export function Image({ block }: BlockProps<ImageBlock>) {
   const isFile = directUrl === undefined && imageUrl !== undefined;
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
 
+  // In a container of a message Slack leaves out the row's size and caret, and the row of an image
+  // without a title (extra/fidelity/container/images, catalog/container/with-image).
+  const inContainer = parent === "container";
+
   const title = block.title && (
     <span className="sbk-image__title-text">
       <Text text={block.title} />
     </span>
   );
 
+  const frame = expanded && (
+    <div
+      className="sbk-image__frame sbk-hover-actions-host"
+      style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
+    >
+      {imageUrl ? (
+        <img className="sbk-image__img" src={imageUrl} alt={altText} />
+      ) : (
+        <div className="sbk-image__fallback" role="img" aria-label={altText}>
+          <span className="sbk-image__fallback-text">
+            {slackFile ? "Slack file image unavailable" : altText}
+          </span>
+        </div>
+      )}
+      {imageUrl && <ImageActions url={imageUrl} onHide={inView ? undefined : hide} />}
+    </div>
+  );
+
   return (
     <figure
       className={`sbk-image${isFile ? " sbk-image--file" : ""}${inView ? " sbk-image--view" : ""}`}
     >
-      {imageUrl && !inView && (
+      {imageUrl && inContainer && !inView && title && (
+        <div className="sbk-image__title">{title}</div>
+      )}
+      {imageUrl && !inContainer && !inView && (
         <div className="sbk-image__title">
           {title}
           <span className="sbk-image__trigger">
@@ -92,24 +117,14 @@ export function Image({ block }: BlockProps<ImageBlock>) {
           </span>
         </div>
       )}
-      {expanded && (
-        <div
-          className="sbk-image__frame sbk-hover-actions-host"
-          style={imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined}
-        >
-          {imageUrl ? (
-            <img className="sbk-image__img" src={imageUrl} alt={altText} />
-          ) : (
-            <div className="sbk-image__fallback" role="img" aria-label={altText}>
-              <span className="sbk-image__fallback-text">
-                {slackFile ? "Slack file image unavailable" : altText}
-              </span>
-            </div>
-          )}
-          {imageUrl && <ImageActions url={imageUrl} onHide={inView ? undefined : hide} />}
+      {inView ? (
+        <div className={`sbk-image__view${title ? "" : " sbk-image__view--untitled"}`}>
+          {frame}
+          {title && <div className="sbk-image__title">{title}</div>}
         </div>
+      ) : (
+        frame
       )}
-      {inView && title && <div className="sbk-image__title">{title}</div>}
     </figure>
   );
 }
