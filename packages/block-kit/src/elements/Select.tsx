@@ -371,6 +371,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
+  /** The chip marked in the field: see `chipKey`. */
+  const [markedId, setMarkedId] = useState<string>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
 
   async function selectItem(item: Item) {
@@ -439,8 +441,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // chip (extra/actions/clear-confirm@backspace-marks). ArrowLeft then marks the one before it, until
   // there is none (@mark-stays), and ArrowRight marks none (@mark-moves). Backspace, Delete or a typed
   // character takes the marked chip, as it would a selection (@backspace-yes, @mark-delete,
-  // @mark-typed). ArrowDown and Escape leave it marked (@mark-stays); leaving the field doesn't.
-  const [markedId, setMarkedId] = useState<string>();
+  // @mark-typed). It stays marked through ArrowDown, Escape (@mark-stays) and a pick
+  // (contexts/multi_static_select/modal-input@mark-pick), until the focus leaves the field: also for a
+  // confirm dialog.
   const marked = items.findIndex((i) => i.id === markedId);
   const removeMarked = (byTyping = false) => {
     setMarkedId(undefined);
@@ -663,7 +666,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   const menu = open && (
     <Popover
       anchorRef={rootRef}
-      onDismiss={() => combo.setOpen(false)}
+      // It stays under a confirm dialog that opens over it (extra/actions/clear-confirm@mark-typed).
+      onDismiss={() => {
+        if (!dialog) combo.setOpen(false);
+      }}
       // With a list open, Slack's press on another select only closes it, and the focus stays
       // (`extra/payloads/selects@outside-click`). Its calendar lets the press through
       // (`contexts/datetimepicker/actions@keyboard`); for other controls it isn't recorded.
@@ -1001,7 +1007,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 }}
                 onChange={(e) => {
                   inputProps.onChange(e);
-                  removeMarked(true);
+                  // A dialog would break off the composition of an input method.
+                  const { isComposing: composes } = e.nativeEvent as InputEvent;
+                  if (e.target.value && !composes) removeMarked(true);
+                }}
+                onCompositionEnd={(e) => {
+                  if (e.currentTarget.value) removeMarked(true);
                 }}
                 // Focus arriving from outside opens the list: by a press as a click does, by Tab with
                 // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).

@@ -479,6 +479,13 @@
   background: var(--sbk-highlight);
 }
 
+@media (forced-colors: active) {
+  .sbk-select__chip--marked {
+    outline: 2px solid;
+    outline-offset: -2px;
+  }
+}
+
 /* Slack's text token measures 29.5px with its border: its label's line box runs half a pixel past
    the 27px line. A user's or channel's token, led by an avatar or icon, stays 28px (Block Kit
    Builder, 14 November 2026). */

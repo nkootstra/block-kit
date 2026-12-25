@@ -118,6 +118,18 @@ const STATES: Record<string, State> = {
     leave: withoutBar,
     repainted: true,
   },
+  "the chip Backspace removes next": {
+    palettes: ["light", "dark"],
+    mount: input({
+      type: "multi_static_select",
+      action_id: "m",
+      options: OPTIONS,
+      initial_options: OPTIONS.slice(0, 2),
+    }),
+    enter: openThen(".sbk-select__input", "Backspace"),
+    selector: ".sbk-select__chip--marked",
+    leave: (el) => el.classList.remove("sbk-select__chip--marked"),
+  },
   "the chosen day in a calendar": {
     palettes: ["light", "dark"],
     mount: calendar("2026-05-14"),

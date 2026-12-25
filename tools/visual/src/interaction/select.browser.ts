@@ -19,7 +19,7 @@ setDefaultTimeout(30_000);
 
 const SURFACE_SEC = "rgb(248, 248, 248)"; // #f8f8f8
 
-inEachEngine((_engine, harness) => {
+inEachEngine((engine, harness) => {
   describe("select and time picker triggers", () => {
     const triggers: Mount = {
       blocks: [
@@ -1746,6 +1746,56 @@ inEachEngine((_engine, harness) => {
     // catalog/input/multi-users-select@pick: Slack's member name keeps 4px after it, before the
     // member's own 4px. extra/fidelity/multi-channels-select/empty@pick: a channel has only its
     // token's 4px, as an option has (catalog/input/multi-static-select@pick+mobile).
+    // extra/actions/clear-confirm@mark-typed, which answers with Escape.
+    describe("typing over the marked chip of a multi-select with a confirm", () => {
+      const openMarked = async () => {
+        const page = await harness.open(await fixture("extra/actions/clear-confirm"));
+        await page.click(".sbk-select__input");
+        await page.keyboard.press("Backspace");
+        return page;
+      };
+      const answer = (page: Page, name: string) => page.getByRole("button", { name }).click();
+      const typed = (page: Page) => page.locator(".sbk-select__input").inputValue();
+      const chips = (page: Page) => page.locator(".sbk-select__chip").allInnerTexts();
+
+      it.each([
+        ["Yes, change it", (page: Page) => answer(page, "Yes, change it"), ["Planning"]],
+        ["Keep it", (page: Page) => answer(page, "Keep it"), ["Planning", "In review"]],
+        [
+          "the page beside the dialog",
+          (page: Page) => page.mouse.click(4, 300),
+          ["Planning", "In review"],
+        ],
+      ] as const)("keeps what is typed after a click on %s", async (_where, click, left) => {
+        const page = await openMarked();
+        await page.keyboard.type("r");
+        await click(page);
+        await page.locator(".sbk-confirm").waitFor({ state: "detached" });
+        expect(await chips(page)).toEqual([...left]);
+        expect(await typed(page)).toBe("r");
+        // The list still shows only what it matches.
+        expect(await page.locator("[role=option]").count()).toBe(2);
+      });
+
+      // Only Chromium lets a test compose text.
+      if (engine === "chromium")
+        it("asks once a composition ends, and keeps its text", async () => {
+          const page = await openMarked();
+          const cdp = await page.context().newCDPSession(page);
+          for (const text of ["k", "か"]) {
+            await cdp.send("Input.imeSetComposition", {
+              text,
+              selectionStart: 1,
+              selectionEnd: 1,
+            });
+          }
+          expect(await page.locator(".sbk-confirm").count()).toBe(0);
+          await cdp.send("Input.insertText", { text: "か" });
+          await page.waitForSelector(".sbk-confirm");
+          expect(await typed(page)).toBe("か");
+        });
+    });
+
     describe("the space between a chip's text and its remove button", () => {
       const people = [
         { type: "user", id: "U01", name: "Ada", self: true },

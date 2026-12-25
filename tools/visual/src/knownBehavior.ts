@@ -42,7 +42,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
-    in: /clear-confirm/,
+    in: /clear-confirm|multi_static_select\/modal-input@mark-pick/,
     line: /field-1\.value: Slack "Planning In review", ours "PlanningIn review"$/,
   },
   {
