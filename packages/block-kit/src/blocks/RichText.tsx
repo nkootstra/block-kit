@@ -68,8 +68,15 @@ type RichTextEntity =
   | { type: "workflow_mention"; workflow_id: string; text?: string }
   | { type: "message_mention"; channel_id: string; message_ts: string }
   | { type: "file" | "canvas" | "list_record"; file_id: string; text?: string }
-  | { type: "work_object_mention"; entity_id: string; app_id?: string; text?: string; url: string }
-  | { type: "attachment_mention"; url: string; text?: string }
+  | {
+      type: "work_object_mention";
+      entity_id: string;
+      app_id?: string;
+      text?: string;
+      url: string;
+      icon_url?: string;
+    }
+  | { type: "attachment_mention"; url: string; text?: string; icon_url?: string }
   | {
       type: "citation";
       url: string;
@@ -596,41 +603,35 @@ export function renderLeaf(
     case "list_record":
       content = <Slug icon={<LockFilledIcon />} label={label} />;
       break;
-    // extra/fidelity/rich-text-work-object-mention/default: the payload's text, linked, behind the
-    // app's icon from resolvers.app. Without one Slack shows its default app icon, an image we
-    // can't use, so the icon is a square in the colour of a message's placeholder avatar.
-    case "work_object_mention": {
-      const iconUrl = el.app_id ? imageUrl(ctx.resolvers.app?.(el.app_id)?.iconUrl) : undefined;
+    // extra/fidelity/rich-text-work-object-mention/default: the payload's text, linked, behind its
+    // `icon_url` (extra/rich-text/mention-details) or the app's icon from resolvers.app. Without
+    // either Slack shows its default app icon, an image we can't use, so the icon is a square in the
+    // color of a message's placeholder avatar.
+    case "work_object_mention":
       content = (
-        <Link
-          className="sbk-link sbk-rich-text__entity-link"
-          href={el.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Slug
-            icon={
-              iconUrl ? (
-                <img className="sbk-rich-text__slug-app" src={iconUrl} alt="" />
-              ) : (
-                <span className="sbk-rich-text__slug-app" aria-hidden="true" />
-              )
-            }
-            label={label}
-          />
-        </Link>
+        <EntityLink
+          url={el.url}
+          iconUrl={
+            imageUrl(el.icon_url) ??
+            (el.app_id ? imageUrl(ctx.resolvers.app?.(el.app_id)?.iconUrl) : undefined)
+          }
+          label={label}
+        />
       );
       break;
-    }
     // extra/fidelity/rich-text-attachment-mention/default: a plain link, underlined since December
-    // 2026.
-    case "attachment_mention":
-      content = (
+    // 2026. With an `icon_url` it looks like a work object (extra/rich-text/mention-details).
+    case "attachment_mention": {
+      const iconUrl = imageUrl(el.icon_url);
+      content = iconUrl ? (
+        <EntityLink url={el.url} iconUrl={iconUrl} label={label} />
+      ) : (
         <Link className="sbk-link" href={el.url} target="_blank" rel="noopener noreferrer">
           {label}
         </Link>
       );
       break;
+    }
     // extra/fidelity/rich-text-citation/default: Slack's citation chip, "1 · 🔗 example.com",
     // linked to the source.
     case "citation": {
@@ -751,6 +752,37 @@ function Slug({
       {icon}
       <span>{label}</span>
     </span>
+  );
+}
+
+/** A work object or an attachment: a linked pill behind an icon, or a square without one. */
+function EntityLink({
+  url,
+  iconUrl,
+  label,
+}: {
+  url: string;
+  iconUrl: string | undefined;
+  label: ReactNode;
+}) {
+  return (
+    <Link
+      className="sbk-link sbk-rich-text__entity-link"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Slug
+        icon={
+          iconUrl ? (
+            <img className="sbk-rich-text__slug-app" src={imageUrl(iconUrl)} alt="" />
+          ) : (
+            <span className="sbk-rich-text__slug-app" aria-hidden="true" />
+          )
+        }
+        label={label}
+      />
+    </Link>
   );
 }
 
