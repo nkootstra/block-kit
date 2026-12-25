@@ -820,7 +820,9 @@ inEachEngine((_engine, harness) => {
     });
 
     // The calendar is 348px wide with 8px kept free on both sides, so it needs a window of 364px. In
-    // a narrower one the days' columns give way. 305px is a 320px window with a scrollbar.
+    // a narrower one the days' columns and the arrows give way. 305px is a 320px window with a
+    // scrollbar. September is the longest month, and text is wider in some systems and fonts, so its
+    // name has a fifth to spare.
     for (const width of [364, 320, 305]) {
       it(`keeps every day in a window ${width}px wide`, async () => {
         const page = await harness.open(
@@ -839,20 +841,26 @@ inEachEngine((_engine, harness) => {
         const got = await page.evaluate(() => {
           const popup = document.querySelector(".sbk-datepicker__popup")!.getBoundingClientRect();
           const label = document.querySelector(".sbk-calendar__label")!;
+          const name = document.createRange();
+          name.selectNodeContents(label);
+          const { paddingLeft, paddingRight } = getComputedStyle(label);
+          const room = label.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
           const buttons = [...document.querySelectorAll(".sbk-datepicker__popup button")];
           const boxes = buttons.map((button) => button.getBoundingClientRect());
           return {
             popup: [popup.left, popup.right],
             outside: boxes.filter((box) => box.left < popup.left || box.right > popup.right).length,
             narrowest: Math.min(...boxes.map((box) => box.width)) >= 24,
-            monthCutOff: label.scrollWidth > label.clientWidth,
+            month: label.textContent,
+            monthHasRoom: room >= 1.2 * name.getBoundingClientRect().width,
           };
         });
         expect(got).toEqual({
           popup: [8, width - 8],
           outside: 0,
           narrowest: true,
-          monthCutOff: false,
+          month: "September 2026",
+          monthHasRoom: true,
         });
         // A Saturday, in the last column.
         await page.click('[data-date="2026-09-19"]');

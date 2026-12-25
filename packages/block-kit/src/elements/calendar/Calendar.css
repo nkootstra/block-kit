@@ -41,7 +41,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  /* In a narrow window they leave the month a third more than its longest name takes in Lato, as text
+     is wider in some systems and fonts. They stay 24px wide to press. */
+  width: clamp(24px, (var(--sbk-calendar-room) - 196px) / 4, 32px);
   height: 32px;
   padding: 0;
   border: none;
