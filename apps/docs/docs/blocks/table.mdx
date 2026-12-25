@@ -9,8 +9,9 @@ seo:
 ---
 
 `table` renders a fixed grid: first row as the header, every cell `rich_text`, plain text
-(`raw_text`) or a number (`raw_number`). Reach for it when a dataset is small enough to show in full; for anything that needs
-sorting or pagination, use `data_table` instead.
+(`raw_text`) or a number (`raw_number`). Outside a modal it shows ten rows at most, the header included, and the
+rest is [one click away](#long-tables). For anything that needs sorting or pagination, use
+`data_table` instead.
 
 <Preview
   payload={{
@@ -76,7 +77,7 @@ sorting or pagination, use `data_table` instead.
     rows: {
       type: "Cell[][]",
       description:
-        "The grid, header row first. Each row is an array of cells. Slack allows up to 100 rows, with up to 20 cells per row.",
+        "The grid, header row first. Each row is an array of cells. Slack allows up to 100 rows, with up to 20 cells per row. Of more than ten, only the first ten are drawn outside a modal.",
       required: true,
     },
     column_settings: {
@@ -235,6 +236,84 @@ In the downloaded CSV and the copied text, a cell a spreadsheet would read as a 
 `raw_number` cell is judged by its `text`, the part that's shown. In the copied text, a cell's tabs
 and line breaks become spaces, so one cell can't spill into the next cell or row. See
 [Untrusted input](/guides/untrusted-input) for what else to check in a payload you didn't write.
+
+### Long tables
+
+Of a table of more than ten rows, the header included, only the first ten are drawn, as in Slack. A modal shows them all. It's the
+number of rows that counts, not their height. The last one fades out, and **Open full table** shows in
+the middle while the pointer is on the table or the button has keyboard focus:
+
+<Preview
+  payload={{
+    blocks: [
+      {
+        type: "table",
+        rows: [
+          [
+            { type: "raw_text", text: "Day" },
+            { type: "raw_text", text: "Task" },
+          ],
+          [
+            { type: "raw_text", text: "Day 1" },
+            { type: "raw_text", text: "Write the outline" },
+          ],
+          [
+            { type: "raw_text", text: "Day 2" },
+            { type: "raw_text", text: "Collect the figures" },
+          ],
+          [
+            { type: "raw_text", text: "Day 3" },
+            { type: "raw_text", text: "Review the draft" },
+          ],
+          [
+            { type: "raw_text", text: "Day 4" },
+            { type: "raw_text", text: "Update the charts" },
+          ],
+          [
+            { type: "raw_text", text: "Day 5" },
+            { type: "raw_text", text: "Check the totals" },
+          ],
+          [
+            { type: "raw_text", text: "Day 6" },
+            { type: "raw_text", text: "Send the summary" },
+          ],
+          [
+            { type: "raw_text", text: "Day 7" },
+            { type: "raw_text", text: "Plan the workshop" },
+          ],
+          [
+            { type: "raw_text", text: "Day 8" },
+            { type: "raw_text", text: "Book the venue" },
+          ],
+          [
+            { type: "raw_text", text: "Day 9" },
+            { type: "raw_text", text: "Order the badges" },
+          ],
+          [
+            { type: "raw_text", text: "Day 10" },
+            { type: "raw_text", text: "Print the handouts" },
+          ],
+          [
+            { type: "raw_text", text: "Day 11" },
+            { type: "raw_text", text: "Set up the room" },
+          ],
+          [
+            { type: "raw_text", text: "Day 12" },
+            { type: "raw_text", text: "Welcome the guests" },
+          ],
+        ],
+      },
+    ],
+  }}
+/>
+
+A click on the button, or anywhere else on the table, opens every row in a dialog over the page. Escape,
+its close button and a click outside it close it. Because the whole table opens the dialog, a pointer can
+follow a link in a cell only there; the keyboard also reaches the links in the ten rows. A long table
+doesn't scroll sideways in the message either; in the dialog it does.
+
+**Download table** and **Copy table** always give every row. None of this calls `onAction`, and a server
+render has the same ten rows. A print shows them with the button on them, without the fade.
 
 ## Related
 
