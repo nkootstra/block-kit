@@ -72,9 +72,18 @@ export function KebabIcon() {
   );
 }
 
-/** A caret pointing right, turned to point down when expanded (task card and plan toggles). */
-const CARET_ROTATION = { right: undefined, down: "rotate(90deg)", left: "rotate(180deg)" };
+/**
+ * Where the caret's arms start and meet, along the way it points. The shape is the same in every
+ * direction, but Slack doesn't set its carets as turns of one another: on the way it points, the
+ * one down sits furthest back and the one left furthest forward (measured in their pixels).
+ */
+const CARETS = {
+  right: { ends: 8.22, tip: 12, turn: undefined },
+  down: { ends: 7.92, tip: 11.7, turn: "rotate(90deg)" },
+  left: { ends: 8.48, tip: 12.26, turn: "rotate(180deg)" },
+};
 
+/** A caret drawn pointing right and turned from there (task card and plan toggles, carousel arrows). */
 export function CaretIcon({
   direction = "right",
   size = 13,
@@ -82,14 +91,14 @@ export function CaretIcon({
   direction?: "right" | "down" | "left";
   size?: number;
 }) {
-  const rotation = CARET_ROTATION[direction];
+  const { ends, tip, turn } = CARETS[direction];
   return (
-    <StrokeGlyph size={size} width={1.566} style={rotation ? { transform: rotation } : undefined}>
+    <StrokeGlyph size={size} width={1.54} style={turn ? { transform: turn } : undefined}>
       {/* Butt-capped arms with their own end dots: the dot radius is tuned apart from the
           stroke, so the arm ends land on Slack's pixels whether the caret is turned or not. */}
-      <path d="M8.295 6.407L12.253 10L8.295 13.593" strokeLinecap="butt" />
-      <circle cx="8.295" cy="6.407" r="0.753" fill="currentColor" stroke="none" />
-      <circle cx="8.295" cy="13.593" r="0.753" fill="currentColor" stroke="none" />
+      <path d={`M${ends} 6.25L${tip} 10L${ends} 13.75`} strokeLinecap="butt" />
+      <circle cx={ends} cy="6.25" r="0.73" fill="currentColor" stroke="none" />
+      <circle cx={ends} cy="13.75" r="0.73" fill="currentColor" stroke="none" />
     </StrokeGlyph>
   );
 }

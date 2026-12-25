@@ -747,21 +747,21 @@ inEachEngine((_engine, harness) => {
       const pie = await page.evaluate(() => {
         const svg = document.querySelector(".sbk-chart__svg--pie")!;
         const box = svg.getBoundingClientRect();
-        // The slices' geometry in the SVG's own units, without their 2px separating stroke.
+        // The slices' geometry within the SVG, without their 2px separating stroke.
         const slices = [...document.querySelectorAll<SVGGraphicsElement>(".sbk-chart__slice")].map(
-          (s) => s.getBBox(),
+          (s) => ({ box: s.getBBox(), at: s.getScreenCTM()! }),
         );
-        const left = Math.min(...slices.map((b) => b.x));
-        const right = Math.max(...slices.map((b) => b.x + b.width));
-        const top = Math.min(...slices.map((b) => b.y));
+        const left = Math.min(...slices.map(({ box: b, at }) => b.x * at.a + at.e));
+        const right = Math.max(...slices.map(({ box: b, at }) => (b.x + b.width) * at.a + at.e));
+        const top = Math.min(...slices.map(({ box: b, at }) => b.y * at.d + at.f));
         return {
           size: [Math.round(box.width), Math.round(box.height)],
-          viewBox: svg.getAttribute("viewBox"),
-          centre: Math.round((left + right) / 2),
-          top: Math.round(top),
+          radius: Math.round((right - left) / 2),
+          centre: Math.round((left + right) / 2 - box.x),
+          top: Math.round(top - box.y),
         };
       });
-      expect(pie).toEqual({ size: [374, 360], viewBox: "0 0 374 360", centre: 187, top: 36 });
+      expect(pie).toEqual({ size: [374, 360], radius: 144, centre: 187, top: 36 });
     });
 
     // extra/context/mixed@mobile: a context block that wraps in a 320px block stacks its rows with

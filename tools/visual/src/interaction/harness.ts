@@ -106,10 +106,12 @@ export async function createHarness(engine: Engine): Promise<Harness> {
       await page.waitForFunction(() => {
         const broken = (img: Element) => (img as HTMLImageElement).naturalWidth === 0;
         const fitted = (svg: Element) =>
+          // A chart in a closed container has no width yet.
+          svg.parentElement!.clientWidth === 0 ||
           Math.abs(svg.parentElement!.clientWidth - Number(svg.getAttribute("width"))) < 1;
         return (
           [...document.querySelectorAll(".sbk-image__frame--loading > img")].every(broken) &&
-          [...document.querySelectorAll(".sbk-chart > svg")].every(fitted)
+          [...document.querySelectorAll(".sbk-chart > svg[viewBox]")].every(fitted)
         );
       });
       // Park the pointer where nothing is, so no state starts out hovered.

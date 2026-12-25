@@ -95,6 +95,13 @@ missing, charts have no colors, data tables no columns, and emoji cover the text
 that never hydrates (`renderToStaticMarkup`, or a page without scripts) needs `style-src-attr
 'unsafe-inline'`.
 
+## Charts before hydration
+
+A chart has its final height in the server's HTML, so the page below it doesn't jump. A pie is in its
+place there too. The server can't know how wide a bar, line, or area chart will be, so it draws the
+plot for 406px, the width in a desktop message. Until the page hydrates, that plot starts at the left
+of a wider chart, and shrinks as a whole to fit a narrower one.
+
 ## Theme before hydration
 
 If you use `<html data-theme="dark">` (see [Theming](/guides/theming)) driven by something only known

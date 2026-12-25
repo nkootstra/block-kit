@@ -1,7 +1,6 @@
 import { type PointerEvent, useState } from "react";
 import { ChartTooltip } from "./ChartTooltip";
 import { colorForIndex, liftedColorForIndex } from "./palette";
-import { useContainerWidth } from "./useContainerWidth";
 import { useLastValue } from "./useLastValue";
 import { inlineStyle } from "../inlineStyle";
 
@@ -12,9 +11,10 @@ export interface PieSegment {
 
 /**
  * Builder's pie plot area is as wide as the card's content (406px in a desktop message, 374px in a
- * phone's 400px card) and 360px tall, with a pie of radius 144 centred in it.
+ * phone's 400px card) and 360px tall, with a pie of radius 144 centred in it. The pie is drawn
+ * around x 0 of an `svg` that starts in the middle, so it needs no measured width and is in place in
+ * a server's HTML too.
  */
-const WIDTH = 406;
 const HEIGHT = 360;
 const CENTER_Y = 180;
 const RADIUS = 144;
@@ -22,24 +22,24 @@ const RADIUS = 144;
 const HOVER_GROWTH = 5;
 
 /** Point on the pie's circle for a given angle in degrees, measured clockwise from 12 o'clock. */
-function pointAt(cx: number, angleDeg: number, radius = RADIUS) {
+function pointAt(angleDeg: number, radius = RADIUS) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return { x: cx + radius * Math.cos(rad), y: CENTER_Y + radius * Math.sin(rad) };
+  return { x: radius * Math.cos(rad), y: CENTER_Y + radius * Math.sin(rad) };
 }
 
-function segmentPath(cx: number, startAngle: number, endAngle: number, radius = RADIUS): string {
+function segmentPath(startAngle: number, endAngle: number, radius = RADIUS): string {
   const sweep = endAngle - startAngle;
-  const start = pointAt(cx, startAngle, radius);
-  const end = pointAt(cx, endAngle, radius);
+  const start = pointAt(startAngle, radius);
+  const end = pointAt(endAngle, radius);
   const largeArc = sweep > 180 ? 1 : 0;
   if (sweep >= 359.999) {
     // A full circle, drawn as Slack's chart library does: one arc stopping 1e-4 rad short of its
     // start, with no edge to the centre (which would show as a white seam under the stroke).
-    const stop = pointAt(cx, startAngle + 360 - (1e-4 * 180) / Math.PI, radius);
+    const stop = pointAt(startAngle + 360 - (1e-4 * 180) / Math.PI, radius);
     const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
     return `M${r4(start.x)} ${r4(start.y)}A${radius} ${radius} 0 1 1 ${r4(stop.x)} ${r4(stop.y)}Z`;
   }
-  return `M${cx} ${CENTER_Y}L${start.x} ${start.y}A${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}Z`;
+  return `M0 ${CENTER_Y}L${start.x} ${start.y}A${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}Z`;
 }
 
 interface Hover {
@@ -50,8 +50,6 @@ interface Hover {
 
 export function PieChart({ segments }: { segments: PieSegment[] }) {
   const [hover, setHover] = useState<Hover | null>(null);
-  const { ref, width } = useContainerWidth(WIDTH);
-  const cx = width / 2;
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
   let angle = 0;
   const arcs = segments.map((segment, i) => {
@@ -65,7 +63,7 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
       key: i,
       hovered,
       // Slack lifts the slice under the pointer and grows it 5px.
-      d: segmentPath(cx, start, end, hovered ? RADIUS + HOVER_GROWTH : RADIUS),
+      d: segmentPath(start, end, hovered ? RADIUS + HOVER_GROWTH : RADIUS),
       color: hovered ? liftedColorForIndex(i) : colorForIndex(i),
     };
   });
@@ -92,30 +90,32 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
   const shown = useLastValue(hover);
   const segment = shown ? segments[shown.index] : undefined;
   return (
-    <div className="sbk-chart" ref={ref}>
+    <div className="sbk-chart">
       <svg
         className="sbk-chart__svg sbk-chart__svg--pie"
-        width={width}
+        width="100%"
         height={HEIGHT}
-        viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
         aria-label="Pie chart"
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHover(null)}
       >
-        {ordered.map((arc) => (
-          <path
-            key={arc.key}
-            className="sbk-chart__slice"
-            data-index={arc.key}
-            data-hovered={arc.hovered || undefined}
-            d={arc.d}
-            // Slack separates slices in the page colour: white, or #1a1d21 in dark.
-            {...inlineStyle({ fill: arc.color, stroke: "var(--sbk-bg)" })}
-            strokeWidth={2}
-            strokeLinejoin="round"
-          />
-        ))}
+        {/* Only a place to draw from: without aria-hidden it reads as a second, nameless image. */}
+        <svg x="50%" overflow="visible" aria-hidden="true">
+          {ordered.map((arc) => (
+            <path
+              key={arc.key}
+              className="sbk-chart__slice"
+              data-index={arc.key}
+              data-hovered={arc.hovered || undefined}
+              d={arc.d}
+              // Slack separates slices in the page colour: white, or #1a1d21 in dark.
+              {...inlineStyle({ fill: arc.color, stroke: "var(--sbk-bg)" })}
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          ))}
+        </svg>
       </svg>
       {shown && segment ? (
         <ChartTooltip

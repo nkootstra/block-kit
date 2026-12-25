@@ -140,6 +140,36 @@ inEachEngine((_engine, harness) => {
     }
 
     // catalog/actions/selects-with-initial-options and its @dark reference.
+    // A browser paints a line under 1px much lighter, which only shows on a screen with one device
+    // pixel per CSS pixel. Slack's 13px arrow is as dark there as on a screen with two
+    // (`extra/fidelity/static-select/no-search`: 6.7 and 6.4 pixels full of ink).
+    it("paints the arrow of a select without search as dark on every screen", async () => {
+      const ink = async (scale: number) => {
+        const element = {
+          type: "static_select",
+          action_id: "s",
+          placeholder: plain("Pick a stage"),
+          options: [option("Won")],
+          show_search_input: false,
+        };
+        const page = await harness.open(
+          { blocks: [{ type: "actions", elements: [element] }] },
+          { scale },
+        );
+        const { PNG } = await import("pngjs");
+        const arrow = page.locator(".sbk-select--button .sbk-select__chevron");
+        const { data } = PNG.sync.read(await arrow.screenshot());
+        let dark = 0;
+        for (let i = 0; i < data.length; i += 4) dark += 1 - data[i]! / 255;
+        return dark / scale ** 2;
+      };
+      const [one, two] = [await ink(1), await ink(2)];
+      expect(one).toBeGreaterThan(6);
+      expect(one).toBeLessThan(7.5);
+      expect(two).toBeGreaterThan(6);
+      expect(two).toBeLessThan(7.5);
+    });
+
     it("draws a chosen channel's # in the body text's color", async () => {
       const colors = [];
       for (const theme of ["light", "dark"] as const) {

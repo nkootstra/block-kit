@@ -1,0 +1,22 @@
+{
+  "": {
+    "colors": [
+      "#eaeaea>#e5f7fd",
+      "#eaeaea>#ffffff",
+      "#ffffff>#e5f7fd"
+    ],
+    "sizes": [
+      "preview height 73.5>78.91"
+    ]
+  },
+  "@dark": {
+    "colors": [
+      "#1a1d21>#142f3e",
+      "#212428>#142f3e",
+      "#212428>#1a1d21"
+    ],
+    "sizes": [
+      "preview height 73.5>78.91"
+    ]
+  }
+}

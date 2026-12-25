@@ -81,9 +81,8 @@ window.mountBlockKit = ({
 
 /**
  * Resolves once the drawing has stopped changing. React commits in a task of its own, and an effect
- * that measures the DOM (a chart's ResizeObserver, a label's text width) draws again a frame or
- * more later: until then a chart is laid out 406px wide and scaled to fit, so a box measured too
- * early is not where the pointer will land. A fixed number of frames is too few on a busy machine.
+ * that measures the DOM draws again a frame or more later, so a box measured too early is not where
+ * the pointer will land. A fixed number of frames is too few on a busy machine.
  */
 function drawn(): Promise<void> {
   const STILL_FRAMES = 3;

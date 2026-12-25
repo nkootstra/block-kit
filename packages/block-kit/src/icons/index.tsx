@@ -250,9 +250,9 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 /**
- * An envelope: a rounded frame with a flap. Our own drawing, sized so that at 15px (a modal's
- * field) it covers the same pixels as Slack's envelope. `TextInput.css` corrects its height and
- * place at 13px (a message's field).
+ * An envelope: a rounded frame with a flap. Our own drawing, with lines that stay over 1px at 13px (a
+ * message's field), as a browser paints a thinner one too light. `TextInput.css` corrects its height
+ * and place, there and at 15px (a modal's field).
  */
 export function EmailIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -264,12 +264,12 @@ export function EmailIcon(props: SVGProps<SVGSVGElement>) {
         height="9.625"
         rx="1.95"
         stroke="currentColor"
-        strokeWidth="1.1"
+        strokeWidth="1.2"
       />
       <path
-        d="M3.44 4.54L7 7.535L10.575 4.54"
+        d="M3.44 4.54L7 7.3L10.575 4.54"
         stroke="currentColor"
-        strokeWidth="1.065"
+        strokeWidth="1.17"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

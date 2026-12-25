@@ -47,7 +47,7 @@ describe("data table and caret icons", () => {
     ["expand", () => <ExpandIcon />, 20, "stroke 1.5", ["path", "path", "path", "path"]],
     ["kebab", () => <KebabIcon />, 20, "fill", ["circle", "circle", "circle"]],
     ["sort caret", () => <SortCaretIcon />, 16, "stroke 1.54", ["path"]],
-    ["caret", () => <CaretIcon />, 13, "stroke 1.566", ["path", "circle", "circle"]],
+    ["caret", () => <CaretIcon />, 13, "stroke 1.54", ["path", "circle", "circle"]],
     ["previous page", () => <PageCaretIcon direction="left" />, 20, "stroke 1.6", ["path"]],
     ["next page", () => <PageCaretIcon direction="right" />, 18, "stroke 1.45", ["path"]],
     ["arrow up", () => <ArrowUpIcon />, 16, "stroke 1.5", ["path"]],
@@ -111,7 +111,7 @@ describe("data table and caret icons", () => {
       cap: "butt",
       dots: [ends[0], ends[2]].map((at) => ({
         at,
-        r: "0.753",
+        r: "0.73",
         fill: "currentColor",
         stroke: "none",
       })),

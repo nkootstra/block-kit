@@ -452,6 +452,58 @@ inEachEngine((_engine, harness) => {
     });
   });
 
+  // The browser fires a click on the overlay for a press that begins or ends there. Measured in
+  // Block Kit Builder on 25 December 2026.
+  describe("a press on the overlay of a dialog", () => {
+    const OUTSIDE = { x: 4, y: 300 };
+    const dialogs = [
+      ["confirm dialog", "extra/actions/more-elements", ".sbk-button", ".sbk-confirm"],
+      ["full table", "extra/fidelity/table/rows-14-rich", ".sbk-table__open", ".sbk-chart-table"],
+      [
+        "selection dialog",
+        "contexts/multi_static_select/accessory",
+        ".sbk-section__accessory .sbk-select__control",
+        ".sbk-select-dialog",
+      ],
+    ] as const;
+    it("only closes the list that is open over the selection dialog", async () => {
+      const page = await harness.open(await fixture("contexts/multi_static_select/accessory"));
+      const count = (selector: string) => page.locator(selector).count();
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      await page.click(".sbk-select-dialog__input");
+      expect(await count("[role=listbox]")).toBe(1);
+      await page.mouse.click(OUTSIDE.x, OUTSIDE.y);
+      expect([await count("[role=listbox]"), await count(".sbk-select-dialog")]).toEqual([0, 1]);
+      await page.mouse.click(OUTSIDE.x, OUTSIDE.y);
+      expect(await count(".sbk-select-dialog")).toBe(0);
+    });
+
+    describe.each(dialogs)("%s", (_name, payload, opener, dialog) => {
+      it.each([
+        ["begins inside", true, false, 1],
+        ["ends inside", false, true, 1],
+        ["begins and ends on the overlay", false, false, 0],
+      ] as const)("that %s", async (_way, from, to, open) => {
+        const page = await harness.open(await fixture(payload));
+        await page.locator(opener).first().click();
+        await settle(page);
+        const box = (await page.locator(dialog).boundingBox())!;
+        const inside = { x: box.x + 40, y: box.y + 8 };
+        const press = async (a: typeof inside, b: typeof inside) => {
+          await page.mouse.move(a.x, a.y);
+          await page.mouse.down();
+          await page.mouse.move(b.x, b.y, { steps: 3 });
+          await page.mouse.up();
+        };
+        await press(from ? inside : OUTSIDE, to ? inside : OUTSIDE);
+        expect(await page.locator(dialog).count()).toBe(open);
+        // One that kept it open leaves the next click on the overlay as it is.
+        if (open) await press(OUTSIDE, OUTSIDE);
+        expect(await page.locator(dialog).count()).toBe(0);
+      });
+    });
+  });
+
   describe("confirm dialog", () => {
     const withConfirm: Mount = {
       blocks: [
