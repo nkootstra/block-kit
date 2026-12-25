@@ -100,7 +100,8 @@ export function PieChart({ segments }: { segments: PieSegment[] }) {
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHover(null)}
       >
-        <svg x="50%" overflow="visible">
+        {/* Only a place to draw from: without aria-hidden it reads as a second, nameless image. */}
+        <svg x="50%" overflow="visible" aria-hidden="true">
           {ordered.map((arc) => (
             <path
               key={arc.key}

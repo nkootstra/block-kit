@@ -322,6 +322,16 @@ inEachEngine((_engine, harness) => {
       }).toEqual({ size: [348, 372], right: -4, gap: -4, apply: 0 });
     });
 
+    // contexts/datetimepicker/modal-input@time-open+dark: as in the timepicker, an open field's time
+    // is in the primary text color, not the softer one it has at rest.
+    it("brightens the chosen time while its list is open, in dark", async () => {
+      const page = await harness.open({ ...picker(1_767_261_600), theme: "dark" });
+      await page.click(TIME);
+      await settle(page);
+      const input = page.locator(".sbk-datetimepicker__input").first();
+      expect(await input.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(248, 248, 248)");
+    });
+
     // 230px for the 208px field of contexts/datetimepicker/actions, 254px for the 232px one of
     // contexts/datetimepicker/modal-input@time-open.
     it("opens an hourly list 22px wider than the time field, 12px to its left", async () => {

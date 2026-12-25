@@ -56,7 +56,9 @@
   height: 100%;
   padding: 0;
   font: inherit;
-  color: var(--sbk-text-body);
+  /* Brighter than the time drawn over it at rest, as in the timepicker
+     (contexts/datetimepicker/modal-input@time-open+dark). */
+  color: var(--sbk-text);
   text-overflow: ellipsis;
   background: transparent;
   border: 0;

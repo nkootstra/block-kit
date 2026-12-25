@@ -812,6 +812,12 @@ with the arrow keys, and never removes a pick. With nothing typed it picks nothi
 Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
 then does nothing: type for the next option first.
 
+#### A click outside a multi-select's dialog closes it
+
+A click on the page beside the [selection dialog](/elements/select-menus) of a multi-select now closes it, as
+in Slack. The picks stay in the dialog and aren't sent, as with Escape. While its list is open, the first
+click closes only the list. A test that clicks outside the dialog has to open it again.
+
 #### Enter waits for an external select's new options
 
 In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
