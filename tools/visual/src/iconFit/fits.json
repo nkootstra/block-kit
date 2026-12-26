@@ -309,5 +309,164 @@
         "scored": 0
       }
     }
+  },
+  "arrow-up": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "middle": 10,
+      "end": 16.24,
+      "point": 3.76,
+      "half": 5.25,
+      "arms": 9.26,
+      "line": 1.5
+    },
+    "distance": 0.3108,
+    "steps": 29,
+    "differ": 24,
+    "searches": [
+      [9.999, 16.241, 3.757, 5.251, 9.256, 1.501],
+      [9.999, 16.247, 3.746, 5.252, 9.284, 1.496],
+      [10, 16.228, 3.751, 5.252, 9.262, 1.502]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@sort-open, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-asc+mobile, 16px at 1x",
+      "catalog/table/basic-data-table@sort-asc+mobile+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open, 16px at 2x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 2x",
+      "catalog/table/basic-data-table@sort-asc+mobile, 16px at 2x",
+      "catalog/table/basic-data-table@sort-asc+mobile+dark, 16px at 2x"
+    ],
+    "most": {
+      "catalog/table/basic-data-table@sort-open, 16px at 1x": {
+        "differ": 8,
+        "scored": 2
+      },
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x": {
+        "differ": 8,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@sort-asc+mobile, 16px at 1x": {
+        "differ": 6,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@sort-asc+mobile+dark, 16px at 1x": {
+        "differ": 2,
+        "scored": 0
+      }
+    }
+  },
+  "arrow-down": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "middle": 10,
+      "end": 3.77,
+      "point": 16.26,
+      "half": 5.26,
+      "arms": 10.73,
+      "line": 1.49
+    },
+    "distance": 0.2735,
+    "steps": 28,
+    "differ": 26,
+    "searches": [
+      [10, 3.766, 16.259, 5.249, 10.746, 1.502],
+      [10, 3.731, 16.28, 5.248, 10.729, 1.501],
+      [10, 3.744, 16.255, 5.248, 10.745, 1.502]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@sort-open, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-desc, 16px at 1x",
+      "catalog/table/basic-data-table@sort-desc+dark, 16px at 1x",
+      "catalog/table/basic-data-table@sort-open, 16px at 2x",
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 2x",
+      "catalog/table/basic-data-table@sort-desc, 16px at 2x",
+      "catalog/table/basic-data-table@sort-desc+dark, 16px at 2x"
+    ],
+    "most": {
+      "catalog/table/basic-data-table@sort-open, 16px at 1x": {
+        "differ": 9,
+        "scored": 2
+      },
+      "catalog/table/basic-data-table@sort-open+dark, 16px at 1x": {
+        "differ": 9,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@sort-desc, 16px at 1x": {
+        "differ": 8,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@sort-desc+dark, 16px at 1x": {
+        "differ": 7,
+        "scored": 0
+      }
+    }
+  },
+  "expand-diagonal": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "corner": 17.76,
+      "arm": 4.51,
+      "inset": 1.29,
+      "shaft": 6.01,
+      "line": 1.5
+    },
+    "distance": 0.0711,
+    "steps": 27,
+    "differ": 0,
+    "searches": [
+      [17.751, 4.5, 1.282, 6.001, 1.499],
+      [17.751, 4.5, 1.282, 6.001, 1.499],
+      [17.751, 4.5, 1.281, 6.001, 1.499]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@hover-cell-1+mobile, 20px at 1x",
+      "extra/fidelity/table/rows-30@table-hover, 13px at 2x",
+      "extra/fidelity/table/rows-30@table-hover+dark, 13px at 2x",
+      "catalog/table/basic-data-table@hover-cell-1+mobile, 20px at 2x"
+    ],
+    "most": {
+      "catalog/table/basic-data-table@hover-cell-1+mobile, 20px at 1x": {
+        "differ": 0,
+        "scored": 0
+      }
+    }
+  },
+  "expand": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "note": "In dark, 4 pixels differ instead of 3: two new ones, 4 and 5 steps off, and one fewer of the old ones. No fit without it was found, and the comparison's own score is the same.",
+    "numbers": {
+      "corner": 17.76,
+      "arm": 5.01,
+      "inset": 1.29,
+      "shaft": 5.49,
+      "line": 1.5
+    },
+    "distance": 0.2288,
+    "steps": 32.3,
+    "differ": 8,
+    "searches": [
+      [17.75, 4.999, 1.28, 5.48, 1.5],
+      [17.75, 4.999, 1.28, 5.48, 1.5],
+      [17.75, 4.999, 1.28, 5.48, 1.5]
+    ],
+    "from": [
+      "catalog/table/basic-data-table, 20px at 1x",
+      "catalog/table/basic-data-table@dark, 20px at 1x",
+      "catalog/table/basic-data-table, 20px at 2x",
+      "catalog/table/basic-data-table@dark, 20px at 2x"
+    ],
+    "most": {
+      "catalog/table/basic-data-table, 20px at 1x": {
+        "differ": 4,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@dark, 20px at 1x": {
+        "differ": 3,
+        "scored": 0
+      }
+    }
   }
 }

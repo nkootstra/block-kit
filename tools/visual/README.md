@@ -442,7 +442,8 @@ docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-no
   such as after a new recording. The pixels in a page can still differ by one from the ones here, so compare the pictures
   that show the icon too.
 - `--update` writes the numbers, what the three searches found and how far the drawing is from Slack's
-  to `src/iconFit/fits.json`, and what its author knew of our old icon before (`known`). A test
+  to `src/iconFit/fits.json`, and what its author knew of our old icon before (`known`). A `note` in
+  `shapes.ts` goes in there too: use it to say why an icon goes over a limit. A test
   fails when the icon in the package has other numbers.
 - `chevron-down-13px` is only the line of the arrow at 13px, on the points of `chevron-down`. Run it
   again after that one.

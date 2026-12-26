@@ -18,7 +18,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import { LAUNCH_OPTIONS } from "../launch";
 import { loadReference } from "../loadReference";
-import { readReference } from "../referenceFile";
+import { readReference, referencePath } from "../referenceFile";
 import { DRAWN, type Drawn, IN_CARD } from "./drawn";
 import { type Recording, type Shape, SHAPES } from "./shapes";
 
@@ -111,6 +111,9 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
     for (const { reference, selector, leastScale = 1, mostScale = 2 } of recordings) {
       if (scale < leastScale || scale > mostScale) continue;
       for (const name of [reference, `${reference}${reference.includes("@") ? "+" : "@"}dark`]) {
+        // Not every state is recorded in dark.
+        if (name !== reference && !(await Bun.file(referencePath(FIXTURES, name)).exists()))
+          continue;
         await loadReference(page, await readReference(FIXTURES, name));
         await page.evaluate(() => document.fonts.ready);
         const icon = page.locator(selector).first();
@@ -486,6 +489,7 @@ if (import.meta.main) {
     )[0]!;
     const record = {
       known: shape.known,
+      note: shape.note,
       numbers,
       distance: Number(distance.toFixed(4)),
       steps: Number(steps.toFixed(1)),

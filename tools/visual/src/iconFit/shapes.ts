@@ -24,6 +24,8 @@ export interface Shape {
    * it, but the choice of the construction can.
    */
   known: Known[];
+  /** What else its record has to say, such as why more is off in a picture than may be. */
+  note?: string;
   /** The side of the drawing's box, in its own units. */
   units: number;
   /** Each open number, with the lowest and highest value the search may start from and reach. */
@@ -44,6 +46,35 @@ const qa = (name: string) => `svg[data-qa="${name}"]`;
 /** Attributes of a line with round ends. */
 const round = (line: number) =>
   `fill="none" stroke="currentColor" stroke-width="${n(line)}" stroke-linecap="round" stroke-linejoin="round"`;
+
+/** Lines that all have round ends and corners. */
+const outlined = (line: number, content: string) => `<g ${round(line)}>${content}</g>`;
+
+/** A line to a point with two arms, up or down. */
+const arrow = ({ middle, end, point, half, arms, line }: Record<string, number>) =>
+  outlined(
+    line!,
+    `<path d="M${n(middle!)} ${n(end!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}"></path>`,
+  );
+
+/**
+ * An arrow to the upper right corner, `corner` to the right of and above the box's lower left one. Its
+ * shaft starts a little inside, under the arms' line: where the three lines meet in one point, Chromium
+ * paints a pixel of the angle between them too dark.
+ */
+const toCorner = ({ corner, arm, inset, shaft }: Record<string, number>) => {
+  const [x, y] = [corner!, 20 - corner!];
+  return `M${n(x - arm!)} ${n(y)}H${n(x)}V${n(y + arm!)}M${n(x - inset!)} ${n(y + inset!)}L${n(x - shaft!)} ${n(y + shaft!)}`;
+};
+
+/** That arrow, turned around the middle of the box. */
+const turned = (numbers: Record<string, number>, turns: number[]) =>
+  outlined(
+    numbers.line!,
+    turns
+      .map((turn) => `<path d="${toCorner(numbers)}" transform="rotate(${turn} 10 10)"></path>`)
+      .join(""),
+  );
 
 export const SHAPES: Record<string, Shape> = {
   /**
@@ -248,6 +279,72 @@ export const SHAPES: Record<string, Shape> = {
       {
         reference: "extra/fidelity/data-table/styled-links@hover-link-1",
         selector: qa("new-window"),
+      },
+    ],
+  },
+  /** A line up to the point of two arms. */
+  "arrow-up": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      middle: [5, 15],
+      end: [10, 20],
+      point: [0, 10],
+      half: [1, 8],
+      arms: [3, 15],
+      line: [0.5, 3],
+    },
+    draw: arrow,
+    recordings: [
+      { reference: "catalog/table/basic-data-table@sort-open", selector: qa("arrow-up") },
+      { reference: "catalog/table/basic-data-table@sort-asc+mobile", selector: qa("arrow-up") },
+    ],
+  },
+  /** The same, pointing down. */
+  "arrow-down": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      middle: [5, 15],
+      end: [0, 10],
+      point: [10, 20],
+      half: [1, 8],
+      arms: [5, 17],
+      line: [0.5, 3],
+    },
+    draw: arrow,
+    recordings: [
+      { reference: "catalog/table/basic-data-table@sort-open", selector: qa("arrow-down") },
+      { reference: "catalog/table/basic-data-table@sort-desc", selector: qa("arrow-down") },
+    ],
+  },
+  /** An arrow to the upper right corner, and the same one turned to the other corners. */
+  expand: {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    note: "In dark, 4 pixels differ instead of 3: two new ones, 4 and 5 steps off, and one fewer of the old ones. No fit without it was found, and the comparison's own score is the same.",
+    units: 20,
+    numbers: { corner: [13, 20], arm: [1, 7], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
+    draw: (numbers) => turned(numbers, [0, 90, 180, 270]),
+    recordings: [
+      { reference: "catalog/table/basic-data-table", selector: qa("arrow-expand-full") },
+    ],
+  },
+  /** An arrow to the upper right corner, and the same one turned to the opposite corner. */
+  "expand-diagonal": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: { corner: [13, 20], arm: [1, 9], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
+    draw: (numbers) => turned(numbers, [0, 180]),
+    recordings: [
+      // 13px, where the line is thinner than a pixel of an ordinary screen.
+      {
+        reference: "extra/fidelity/table/rows-30@table-hover",
+        selector: qa("expand-diagonal"),
+        leastScale: 2,
+      },
+      {
+        reference: "catalog/table/basic-data-table@hover-cell-1+mobile",
+        selector: qa("expand-diagonal"),
       },
     ],
   },

@@ -13,6 +13,13 @@ import {
 
 import { SLACK_ICONS } from "../../../../packages/block-kit/src/blocks/slackIcons";
 
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ExpandDiagonalIcon,
+  ExpandIcon,
+} from "../../../../packages/block-kit/src/data/icons";
+
 export interface Drawn {
   /** The side of the drawing's box, in its own units. */
   units: number;
@@ -21,7 +28,12 @@ export interface Drawn {
 }
 
 function drawn(icon: ReactElement): Drawn {
-  const [, attributes, content] = /^<svg([^>]*)>(.*)<\/svg>$/.exec(renderToStaticMarkup(icon))!;
+  let [, attributes, content] = /^<svg([^>]*)>(.*)<\/svg>$/.exec(renderToStaticMarkup(icon))!;
+  // Some set their line on the svg, others in it.
+  const line = /stroke="/.test(attributes!)
+    ? attributes!.replace(/ (?:viewBox|width|height|class|style|aria-\w+)="[^"]*"/g, "")
+    : undefined;
+  if (line) content = `<g${line}>${content}</g>`;
   return {
     units: Number(/viewBox="0 0 (\d+) \1"/.exec(attributes!)![1]),
     // React names a mask by where it is in the page.
@@ -49,6 +61,10 @@ export const DRAWN: Record<string, Drawn> = {
   copy: drawn(<CopyIcon />),
   warning: drawn(<WarningIcon />),
   "new-window": drawn(<NewWindowIcon />),
+  "arrow-up": drawn(<ArrowUpIcon />),
+  "arrow-down": drawn(<ArrowDownIcon />),
+  expand: drawn(<ExpandIcon />),
+  "expand-diagonal": drawn(<ExpandDiagonalIcon />),
 };
 
 const inCard = (name: string) =>
