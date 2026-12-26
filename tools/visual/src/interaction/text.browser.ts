@@ -697,7 +697,7 @@ inEachEngine((engine, harness) => {
           };
         });
         expect(drawn.line).toBeCloseTo(line, 2);
-        expect(Math.abs(drawn.down - down)).toBeLessThan(0.01);
+        expect(Math.abs(drawn.down - down)).toBeLessThan(0.002);
       },
     );
   });

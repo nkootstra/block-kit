@@ -793,6 +793,7 @@ export const SHAPES: Record<string, Shape> = {
   // The card's trash can in a button and in a mention.
   trash: {
     ...ICONS["card-trash"]!,
+    note: "The numbers found for the card's trash can had been seen before this was written.",
     recordings: [
       { reference: "extra/fidelity/icon-button/mixed", selector: qa("trash") },
       { reference: "catalog/agents/message-feedback", selector: qa("trash") },

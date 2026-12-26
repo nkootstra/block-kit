@@ -1062,6 +1062,7 @@
   },
   "trash": {
     "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "note": "The numbers found for the card's trash can had been seen before this was written.",
     "numbers": {
       "handleHalf": 2.75,
       "handle": 1.76,
