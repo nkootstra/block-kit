@@ -293,9 +293,11 @@ const ICONS: Record<string, Shape> = {
       // The diagonal swaps right and up.
       const [right, bottom, openY] = [cx + cy - y, cx + cy - x, cx + cy - v.open!];
       const arc = `A${n(r)} ${n(r)} 0 0 0`;
+      // Where the shaft starts, from the corner. Only the card's has it open.
+      const inset = v.inset ?? 0;
       return outline(
         `<path d="M${n(v.open!)} ${n(y)}H${n(x + r)}${arc} ${n(x)} ${n(y + r)}V${n(bottom - r)}${arc} ${n(x + r)} ${n(bottom)}H${n(right - r)}${arc} ${n(right)} ${n(bottom - r)}V${n(openY)}"></path>` +
-          `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx)} ${n(cy)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path>`,
+          `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx - inset)} ${n(cy + inset)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path>`,
         v.line!,
       );
     },
@@ -672,5 +674,10 @@ export const SHAPES: Record<string, Shape> = {
     draw: (numbers) => outline(`<path d="${download(numbers)}"></path>`, numbers.line!),
     recordings: inCard("download"),
   },
-  "card-new-window": { ...ICONS["new-window"]!, recordings: inCard("new-window") },
+  "card-new-window": {
+    ...ICONS["new-window"]!,
+    // Where the shaft starts in the corner, one pixel is too dark for the comparison's own score.
+    numbers: { ...ICONS["new-window"]!.numbers, inset: [0, 2] },
+    recordings: inCard("new-window"),
+  },
 };

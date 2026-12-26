@@ -356,7 +356,7 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   "new-window": (
     <Outline>
       <path d="M8.25 4.75H5.75A3 3 0 0 0 2.75 7.75V14.25A3 3 0 0 0 5.75 17.25H12.25A3 3 0 0 0 15.25 14.25V11.75" />
-      <path d="M12.75 2.76H17.24V7.25M17.24 2.76L8.75 11.25" />
+      <path d="M12.74 2.75H17.25V7.26M16.17 3.83L8.75 11.25" />
     </Outline>
   ),
   refine: (
