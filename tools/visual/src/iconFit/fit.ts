@@ -19,7 +19,7 @@ import { PNG } from "pngjs";
 import { LAUNCH_OPTIONS } from "../launch";
 import { loadReference } from "../loadReference";
 import { readReference, referencePath } from "../referenceFile";
-import { DRAWN, type Drawn } from "./drawn";
+import { DOWN, DRAWN, type Drawn } from "./drawn";
 import { type Recording, type Shape, SHAPES } from "./shapes";
 
 const FIXTURES = join(import.meta.dir, "../../../../fixtures");
@@ -60,6 +60,8 @@ export interface Sample {
   pixels: number[];
   /** The picture itself. */
   picture: PNG;
+  /** The number that says how far down our CSS moves the icon. */
+  down?: string;
 }
 
 /**
@@ -131,7 +133,16 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
         const png = PNG.sync.read(await page.screenshot({ clip, fullPage: true }));
         const background = `rgb(${[...png.data.subarray(0, 3)].join(", ")})`;
         const pixels = grays(png, 0, 0, cell * scale);
-        samples.push({ name, scale, ...box, color, background, pixels, picture: png });
+        samples.push({
+          name,
+          scale,
+          ...box,
+          color,
+          background,
+          pixels,
+          picture: png,
+          down: one.down,
+        });
       }
     }
     await page.close();
@@ -172,7 +183,7 @@ export async function compare(
     return `<svg viewBox="0 0 ${units} ${units}" fill="none" style="position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px">${drawing}</svg>`;
   });
   await page.setContent(
-    `<body style="margin:0;color:${color};background:${background}">${cells.join("")}`,
+    `<body style="margin:0;color:${color};background:${background};--background:${background}">${cells.join("")}`,
   );
   const rows = Math.ceil(drawings.length / COLUMNS);
   const clip = { x: 0, y: 0, width: COLUMNS * cell, height: rows * cell };
@@ -219,9 +230,15 @@ export async function scorer(browser: Browser, shape: Shape, samples: Sample[]) 
         each: [],
         off: [],
       }));
-      const drawings = all.map((numbers) => shape.draw(numbers));
       const found = await Promise.all(
-        samples.map((sample, i) => compare(pages[i]!, sample, shape.units, drawings)),
+        samples.map((sample, i) => {
+          const drawings = all.map((numbers) => {
+            const down = numbers[sample.down ?? ""];
+            if (!down) return shape.draw(numbers);
+            return `<g transform="translate(0 ${(down * shape.units) / sample.size})">${shape.draw(numbers)}</g>`;
+          });
+          return compare(pages[i]!, sample, shape.units, drawings);
+        }),
       );
       found.forEach((one) =>
         one.forEach(({ distance, steps, differ, scored, off }, i) => {
@@ -475,7 +492,7 @@ if (import.meta.main) {
   for (const [i, sample] of samples.entries()) {
     const draw = () => scaled(DRAWN[icon!]!, shape.units);
     const ours = await scorer(browser, { ...shape, draw }, [sample]);
-    limits.push(recorded[i] ?? (await ours.score([{}]))[0]!.each[0]!);
+    limits.push(recorded[i] ?? (await ours.score([DOWN[icon!] ?? {}]))[0]!.each[0]!);
     await ours.close();
   }
   console.log(`may be off: ${inPictures(limits)}`);

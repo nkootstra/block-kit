@@ -6,6 +6,7 @@ import {
   CheckboxIcon,
   CalendarIcon,
   ChevronDownIcon,
+  ClockIcon,
   CopyIcon,
   DownloadIcon,
   NewWindowIcon,
@@ -13,6 +14,8 @@ import {
 } from "../../../../packages/block-kit/src/icons";
 
 import { SLACK_ICONS } from "../../../../packages/block-kit/src/blocks/slackIcons";
+
+import { ConnectedIcon } from "../../../../packages/block-kit/src/blocks/AuthProvider";
 
 import {
   ArrowDownIcon,
@@ -38,7 +41,10 @@ function drawn(icon: ReactElement): Drawn {
   return {
     units: Number(/viewBox="0 0 (\d+) \1"/.exec(attributes!)![1]),
     // React names a mask by where it is in the page.
-    content: content!.replace(/(mask id="|url\(#)[^")]*/g, "$1mask"),
+    content: content!
+      .replace(/(mask id="|url\(#)[^")]*/g, "$1mask")
+      // Its color comes from the page's CSS.
+      .replace('class="sbk-auth-provider__check"', 'stroke="var(--background)"'),
   };
 }
 
@@ -48,6 +54,23 @@ const selectStyles = await Bun.file(
 const [, smallLine] = /\.sbk-select__chevron > path \{\s*stroke-width: ([\d.]+);/.exec(
   selectStyles,
 )!;
+/** How far down a stylesheet moves an icon. */
+async function downIn(css: string, selector: string) {
+  const styles = await Bun.file(
+    join(import.meta.dir, "../../../../packages/block-kit/src/elements", css),
+  ).text();
+  const rule = styles.slice(styles.indexOf(`\n${selector} {`));
+  return Number(/^[^}]*translateY\((-?[\d.]+)px\)/.exec(rule)![1]);
+}
+
+/** The numbers our CSS moves an icon with, by their names in `shapes.ts`. */
+export const DOWN: Record<string, Record<string, number>> = {
+  clock: {
+    down15: await downIn("DateTimePicker.css", ".sbk-datetimepicker__icon"),
+    down13: await downIn("TimePicker.css", ".sbk-timepicker__icon"),
+  },
+};
+
 const arrow = drawn(<ChevronDownIcon />);
 
 const inCard = (name: string) =>
@@ -87,4 +110,9 @@ export const DRAWN: Record<string, Drawn> = {
   "card-bot": inCard("bot"),
   "card-help": inCard("help"),
   "card-sparkle": inCard("sparkle"),
+  "card-star": inCard("star"),
+  "card-key": inCard("key"),
+  "card-eye-open": inCard("eye-open"),
+  clock: drawn(<ClockIcon />),
+  connected: drawn(<ConnectedIcon />),
 };

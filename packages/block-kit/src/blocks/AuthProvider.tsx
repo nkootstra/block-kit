@@ -112,8 +112,11 @@ function CutOffText({ id, className, text }: { id?: string; className: string; t
   );
 }
 
-/** A check cut out of a disc, after the name. Our own drawing, tuned against Slack's. */
-function ConnectedIcon() {
+/**
+ * A check cut out of a disc, after the name. Our own drawing, fitted to Slack's pixels
+ * (`tools/visual/src/iconFit`).
+ */
+export function ConnectedIcon() {
   return (
     <svg
       className="sbk-auth-provider__connected"
@@ -122,10 +125,10 @@ function ConnectedIcon() {
       height="16"
       aria-hidden="true"
     >
-      <circle cx="10" cy="10" r="9" fill="currentColor" />
+      <circle cx="10" cy="10" r="8.99" fill="currentColor" />
       <path
         className="sbk-auth-provider__check"
-        d="M6.8 10.2L8.95 12.95L13.15 7.2"
+        d="M6.7 10.38L8.41 12.82L13.17 7.2"
         fill="none"
         strokeWidth="1.5"
         strokeLinecap="round"

@@ -465,6 +465,8 @@ docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-no
 - `calendar-corner` is only the corners of the calendar in a button and in a date field without our
   font. Slack's calendar is a character, which the browser puts on whole pixels, so the search finds
   its place and the rest of the frame too (`aside`), at eight device pixels to a CSS pixel.
+- `clock` has a number for each size that says how far down the field's CSS moves it (`down`), because
+  Slack's clock is a character too. The browser puts it on whole pixels, differently at 15px and 13px.
 - `chevron-down-13px` is only the line of the arrow at 13px, on the points of `chevron-down`. Run it
   again after that one.
 

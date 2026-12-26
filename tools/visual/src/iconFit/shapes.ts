@@ -16,6 +16,8 @@ export interface Recording {
   mostScale?: number;
   /** Uses this many device pixels to a CSS pixel instead of those of our screens. */
   scale?: number;
+  /** The number that says how far down our CSS moves the icon from Slack's box, in CSS pixels. */
+  down?: string;
 }
 
 type Known = "its construction" | "its numbers" | "that its numbers were equal or close to Slack's";
@@ -93,7 +95,16 @@ const inCard = (name: string): Recording[] => [
     selector: qa(name),
   },
 ];
-const MORE = ["refine", "caret-left", "caret-right", "screen", "help", "download", "new-window"];
+const MORE = [
+  "eye-open",
+  "refine",
+  "caret-left",
+  "caret-right",
+  "screen",
+  "help",
+  "download",
+  "new-window",
+];
 
 /** A line to the left or right through three points. */
 const caret = ({ ends, point, half, line }: Record<string, number>) =>
@@ -678,6 +689,158 @@ const ICONS: Record<string, Shape> = {
       );
     },
     recordings: inCard("help"),
+  },
+  /** One arm of a star, from notch to notch around a round tip, turned to all five and made narrower. */
+  "card-star": {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      middle: [8, 13],
+      /** From the middle to a tip and to a notch. */
+      tip: [6, 10],
+      notch: [2, 6],
+      /** Where a side goes from the notch, and how wide it comes to the tip. */
+      sideX: [-1, 3],
+      sideY: [0, 5],
+      width: [0.1, 4],
+      narrow: [0.8, 1.2],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const [x, y] = [v.notch! * Math.sin(Math.PI / 5), -v.notch! * Math.cos(Math.PI / 5)];
+      const [inX, inY] = [x - v.sideX!, y - v.sideY!];
+      const arm = [
+        [-inX, inY],
+        [-v.width!, -v.tip!],
+        [0, -v.tip!],
+        [v.width!, -v.tip!],
+        [inX, inY],
+        [x, y],
+      ];
+      const point = ([px, py]: number[], turn: number) =>
+        `${n(10 + v.narrow! * (px! * Math.cos(turn) - py! * Math.sin(turn)))} ${n(v.middle! + px! * Math.sin(turn) + py! * Math.cos(turn))}`;
+      const arms = [0, 1, 2, 3, 4].map(
+        (k) => `C${arm.map((at) => point(at, (k * 2 * Math.PI) / 5)).join(" ")}`,
+      );
+      return outline(`<path d="M${point([-x, y], 0)}${arms.join("")}Z"></path>`, v.line!);
+    },
+    recordings: inCard("star"),
+  },
+  /**
+   * A key on the diagonal: a ring around a smaller one, and a shaft that is open to it, with a round
+   * end and one tooth.
+   */
+  "card-key": {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      x: [5, 10],
+      y: [10, 15],
+      radius: [3, 7],
+      hole: [0.5, 3],
+      holeX: [-1, 1],
+      holeY: [-1, 1],
+      /** From the middle to the shaft's sides. */
+      left: [0.5, 3.5],
+      right: [0.5, 3.5],
+      /** Up from the middle: where the round end starts, and the tooth's two sides. */
+      end: [8, 16],
+      toothTop: [6, 14],
+      toothFoot: [5, 12],
+      tooth: [2, 7],
+      toothRadius: [0.1, 2],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const [r, left, right, t] = [v.radius!, v.left!, v.right!, v.toothRadius!];
+      const open = (side: number) => n(-Math.sqrt(Math.max(0, r * r - side * side)));
+      const end = n((left + right) / 2);
+      const corner = `A${n(t)} ${n(t)} 0 0 1`;
+      return outline(
+        `<g transform="translate(${n(v.x!)} ${n(v.y!)}) rotate(45)">` +
+          `<path d="M${n(right)} ${open(right)}A${n(r)} ${n(r)} 0 1 1 ${n(-left)} ${open(left)}V${n(-v.end!)}A${end} ${end} 0 0 1 ${n(right)} ${n(-v.end!)}V${n(-v.toothTop!)}H${n(v.tooth! - t)}${corner} ${n(v.tooth!)} ${n(t - v.toothTop!)}V${n(-v.toothFoot! - t)}${corner} ${n(v.tooth! - t)} ${n(-v.toothFoot!)}H${n(right)}Z"></path>` +
+          `<circle cx="${n(v.holeX!)}" cy="${n(v.holeY!)}" r="${n(v.hole!)}"></circle></g>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("key"),
+  },
+  /** An eye: a lens, the same on all four sides of its middle, around a circle. */
+  "card-eye-open": {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      middle: [8, 12],
+      half: [5, 10],
+      height: [3, 9],
+      /** How far a corner goes straight up, and how flat the lid is in its middle. */
+      corner: [0, 6],
+      flat: [0.5, 9],
+      radius: [1, 6],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const [y, w, h] = [v.middle!, v.half!, v.height!];
+      const lid = (side: 1 | -1) =>
+        `C${n(10 - side * w)} ${n(y - side * v.corner!)} ${n(10 - side * v.flat!)} ${n(y - side * h)} 10 ${n(y - side * h)}S${n(10 + side * w)} ${n(y - side * v.corner!)} ${n(10 + side * w)} ${n(y)}`;
+      return outline(
+        `<path d="M${n(10 - w)} ${n(y)}${lid(1)}${lid(-1)}Z"></path><circle cx="10" cy="${n(y)}" r="${n(v.radius!)}"></circle>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("eye-open"),
+  },
+  /** A line through three points on a disk, in the color of what the disk is on. */
+  connected: {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      radius: [6, 10],
+      startX: [4, 9],
+      startY: [7, 13],
+      cornerX: [6, 12],
+      cornerY: [9, 16],
+      endX: [10, 16],
+      endY: [4, 10],
+      line: [0.5, 3],
+    },
+    draw: (v) =>
+      `<circle cx="10" cy="10" r="${n(v.radius!)}" fill="currentColor"></circle>` +
+      `<path stroke="var(--background)" d="M${n(v.startX!)} ${n(v.startY!)}L${n(v.cornerX!)} ${n(v.cornerY!)}L${n(v.endX!)} ${n(v.endY!)}" fill="none" stroke-width="${n(v.line!)}" stroke-linecap="round" stroke-linejoin="round"></path>`,
+    recordings: [
+      { reference: "extra/fidelity/auth-provider/mixed", selector: qa("check-circle-filled") },
+      { reference: "extra/home/auth-provider", selector: qa("check-circle-filled") },
+    ],
+  },
+  /** A ring with two hands: a line through three points. */
+  clock: {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      x: [9, 11],
+      radius: [6, 9.5],
+      ring: [0.5, 3],
+      handX: [8, 11],
+      handY: [9, 12],
+      up: [3, 8],
+      right: [11, 16],
+      hand: [0.5, 3],
+      down15: [-1, 1],
+      down13: [-1, 1],
+    },
+    draw: (v) =>
+      `<circle cx="${n(v.x!)}" cy="10" r="${n(v.radius!)}" stroke="currentColor" stroke-width="${n(v.ring!)}"></circle>` +
+      `<path d="M${n(v.handX!)} ${n(v.up!)}V${n(v.handY!)}H${n(v.right!)}" ${round(v.hand!)}></path>`,
+    recordings: [
+      // Characters of Slack's icon font. The browser moves them to a whole pixel, each
+      // size by another part of one, so our CSS moves the two sizes too.
+      {
+        reference: "extra/fidelity/datetimepicker/empty",
+        selector: "i.c-icon--clock-o",
+        down: "down15",
+      },
+      { reference: "catalog/actions/timepicker", selector: "i.c-icon--clock-o", down: "down13" },
+    ],
   },
   /** A star of four hollow sides, and two small filled ones. */
   "card-sparkle": {

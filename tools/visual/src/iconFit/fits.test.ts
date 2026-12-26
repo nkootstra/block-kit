@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { PNG } from "pngjs";
-import { DRAWN } from "./drawn";
+import { DOWN, DRAWN } from "./drawn";
 import { limitsFor } from "./fit";
 import fits from "./fits.json";
 import { SHAPES } from "./shapes";
@@ -34,5 +34,9 @@ describe("fitted icons", () => {
     const { units, draw } = SHAPES[name]!;
     const content = draw(fit.numbers).replace(/(mask id="|url\(#)[^")]*/g, "$1mask");
     expect(DRAWN[name]).toEqual({ units, content });
+  });
+
+  it("are moved down by the numbers of their record", () => {
+    expect(fits.clock.numbers).toMatchObject(DOWN.clock!);
   });
 });
