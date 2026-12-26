@@ -769,6 +769,9 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 
 In an `input` block, a screen reader hears which chip is marked and that one was removed. Slack says neither.
 
+ArrowDown and ArrowUp also open the closed list of a typed-into field, except that ArrowUp does nothing in a
+multi-select in an `input` block, as in Slack.
+
 A select [without search](#without-search) has the keys of a browser's own select, as in Slack:
 ArrowDown, ArrowUp, Enter and Space open its list; the arrow keys stop at the first and last option;
 Enter, Space and Tab pick the highlighted option, and Tab also moves on. A letter goes to the option

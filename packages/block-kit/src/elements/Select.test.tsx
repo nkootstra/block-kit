@@ -2119,6 +2119,17 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(onAction).not.toHaveBeenCalled();
   });
 
+  // contexts/multi_static_select/modal-input@arrow-up.
+  it("opens its closed list with ArrowDown, not with ArrowUp", async () => {
+    const { field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Escape");
+    await keyDownAsync(field, "ArrowUp");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
   // clear-confirm@pick-yes and @pick-no.
   it.each([
     ["Change it", ["Remove Alpha", "Remove Bravo", "Remove Charlie"]],
