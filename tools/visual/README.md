@@ -416,8 +416,9 @@ repairs of two fixtures don't change the same file.
 
 ## Icon fits
 
-Our icons are our own drawings: never Slack's path or its numbers, not even rounded. Where a simple
-shape has to sit exactly where Slack's does, `src/iconFit/fit.ts` finds its numbers from pixels:
+Our icons are our own drawings, and their numbers are never taken from Slack's. Where a simple shape
+has to sit exactly where Slack's does, `src/iconFit/fit.ts` finds its numbers from pixels. A good fit
+may end close to Slack's drawing; the record shows how it got there.
 
 ```bash
 docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-noble \
@@ -432,11 +433,19 @@ docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-no
 - It then draws our construction with random numbers in the same place and colors, and moves them
   toward the pictures until all drawings agree. It does that three times from other random numbers.
   When the three don't end at the same ones, the construction or the recordings are wrong.
-- Last, it looks around there for the best numbers of two decimals: first the fewest pixels more than 3
-  steps of 255 apart at one device pixel to a CSS pixel, which is how CI compares, then the smallest
-  distance in all pictures.
+- Last, it looks around there for the best numbers of two decimals: few pixels more than 3 steps of
+  255 apart at one device pixel to a CSS pixel, and a small distance in all pictures. It avoids numbers
+  with which more pixels differ in some picture than with the icon the package had, by that count and
+  by the comparison's own score. It measures the icon in the package for this, and never shows or uses
+  its numbers. The record keeps these limits (`most`), and a later run takes them from there, so it
+  ends at the same numbers. Delete an icon's record first to measure the icon in the package again,
+  such as after a new recording. The pixels in a page can still differ by one from the ones here, so compare the pictures
+  that show the icon too.
 - `--update` writes the numbers, what the three searches found and how far the drawing is from Slack's
-  to `src/iconFit/fits.json`. A test fails when the icon in the package has other numbers.
+  to `src/iconFit/fits.json`, and what its author knew of our old icon before (`known`). A test
+  fails when the icon in the package has other numbers.
+- `chevron-down-13px` is only the line of the arrow at 13px, on the points of `chevron-down`. Run it
+  again after that one.
 
 Run it in the image CI uses, as above, because Chromium on a Mac paints edges a little differently.
 
