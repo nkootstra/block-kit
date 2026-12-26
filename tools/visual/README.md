@@ -161,13 +161,14 @@ widths, as with an emoji, which Linux draws 14.998px wide at 15px
 (`extra/fidelity/table/typed-emoji`). So does one that is as wide as its longest words, because it
 doesn't fit its place (`extra/fidelity/table/long-content`). A table stretched to fill its place, as
 in its full view, shares the extra width by how wide each column's text is, so half a unit of text
-grows to as much as 3/64px (`extra/fidelity/table/rows-30@full-table`). Slack's page does the same: in
+grows to as much as 2/64px (`extra/fidelity/table/rows-30@full-table`). Slack's page does the same: in
 the Builder the second column of that table starts at 416.4375px at two device pixels to a CSS pixel
 and at 416.46875px at one, where ours starts on such a screen too. Those columns get the widths the
-reference's own table has without its frozen ones, if none is further off than that rounding can
-make it. A table with widths of Slack's own and a row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
-in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
-at one width and up at another.
+reference's own table has without its frozen ones, if none is further off than 3/64px. So a
+width of Slack's own that close to the table's isn't told from rounding; ours is compared as it is.
+A table with widths of Slack's own and a row of columns that shrank stay as they were frozen
+(`catalog/reference/fallback-canary`), as nothing in the reference tells which way each one was
+rounded: Chromium rounds the columns of that row down at one width and up at another.
 
 A button's label in Arabic, Japanese or another script Slack-Lato doesn't have is as high as the
 system's font makes it, in whole device pixels: 18.5px for an Arabic one on the Mac the references

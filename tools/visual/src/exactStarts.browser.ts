@@ -217,16 +217,17 @@ describe("exactStarts", () => {
     expect(apart(exact, wide, 6)).toEqual(LABELS.map((_, i) => `t${i}-1`));
   });
 
-  it("leaves a stretched table whose columns Slack gave widths of its own", async () => {
+  // Up to 3/64px of these come from rounding, so at least 4/64px are left that don't.
+  it("leaves a stretched table whose columns Slack recorded 7/64px off", async () => {
     const html = await capture(stretched(2));
     const own = html
       .replace(
         /(<td[^>]*?id="b\d+"[^>]*?[; "]width:\s*)([\d.]+)px/g,
-        (_, before, width) => `${before}${Number(width) - 1}px`,
+        (_, before, width) => `${before}${Number(width) - 7 / 64}px`,
       )
       .replace(
         /(<td[^>]*?id="t\d+-1"[^>]*?[; "]width:\s*)([\d.]+)px/g,
-        (_, before, width) => `${before}${Number(width) + 1}px`,
+        (_, before, width) => `${before}${Number(width) + 7 / 64}px`,
       );
     expect(own).not.toBe(html);
     const { frozen, exact, narrowed } = await reference(own);
