@@ -793,14 +793,15 @@ Slack, so Enter picks that row. Before, Enter did nothing until an arrow key hig
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
 
-#### An arrow key highlights a multi-select's first row at once
+#### An arrow key highlights a select's first row at once
 
-When an arrow key opens the closed list of a multi-select in an `input` block, for example after Escape,
-its first row now has the blue highlight, as in Slack, and the next ArrowDown moves to the second row.
+When an arrow key opens the closed list of a select you can type in, for example after Escape, its first
+row now has the blue highlight, as in Slack, and the next ArrowDown moves to the second row.
 Before, the row was gray and the next ArrowDown stayed on it. If your tests open the list that way, use
 one ArrowDown less.
 
-ArrowUp no longer opens that list, as in Slack: a test that opens it with ArrowUp now finds it closed.
+ArrowUp no longer opens the closed list of a multi-select in an `input` block, as in Slack: a test that
+opens it with ArrowUp now finds it closed.
 
 #### Tab picks in a multi-select
 

@@ -9,6 +9,11 @@
     "reference": "cdb9b4eee0f8be6628776c1e8faacbf603c6461c6052f6e140a771fe52aaf6d4",
     "captured": "2026-12-18"
   },
+  "@escape-down": {
+    "payload": "8f8f6fc8c9789cb4d288ad9a103f7867ac2ec56b144c11b2183ab52e1fe4d74f",
+    "reference": "ff3f14421603e504ab28a693081f2348ef69404576919ffdb2083ccfd7bf4cb5",
+    "captured": "2026-12-25"
+  },
   "@open": {
     "payload": "8f8f6fc8c9789cb4d288ad9a103f7867ac2ec56b144c11b2183ab52e1fe4d74f",
     "reference": "e474702ae8658fe58407658dc20de854cb133477e33266b9b63397fd748e39c4",

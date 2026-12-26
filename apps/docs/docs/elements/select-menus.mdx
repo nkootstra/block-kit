@@ -241,9 +241,10 @@ to see options." until the query reaches its `min_query_length`, and a `multi_ex
 list shows only the app's options or that hint. A hint too long for the list is cut off at the
 list's padding mid-word, with no ellipsis, as Slack cuts it.
 
-The highlight works as in Slack. A list opened with the keyboard, a multi-select's list opened with
-a click, and the first match while you type start on a lighter highlight (gray) with an **Enter**
-key on the row; the first arrow key turns it into the keyboard highlight (blue). Tabbing into a
+The highlight works as in Slack. A multi-select's list opened with a click, and the first match while
+you type, start on a lighter highlight (gray) with an **Enter** key on the row; the first arrow key
+turns it into the keyboard highlight (blue). A list that an arrow key opens
+starts on blue, or on gray in a single select that still holds what you typed. Tabbing into a
 multi-select in an input block opens its list with nothing highlighted. A long list scrolls to keep
 the highlighted row and the list's 12px padding below it in view, as Slack's does. In a typed-into
 select, either highlight makes the row the field's `aria-activedescendant`, so a screen reader
