@@ -133,7 +133,36 @@ const grays = (n: number, size: string) =>
   }).join("");
 const DIALOG = `<div class="sbk-confirm" data-ref="3" style="width: 160px; height: 120px; overflow: hidden">${grays(20, "height: 28px")}</div>`;
 const LIST = `<div style="width: 100px"><div data-ref="1" class="down" style="height: 60px; overflow: hidden">${grays(20, "height: 28px")}</div><div data-ref="2" class="sideways" style="display: flex; height: 20px; overflow: hidden">${grays(20, "width: 28px")}</div></div>`;
+/**
+ * A question over a modal. A snapshot has the modal above the question, near enough for its shadow to
+ * fall over it. `radius` is that of the question's corners.
+ */
+const SHADOW = "box-shadow: 0 18px 48px rgba(0, 0, 0, 0.9)";
+const question = (radius: number, attributes = "", shadow = "none") =>
+  `<div ${attributes} style="width: 160px; height: 80px; border-radius: ${radius}px; background: #fff; box-shadow: ${shadow}"></div>`;
+const MENU = `<div style="width: 100px; height: 40px; background: #36c"></div>`;
+const questionOverModal = (ours: string, { menu = false, shadow = "none" } = {}) => ({
+  reference: `<!doctype html><body><div id="sbk-reference" style="position: relative; width: 200px"><div class="p-bkb_preview_modal" style="height: 100px; background: #fff; ${SHADOW}"></div>${menu ? `<div data-sbk-layer="popover" style="position: absolute; left: 30px; top: 20px">${MENU}</div>` : ""}</div><div data-sbk-layer="dialog" style="width: max-content">${question(12, "", shadow)}</div>
+<script type="application/json" id="sbk-reference-meta">${JSON.stringify({
+    width: 200,
+    height: 100,
+    layers: [
+      ...(menu ? [{ kind: "popover", x: 30, y: 20, width: 100, height: 40 }] : []),
+      { kind: "dialog", x: 0, y: 0, width: 160, height: 80 },
+    ],
+  })}</script></body>`,
+  ours: `<div style="position: relative">${ours}${menu ? `<div class="sbk-popover" style="position: absolute; left: 30px; top: 20px">${MENU}</div>` : ""}</div>`,
+});
+const CONFIRM = 'class="sbk-confirm"';
+/** A ring close around the question, dark enough to show in its corners. */
+const RING = "0 0 0 4px #000";
 const POPOVERS: Record<string, { reference: string; ours: string }> = {
+  "question/same": questionOverModal(question(12, CONFIRM)),
+  "question/same-with-menu": questionOverModal(question(12, CONFIRM), { menu: true }),
+  "question/same-with-ring": questionOverModal(question(12, CONFIRM, RING), { shadow: RING }),
+  "question/square-corners": questionOverModal(question(0, CONFIRM, RING), { shadow: RING }),
+  "question/rounder-corners": questionOverModal(question(16, CONFIRM, RING), { shadow: RING }),
+  "question/no-ring": questionOverModal(question(12, CONFIRM), { shadow: RING }),
   [LINK_CARD]: {
     reference: reference(message(), {
       width: 200,
@@ -364,6 +393,23 @@ describe("compare.ts and a scrolled list over a scrolled dialog", () => {
     const { rows, stderr } = await compare([SCROLLED_LIST], 1);
     expect({ rows, stderr }).toEqual({ rows: [[SCROLLED_LIST, 0]], stderr: "" });
   }, 60_000);
+});
+
+describe("compare.ts and a question over a modal", () => {
+  it("leaves the modal's shadow out of the question's corners, and the question's own in", async () => {
+    const names = ["question/same", "question/same-with-menu", "question/same-with-ring"];
+    const { rows, stderr } = await compare(names, 2);
+    expect({ rows, stderr }).toEqual({ rows: names.map((name) => [name, 0]), stderr: "" });
+  }, 60_000);
+
+  it.each(["square-corners", "rounder-corners", "no-ring"])(
+    "still reports a question of ours with a wrong corner: %s",
+    async (error) => {
+      const { rows } = await compare([`question/${error}`], 1);
+      expect(Number(rows[0]![1])).toBeGreaterThan(10);
+    },
+    60_000,
+  );
 });
 
 describe("compare.ts and images", () => {
