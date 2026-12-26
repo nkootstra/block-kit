@@ -319,23 +319,32 @@ describe("the font files", () => {
   });
 });
 
-describe("the date field's calendar font", () => {
-  const source = readFileSync(join(root, "src/elements/CalendarFont.css"), "utf8");
-  const font = Buffer.from(/base64,([\w+/=]+)"/.exec(source)?.[1] ?? "", "base64");
+describe("the date and time fields' icon fonts", () => {
+  const source = readFileSync(join(root, "src/elements/IconFonts.css"), "utf8");
+  const fonts = [
+    ...source.matchAll(/font-family: "([^"]+)";\s*src: url\("[^,]*base64,([\w+/=]+)"/g),
+  ];
 
   // On Linux with hinting on, FreeType reshapes a TrueType font whose prep program is 7 bytes or
-  // shorter, which moves the calendar's lines off Slack's. Only CI's report-only comparison draws
+  // shorter, which moves an icon's lines off Slack's. Only CI's report-only comparison draws
   // with hinting on, so nothing else fails if the program goes.
-  it("has a program long enough that FreeType leaves its outlines alone", () => {
-    expect(tables(font).get("prep")?.length).toBeGreaterThan(7);
+  it("have a program long enough that FreeType leaves their outlines alone", () => {
+    const programs = fonts.map(([, family, data]) => [
+      family,
+      (tables(Buffer.from(data!, "base64")).get("prep")?.length ?? 0) > 7,
+    ]);
+    expect(programs).toEqual([
+      ["sbk-calendar", true],
+      ["sbk-clock", true],
+    ]);
   });
 
   // The script needs Python packages, so nothing runs it again. If this fails, run the command at
   // its top.
-  it("was written by build/calendar-font.py as it is now", () => {
-    const script = readFileSync(join(root, "build/calendar-font.py"));
+  it("were written by build/icon-fonts.py as it is now", () => {
+    const script = readFileSync(join(root, "build/icon-fonts.py"));
     const version = createHash("sha256").update(script).digest("hex").slice(0, 12);
-    expect(source).toContain(`build/calendar-font.py (${version})`);
+    expect(source).toContain(`build/icon-fonts.py (${version})`);
   });
 });
 

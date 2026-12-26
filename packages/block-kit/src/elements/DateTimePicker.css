@@ -118,8 +118,12 @@
   flex: 0 0 auto;
   width: 15px;
   height: 15px;
+  font-size: 15px;
   color: var(--sbk-badge-text);
-  /* As the medium time field's (TimePicker.css). */
+}
+
+/* As the medium time field's (TimePicker.css). */
+.sbk-datetimepicker__icon svg {
   transform: translateY(0.27px);
 }
 

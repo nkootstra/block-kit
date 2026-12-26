@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import type { Page } from "playwright";
-import { type Mount, settle, tabTo } from "./harness";
+import type { Locator, Page } from "playwright";
+import { ENGINES, type Mount, settle, tabTo } from "./harness";
 import {
   becomes,
   BLUE,
@@ -20,7 +20,7 @@ setDefaultTimeout(30_000);
 // Popovers open on whole pixels, as Slack's do (Popover.tsx), so their gaps are measured between
 // whole-pixel edges: below 22.5px lines a field can end on a half pixel.
 
-inEachEngine((_engine, harness) => {
+inEachEngine((engine, harness) => {
   describe("time picker list", () => {
     const picker: Mount = {
       blocks: [
@@ -1163,80 +1163,63 @@ inEachEngine((_engine, harness) => {
       expect([f.height, f.font]).toEqual([36, "15px"]);
     });
 
-    // The clock is our own drawing, fitted to Slack's glyph at 13px in a message's field
-    // (`catalog/actions/timepicker`) and 15px in a modal's (`contexts/timepicker/modal-input`,
-    // `contexts/datetimepicker/modal-input`). The ring's and the hand's left, top, right and bottom,
-    // without their strokes, in pixels from the field's top left corner.
-    const small = { ring: [9.09, 8.56, 19.88, 19.35], hand: [14.33, 11.19, 16.94, 14.13] };
-    const medium = { ring: [13.25, 12.05, 25.7, 24.5], hand: [19.31, 15.09, 22.31, 18.47] };
-    const both = { type: "datetimepicker", action_id: "dt" };
-    for (const [where, mount, control, clock] of [
-      ["a message", inMessage(time), ".sbk-timepicker__control", small],
-      ["a modal", inModal(time), ".sbk-timepicker__control", medium],
-      ["a date and time field", inModal(both), ".sbk-datetimepicker__control--time", medium],
-    ] as const) {
-      it(`draws the time field's clock where Slack's sits, in ${where}`, async () => {
-        const page = await harness.open(mount);
-        const drawn = await page.evaluate((selector) => {
-          const field = document.querySelector(selector)!;
-          const origin = field.getBoundingClientRect();
-          const icon = field.querySelector("svg")!;
-          const part = (shape: SVGGraphicsElement) => {
-            const b = shape.getBBox();
-            const m = shape.getScreenCTM()!;
-            const from = new DOMPoint(b.x, b.y).matrixTransform(m);
-            const to = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
-            return [from.x - origin.x, from.y - origin.y, to.x - origin.x, to.y - origin.y];
-          };
-          const [ring, hand] = [...icon.querySelectorAll<SVGGraphicsElement>("circle, path")];
-          return {
-            ring: part(ring!),
-            hand: part(hand!),
-            strokes: [ring!, hand!].map((shape) => getComputedStyle(shape).strokeWidth),
-          };
-        }, control);
-        expect(drawn.strokes).toEqual(["1.57px", "1.53px"]);
-        for (const shape of ["ring", "hand"] as const) {
-          drawn[shape].forEach((v, i) => expect(Math.abs(v - clock[shape][i]!)).toBeLessThan(0.02));
-        }
-      });
-    }
-
     // An actions block's field starts on half a pixel and an input block's on a whole one, and Slack's
     // clock sits a pixel higher in the first (catalog/actions/timepicker, catalog/input/timepicker).
     // The browser rounds our icon's box from the same place, half a pixel down.
     it("starts the small clock's box 7.5px into the field", async () => {
       const page = await harness.open(inMessage(time));
       const top = await page.evaluate(() => {
-        const icon = document.querySelector<SVGElement>(".sbk-timepicker__icon")!;
-        icon.style.transform = "none";
+        const icon = document.querySelector(".sbk-timepicker__icon > .sbk-clock")!;
         const field = document.querySelector(".sbk-timepicker__control")!.getBoundingClientRect();
         return icon.getBoundingClientRect().y - field.y;
       });
       expect(top).toBe(7.5);
     });
 
-    // The calendar icon is a character of our own font (CalendarFont.css), 13px in a message's field
-    // and 15px in a modal's, tuned against Slack's pixels (`contexts/datepicker/actions` and
-    // `modal-input`). `inked` reads what is painted along a line through the field, as [start, end]
+    // The calendar and the clock are characters of our own fonts (IconFonts.css), 13px in a message's
+    // field and 15px in a modal's, tuned against Slack's pixels (`contexts/datepicker/actions` and
+    // `modal-input`, `extra/fidelity/datetimepicker/empty`). `inked` reads what is painted along a line through the field, as [start, end]
     // in pixels from its left or top edge, so a part that moves, resizes or goes fails, and so does
-    // a system font's calendar in its place. Without the font the field shows an svg of the same
-    // calendar, close to the same lines.
+    // a system font's character in its place. Without the font the field shows an svg of the same
+    // icon, close to the same lines.
     // Playwright waits for every font before a screenshot, and one of these tests has one that never
     // comes.
     beforeAll(() => void (process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY = "1"));
     afterAll(() => void delete process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY);
-    const inked = async (page: Page, axis: "x" | "y", at: number, scale: number) => {
-      const field = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
+    const ICONS = {
+      calendar: {
+        what: "the date field's calendar",
+        element: date,
+        family: "sbk-calendar",
+        field: ".sbk-datepicker__input_wrap",
+        icon: ".sbk-datepicker__icon",
+        input: ".sbk-datepicker__input",
+      },
+      clock: {
+        what: "the time field's clock",
+        element: time,
+        family: "sbk-clock",
+        field: ".sbk-timepicker__control",
+        icon: ".sbk-timepicker__icon > .sbk-clock",
+        input: ".sbk-timepicker__input",
+      },
+    };
+    type Icon = (typeof ICONS)[keyof typeof ICONS];
+    const inked = async (page: Page, of: Icon, axis: "x" | "y", at: number, scale: number) => {
+      const field = (await page.locator(of.field).first().boundingBox())!;
       // On a right-to-left page the same drawing is as far from the right edge as it was from the
       // left one, and is read as if it still were there.
       const moved = await page
-        .locator(".sbk-datepicker__icon")
+        .locator(of.icon)
         .first()
-        .evaluate((icon, width) => {
-          const { direction, fontSize, right } = getComputedStyle(icon);
-          return direction === "rtl" ? width - parseFloat(fontSize) - 2 * parseFloat(right) : 0;
-        }, field.width);
+        .evaluate(
+          (icon, { x, width }) => {
+            const { direction, fontSize } = getComputedStyle(icon);
+            const right = x + width - icon.getBoundingClientRect().right;
+            return direction === "rtl" ? width - parseFloat(fontSize) - 2 * right : 0;
+          },
+          { x: field.x, width: field.width },
+        );
       field.x += moved;
       const clip = { x: Math.floor(field.x), y: Math.floor(field.y), width: 32, height: 36 };
       const { PNG } = await import("pngjs");
@@ -1245,7 +1228,7 @@ inEachEngine((_engine, harness) => {
       const line = Math.round((at + field[across] - clip[across]) * scale);
       const offset = field[along] - clip[along];
       const ink: number[][] = [];
-      // Between the field's border and its text, or its foot. To the left of a calendar at the right
+      // Between the field's border and its text, or its foot. To the left of an icon at the right
       // the text ends, 7px in at most.
       for (let i = (moved ? 7.25 : 4) * scale; i < 27 * scale; i++) {
         const [x, y] = axis === "x" ? [i, line] : [line, i];
@@ -1273,74 +1256,98 @@ inEachEngine((_engine, harness) => {
       expect(close ? expected : actual).toEqual(expected);
     };
 
+    /** How far down a field the middle of its icon's ink is, on a screen of two pixels to a CSS pixel. */
+    const middle = async (page: Page, field: Locator) => {
+      const { x, y, height } = (await field.boundingBox())!;
+      // The icon alone, without the field's border and its text.
+      const clip = { x: x + 5, y: Math.floor(y) + 3, width: 22, height: Math.floor(height) - 5 };
+      const { PNG } = await import("pngjs");
+      const png = PNG.sync.read(await page.screenshot({ clip, fullPage: true }));
+      let [ink, down] = [0, 0];
+      for (let row = 0; row < png.height; row++)
+        for (let column = 0; column < png.width; column++) {
+          const dark = png.data[0]! - png.data[(row * png.width + column) * 4]!;
+          ink += dark;
+          down += dark * (row + 0.5);
+        }
+      return clip.y + down / ink / 2 - y;
+    };
+
     const LOOKS = [
       async () => {},
       (page: Page) => page.evaluate(() => void (document.documentElement.dir = "rtl")),
       // Not every engine can emulate forced colors; one that can't draws the same page again.
       (page: Page) => page.emulateMedia({ forcedColors: "active" }),
     ];
-    const showSvg = (page: Page, shown: boolean) =>
+    const showSvg = (page: Page, { icon }: Icon, shown: boolean) =>
+      page
+        .locator(`${icon} svg`)
+        .evaluate(
+          (svg, visibility) => void (svg.style.visibility = visibility),
+          shown ? "" : "hidden",
+        );
+    // Takes an icon font's rule out of the page, and puts it back with another source if given.
+    const replaceFont = (page: Page, family: string, source: "none" | "same" | "slow") =>
       page.evaluate(
-        (visibility) => {
-          document.querySelector<SVGElement>(".sbk-datepicker__icon svg")!.style.visibility =
-            visibility;
-        },
-        shown ? "" : "hidden",
-      );
-    // Takes the calendar font's rule out of the page, and puts it back with another source if given.
-    const replaceFont = (page: Page, source: "none" | "same" | "slow") =>
-      page.evaluate(async (source) => {
-        for (const sheet of document.styleSheets) {
-          const at = [...sheet.cssRules].findIndex(
-            (rule) => rule instanceof CSSFontFaceRule && rule.cssText.includes("sbk-calendar"),
-          );
-          if (at < 0) continue;
-          const rule = sheet.cssRules[at]!.cssText;
-          sheet.deleteRule(at);
-          if (source === "same") sheet.insertRule(rule, at);
-          if (source === "slow") {
-            const url = "https://fonts.invalid/calendar.woff2";
-            sheet.insertRule(`@font-face { font-family: "sbk-calendar"; src: url("${url}"); }`, at);
+        async ([family, source]) => {
+          for (const sheet of document.styleSheets) {
+            const at = [...sheet.cssRules].findIndex(
+              (rule) => rule instanceof CSSFontFaceRule && rule.cssText.includes(family),
+            );
+            if (at < 0) continue;
+            const rule = sheet.cssRules[at]!.cssText;
+            sheet.deleteRule(at);
+            if (source === "same") sheet.insertRule(rule, at);
+            if (source === "slow") {
+              const url = "https://fonts.invalid/icon.woff2";
+              sheet.insertRule(`@font-face { font-family: "${family}"; src: url("${url}"); }`, at);
+            }
+            // Lay the text out, so the browser asks for the font.
+            document.body.getBoundingClientRect();
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            return;
           }
-          // Lay the text out, so the browser asks for the font.
-          document.body.getBoundingClientRect();
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          return;
-        }
-        throw new Error("the page has no calendar font");
-      }, source);
+          throw new Error(`the page has no ${family} font`);
+        },
+        [family, source] as const,
+      );
     const LOST = [
       [
         "is blocked by the page's policy",
-        async (page: Page) => {
+        async (page: Page, family: string) => {
           await page.evaluate(() => {
             const policy = document.createElement("meta");
             policy.httpEquiv = "Content-Security-Policy";
             policy.content = "font-src 'self'";
             document.head.append(policy);
           });
-          await replaceFont(page, "same");
+          await replaceFont(page, family, "same");
         },
       ],
       [
         "hasn't arrived",
-        async (page: Page) => {
+        async (page: Page, family: string) => {
           await page.route("https://fonts.invalid/**", () => {});
           const asked = page.waitForRequest("https://fonts.invalid/**");
-          await replaceFont(page, "slow");
+          await replaceFont(page, family, "slow");
           await asked;
         },
       ],
-      ["is missing from the stylesheet", (page: Page) => replaceFont(page, "none")],
+      [
+        "is missing from the stylesheet",
+        (page: Page, family: string) => replaceFont(page, family, "none"),
+      ],
     ] as const;
 
     // A font whose one character is a blank hair space, 0.6em wide as in Menlo and Courier.
     const WIDE_HAIR_SPACE =
       "data:font/woff2;base64,d09GMgABAAAAAAEoAAoAAAAAAoAAAADhAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAocNgE2AiQDBgsGAAQgBXgHIBvhAQAuDoxbn8HSRXJs4LOQZxFVe389e0uMMkQXssXY77B4HArrec5DedBfNxds2WKKhjZ0iGAQ4bx4IAt6u3Givu/p5PjulxCSEokD5SxuAUWW29gSnWI0q9sVo2ZpQZP8Aq/BySoY6k5AYWDfEOxrJ2gtnKzO52lxC4ACjaCxAGgQem1hox+mvwkIwueF77ct/8tj/MKPh9nzQF3VhKFAGCdzqBnzUFcCAEh3EkFpAQUAgPYiILYQUJZsGdIr4shhnWXT0wLa9Y359fD0ddT3fS2RegftqA8LAjkqz4AjDAA=";
 
-    // Lines through the second row of dots and through the middle column of dots.
-    for (const [where, mount, rowAt, across, columnAt, down] of [
+    // Lines through the calendar's second row of dots and its middle column of dots, and through the
+    // clock's ring and both parts of its hand.
+    for (const [icon, where, mount, rowAt, across, columnAt, down] of [
       [
+        ICONS.calendar,
         "a message",
         inMessage,
         15.3,
@@ -1362,6 +1369,7 @@ inEachEngine((_engine, harness) => {
         ],
       ],
       [
+        ICONS.calendar,
         "a modal",
         inModal,
         19.8,
@@ -1382,87 +1390,216 @@ inEachEngine((_engine, harness) => {
           [23.8, 24.9],
         ],
       ],
+      [
+        ICONS.clock,
+        "a message",
+        inMessage,
+        12.5,
+        [
+          [8.9, 9.9],
+          [13.9, 14.9],
+          [19.1, 20.1],
+        ],
+        15.6,
+        [
+          [8.5, 9.5],
+          [13.8, 14.8],
+          [18.8, 19.8],
+        ],
+      ],
+      [
+        ICONS.clock,
+        "a modal",
+        inModal,
+        17,
+        [
+          [12.9, 13.9],
+          [18.8, 19.9],
+          [25, 26.2],
+        ],
+        20.8,
+        [
+          [11.6, 12.8],
+          [17.9, 19],
+          [23.8, 24.9],
+        ],
+      ],
     ] as const) {
-      const calendarDrawn = async (page: Page, within: typeof FONT) => {
+      const iconDrawn = async (page: Page, within: typeof FONT) => {
         const [row, column] = [
-          await inked(page, "x", rowAt, 8),
-          await inked(page, "y", columnAt, 8),
+          await inked(page, icon, "x", rowAt, 8),
+          await inked(page, icon, "y", columnAt, 8),
         ];
         near(row, across as unknown as number[][], within.x, within.lines);
         near(column, down as unknown as number[][], within.y, within.lines);
       };
 
-      it(`draws each part of the date field's calendar where Slack's sits, in ${where}`, async () => {
-        const page = await harness.open(mount(date), { scale: 8 });
-        await calendarDrawn(page, FONT);
+      it(`draws each part of ${icon.what} where Slack's sits, in ${where}`, async () => {
+        const page = await harness.open(mount(icon.element), { scale: 8 });
+        await iconDrawn(page, FONT);
       });
 
-      it(`draws the date field's calendar with the font alone, in ${where}`, async () => {
-        const page = await harness.open(mount(date), { scale: 8 });
+      it(`draws ${icon.what} with the font alone, in ${where}`, async () => {
+        const page = await harness.open(mount(icon.element), { scale: 8 });
         for (const look of LOOKS) {
           await look(page);
-          await calendarDrawn(page, FONT);
-          const clip = (await page.locator(".sbk-datepicker__input_wrap").first().boundingBox())!;
+          await iconDrawn(page, FONT);
+          const clip = (await page.locator(icon.field).first().boundingBox())!;
           const both = await page.screenshot({ clip });
-          await showSvg(page, false);
+          await showSvg(page, icon, false);
           expect((await page.screenshot({ clip })).equals(both)).toBe(true);
-          await showSvg(page, true);
+          await showSvg(page, icon, true);
         }
       });
 
       for (const [what, lose] of LOST) {
-        it(`draws the date field's calendar as an svg when its font ${what}, in ${where}`, async () => {
-          const page = await harness.open(mount(date), { scale: 8 });
-          await lose(page);
+        it(`draws ${icon.what} as an svg when its font ${what}, in ${where}`, async () => {
+          const page = await harness.open(mount(icon.element), { scale: 8 });
+          await lose(page, icon.family);
           for (const look of LOOKS) {
             await look(page);
-            await calendarDrawn(page, SVG);
+            await iconDrawn(page, SVG);
             // Nothing else is drawn there: no system character, no empty box.
-            await showSvg(page, false);
-            expect(await inked(page, "x", rowAt, 8)).toEqual([]);
-            expect(await inked(page, "y", columnAt, 8)).toEqual([]);
-            await showSvg(page, true);
+            await showSvg(page, icon, false);
+            expect(await inked(page, icon, "x", rowAt, 8)).toEqual([]);
+            expect(await inked(page, icon, "y", columnAt, 8)).toEqual([]);
+            await showSvg(page, icon, true);
           }
         });
       }
 
-      it(`draws the date field's calendar as an svg when the app forces a monospaced font, in ${where}`, async () => {
-        const page = await harness.open(mount(date), { scale: 8 });
+      it(`draws ${icon.what} as an svg when the app forces a monospaced font, in ${where}`, async () => {
+        const page = await harness.open(mount(icon.element), { scale: 8 });
         await page.addStyleTag({
           content: `@font-face { font-family: "wide"; src: url("${WIDE_HAIR_SPACE}"); }
             * { font-family: "wide", monospace !important; }`,
         });
-        const width = await page.evaluate(async () => {
+        const width = await page.locator(icon.icon).evaluate(async (el) => {
           await document.fonts.load('13px "wide"', "\u200A");
-          return document.querySelector(".sbk-datepicker__icon")!.getBoundingClientRect().width;
+          return el.getBoundingClientRect().width;
         });
         // 0.6em: the test font is the one that's used.
         expect(width / (where === "a message" ? 13 : 15)).toBeCloseTo(0.6, 1);
-        await calendarDrawn(page, SVG);
+        await iconDrawn(page, SVG);
       });
 
-      it(`keeps the date field's calendar in place when the app indents its text, in ${where}`, async () => {
-        const page = await harness.open(mount(date), { scale: 8 });
+      it(`keeps ${icon.what} in place when the app indents its text, in ${where}`, async () => {
+        const page = await harness.open(mount(icon.element), { scale: 8 });
         await page.addStyleTag({ content: "body { text-indent: 16px; }" });
-        await calendarDrawn(page, FONT);
-        await replaceFont(page, "none");
-        await calendarDrawn(page, SVG);
+        await iconDrawn(page, FONT);
+        await replaceFont(page, icon.family, "none");
+        await iconDrawn(page, SVG);
       });
 
-      it(`keeps it in place there without the sbk-root wrapper, in ${where}`, async () => {
-        const page = await harness.open(mount(date), { scale: 8 });
+      // The time field itself is laid out differently there.
+      if (icon === ICONS.clock) continue;
+      it(`keeps ${icon.what} in place there without the sbk-root wrapper, in ${where}`, async () => {
+        const page = await harness.open(mount(icon.element), { scale: 8 });
         await page.evaluate(() => {
           for (const root of document.querySelectorAll(".sbk-root"))
             root.classList.remove("sbk-root");
         });
-        // Nothing resets the indent for the input here, so its border would cross the calendar.
+        // Nothing resets the indent for the input here, so its border would cross the icon.
         await page.addStyleTag({
           content: `body { text-indent: 16px; }
-            .sbk-datepicker__input { visibility: hidden; }`,
+            ${icon.input} { visibility: hidden; }`,
         });
-        await calendarDrawn(page, FONT);
-        await replaceFont(page, "none");
-        await calendarDrawn(page, SVG);
+        await iconDrawn(page, FONT);
+        await replaceFont(page, icon.family, "none");
+        await iconDrawn(page, SVG);
+      });
+    }
+
+    // A browser puts a character on a whole pixel of the screen, so on a sharp one an icon that is drawn
+    // another way ends up to a pixel from Slack's. This is how far down the field the middle of Slack's
+    // is on a screen of two pixels to a CSS pixel, measured in each engine from the recordings
+    // (December 2026, the same on a Mac and on Linux), with the field on half a pixel as it was there.
+    // Our calendar is drawn 0.2px higher in its box than Slack's.
+    const SLACK = {
+      calendar: {
+        13: { chromium: 13.75, firefox: 14.25, webkit: 13.75 },
+        15: { chromium: 17.53, firefox: 17.53, webkit: 18.03 },
+      },
+      clock: {
+        13: { chromium: 13.84, firefox: 14.34, webkit: 13.84 },
+        15: { chromium: 17.63, firefox: 17.63, webkit: 18.13 },
+      },
+    };
+    const timeOfBoth = { ...ICONS.clock, field: ".sbk-datetimepicker__control--time" };
+    for (const [icon, size, name, slack, higher] of [
+      [ICONS.calendar, 13, "catalog/actions/datepickers", SLACK.calendar[13], 0.2],
+      [ICONS.clock, 13, "catalog/actions/timepicker", SLACK.clock[13], 0],
+      [ICONS.calendar, 15, "extra/fidelity/datetimepicker/empty", SLACK.calendar[15], 0.2],
+      [timeOfBoth, 15, "extra/fidelity/datetimepicker/empty", SLACK.clock[15], 0],
+    ] as const) {
+      it(`draws ${icon.what} on the same pixels as Slack's on a sharp screen, at ${size}px`, async () => {
+        const ours = await harness.open(await fixture(name));
+        // Only what is drawn.
+        await ours.evaluate(() => document.querySelectorAll("script").forEach((el) => el.remove()));
+        const html = await ours.content();
+        // Chromium only rounds to the screen's own pixels when it is started for such a screen.
+        const real = engine === "chromium";
+        const browser = await ENGINES[engine].launch(
+          real ? { args: ["--force-device-scale-factor=2"] } : {},
+        );
+        try {
+          const page = await browser.newPage(real ? { viewport: null } : { deviceScaleFactor: 2 });
+          await page.route(/^https?:/, (route) => route.fulfill({ status: 404, body: "" }));
+          await page.setContent(html);
+          expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
+          const field = page.locator(icon.field).first();
+          await field.evaluate((el) => {
+            document.body.style.margin = "0";
+            const { x, y } = el.getBoundingClientRect();
+            document.body.style.marginLeft = `${20 - (x % 1)}px`;
+            document.body.style.marginTop = `${20.5 - (y % 1)}px`;
+            return document.fonts.ready.then(() => undefined);
+          });
+          expect((await field.boundingBox())!.y % 1).toBe(0.5);
+          expect(Math.abs((await middle(page, field)) + higher - slack[engine])).toBeLessThan(0.15);
+        } finally {
+          await browser.close();
+        }
+      });
+    }
+
+    // Without our font the clock is an svg, fitted to Slack's glyph at 13px in a message's field
+    // (`catalog/actions/timepicker`) and 15px in a modal's (`contexts/timepicker/modal-input`,
+    // `contexts/datetimepicker/modal-input`). The ring's and the hand's left, top, right and bottom,
+    // without their strokes, in pixels from the field's top left corner.
+    const small = { ring: [9.09, 8.56, 19.88, 19.35], hand: [14.33, 11.19, 16.94, 14.13] };
+    const medium = { ring: [13.25, 12.05, 25.7, 24.5], hand: [19.31, 15.09, 22.31, 18.47] };
+    const both = { type: "datetimepicker", action_id: "dt" };
+    for (const [where, mount, control, clock] of [
+      ["a message", inMessage(time), ".sbk-timepicker__control", small],
+      ["a modal", inModal(time), ".sbk-timepicker__control", medium],
+      ["a date and time field", inModal(both), ".sbk-datetimepicker__control--time", medium],
+    ] as const) {
+      it(`draws the time field's clock where Slack's sits without the font, in ${where}`, async () => {
+        const page = await harness.open(mount);
+        await replaceFont(page, "sbk-clock", "none");
+        const drawn = await page.evaluate((selector) => {
+          const field = document.querySelector(selector)!;
+          const origin = field.getBoundingClientRect();
+          const icon = field.querySelector("svg")!;
+          const part = (shape: SVGGraphicsElement) => {
+            const b = shape.getBBox();
+            const m = shape.getScreenCTM()!;
+            const from = new DOMPoint(b.x, b.y).matrixTransform(m);
+            const to = new DOMPoint(b.x + b.width, b.y + b.height).matrixTransform(m);
+            return [from.x - origin.x, from.y - origin.y, to.x - origin.x, to.y - origin.y];
+          };
+          const [ring, hand] = [...icon.querySelectorAll<SVGGraphicsElement>("circle, path")];
+          return {
+            ring: part(ring!),
+            hand: part(hand!),
+            strokes: [ring!, hand!].map((shape) => getComputedStyle(shape).strokeWidth),
+          };
+        }, control);
+        expect(drawn.strokes).toEqual(["1.57px", "1.53px"]);
+        for (const shape of ["ring", "hand"] as const) {
+          drawn[shape].forEach((v, i) => expect(Math.abs(v - clock[shape][i]!)).toBeLessThan(0.02));
+        }
       });
     }
 

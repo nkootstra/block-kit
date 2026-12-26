@@ -1,5 +1,5 @@
 @import "./calendar/Calendar.css";
-@import "./CalendarFont.css";
+@import "./FontIcon.css";
 
 .sbk-datepicker {
   position: relative;
@@ -12,7 +12,7 @@
 }
 
 /* Slack's calendar is a character of its icon font, in a 13px box centered in the 28px field, 7.5px
-   down. Ours is a character of our own font (CalendarFont.css), so the browser rounds both the same
+   down. Ours is a character of our own font (IconFonts.css), so the browser rounds both the same
    way: to a whole pixel down the page, where a field at y 24.5 in an actions block puts it a pixel
    higher than one at y 47 in an input block (catalog/actions/datepickers, catalog/input/datepicker,
    recaptured December 2026), and across as it rounds text. */
@@ -29,24 +29,6 @@
   letter-spacing: 0;
   text-indent: 0;
   color: var(--sbk-badge-text);
-}
-
-/* A hair space: as wide as the text is tall in our font, blank and narrower in any other: a pixel or
-   two in most, 0.6em in monospaced ones such as Menlo. The icon's box is as wide as this character. */
-.sbk-datepicker__icon::before {
-  content: "\200A";
-}
-
-/* The same calendar for a page without the font: one whose policy blocks it, or that's still loading
-   it. It has no width while the icon's box is wider than 0.8em. */
-.sbk-datepicker__icon svg {
-  position: absolute;
-  top: 0;
-  /* From the start of the line, left or right, also where it's wider than the box. */
-  right: 0;
-  left: 0;
-  width: clamp(0px, (0.8em - 100%) * 99, 1em);
-  height: 1em;
 }
 
 .sbk-datepicker__input {

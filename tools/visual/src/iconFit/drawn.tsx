@@ -26,6 +26,8 @@ import {
   ExpandIcon,
 } from "../../../../packages/block-kit/src/data/icons";
 
+import { SHAPES } from "./shapes";
+
 export interface Drawn {
   /** The side of the drawing's box, in its own units. */
   units: number;
@@ -68,10 +70,21 @@ export async function downIn(css: string, selector: string) {
 /** The numbers our CSS moves an icon with, by their names in `shapes.ts`. */
 export const DOWN: Record<string, Record<string, number>> = {
   clock: {
-    down15: await downIn("DateTimePicker.css", ".sbk-datetimepicker__icon"),
-    down13: await downIn("TimePicker.css", ".sbk-timepicker__icon"),
+    down15: await downIn("DateTimePicker.css", ".sbk-datetimepicker__icon svg"),
+    down13: await downIn("TimePicker.css", ".sbk-timepicker__icon svg"),
   },
 };
+
+const fontScript = await Bun.file(
+  join(import.meta.dir, "../../../../packages/block-kit/build/icon-fonts.py"),
+).text();
+/** The numbers the script draws our font's clock with, by their names in `shapes.ts`. */
+const inFont = Object.fromEntries(
+  ["X, Y, RADIUS, RING", "HAND_X, HAND_Y, HAND_UP, HAND_RIGHT, HAND"].flatMap((names) => {
+    const values = fontScript.split(`\n${names} = `)[1]!.split("\n")[0]!.split(", ");
+    return names.split(", ").map((name, i) => [name, Number(values[i])]);
+  }),
+);
 
 const arrow = drawn(<ChevronDownIcon />);
 
@@ -118,5 +131,19 @@ export const DRAWN: Record<string, Drawn> = {
   "card-key": inCard("key"),
   "card-eye-open": inCard("eye-open"),
   clock: drawn(<ClockIcon />),
+  "clock-character": {
+    units: 20,
+    content: SHAPES["clock-character"]!.draw({
+      x: inFont.X!,
+      y: inFont.Y!,
+      radius: inFont.RADIUS!,
+      ring: inFont.RING!,
+      handX: inFont.HAND_X!,
+      handY: inFont.HAND_Y!,
+      up: inFont.HAND_UP!,
+      right: inFont.HAND_RIGHT!,
+      hand: inFont.HAND!,
+    }),
+  },
   connected: drawn(<ConnectedIcon />),
 };

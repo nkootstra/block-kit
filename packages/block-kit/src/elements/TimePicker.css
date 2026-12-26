@@ -96,13 +96,17 @@
 }
 
 /* Slack's glyph sits in a 13px box centered in the field, 7.5px down, and snaps to the pixel grid
-   from there, as our box does (DatePicker.css has the same). The last fraction of a pixel goes in a
-   transform, which isn't snapped. */
+   from there, as our own does (FontIcon.css; DatePicker.css has the same). */
 .sbk-timepicker__icon {
   flex: 0 0 auto;
   width: 13px;
   height: 13px;
+  font-size: 13px;
   color: var(--sbk-badge-text);
+}
+
+/* The svg isn't snapped, so without the font it goes the last fraction of a pixel by itself. */
+.sbk-timepicker__icon svg {
   transform: translateY(-0.05px);
 }
 
@@ -219,6 +223,10 @@
 .sbk-timepicker--medium .sbk-timepicker__icon {
   width: 15px;
   height: 15px;
+  font-size: 15px;
+}
+
+.sbk-timepicker--medium .sbk-timepicker__icon svg {
   transform: translateY(0.27px);
 }
 
