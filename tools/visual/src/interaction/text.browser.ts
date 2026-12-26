@@ -672,6 +672,14 @@ inEachEngine((engine, harness) => {
         await page.locator(".sbk-rich-text__citation").nth(1).hover();
         await page.waitForSelector(".sbk-hover-card--message");
         expect((await chips())[1]).toEqual([28, 20, gray, text]);
+        // A browser paints a line under 1px on the screen lighter than its color.
+        const lines = await page.getByRole("img", { name: "Deleted message" }).evaluate((el) =>
+          [...el.querySelectorAll<SVGGeometryElement>("path, rect")].map((shape) => {
+            const line = parseFloat(getComputedStyle(shape).strokeWidth);
+            return (line * shape.getScreenCTM()!.a).toFixed(2);
+          }),
+        );
+        expect(lines).toEqual(["1.00", "1.00", "1.00", "1.00"]);
       });
     }
   });

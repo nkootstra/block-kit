@@ -761,7 +761,14 @@ function Citation({
     const chip = (describedBy?: string) =>
       link(
         unavailable && (
-          <TrashIcon role="img" aria-hidden={undefined} aria-label="Deleted message" />
+          // Its line is 1px here (RichText.css). This moves it up a little, so that the lid's covers
+          // one row of pixels, as Slack's does.
+          <TrashIcon
+            viewBox="0 0.04 20 20"
+            role="img"
+            aria-hidden={undefined}
+            aria-label="Deleted message"
+          />
         ),
         describedBy,
       );
