@@ -1008,6 +1008,234 @@
     ],
     "most": {}
   },
+  "connected": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "radius": 8.99,
+      "startX": 6.7,
+      "startY": 10.38,
+      "cornerX": 8.41,
+      "cornerY": 12.82,
+      "endX": 13.17,
+      "endY": 7.2,
+      "line": 1.5
+    },
+    "distance": 0.3427,
+    "steps": 21.7,
+    "differ": 32,
+    "searches": [
+      [8.998, 6.704, 10.398, 8.397, 12.807, 13.147, 7.201, 1.518],
+      [8.996, 6.702, 10.39, 8.39, 12.814, 13.158, 7.189, 1.507],
+      [8.996, 6.703, 10.4, 8.397, 12.814, 13.142, 7.173, 1.518]
+    ],
+    "from": [
+      "extra/fidelity/auth-provider/mixed, 16px at 1x",
+      "extra/fidelity/auth-provider/mixed@dark, 16px at 1x",
+      "extra/home/auth-provider, 16px at 1x",
+      "extra/home/auth-provider@dark, 16px at 1x",
+      "extra/fidelity/auth-provider/mixed, 16px at 2x",
+      "extra/fidelity/auth-provider/mixed@dark, 16px at 2x",
+      "extra/home/auth-provider, 16px at 2x",
+      "extra/home/auth-provider@dark, 16px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/auth-provider/mixed, 16px at 1x": {
+        "differ": 34,
+        "scored": 2
+      },
+      "extra/fidelity/auth-provider/mixed@dark, 16px at 1x": {
+        "differ": 20,
+        "scored": 2
+      },
+      "extra/home/auth-provider, 16px at 1x": {
+        "differ": 34,
+        "scored": 2
+      },
+      "extra/home/auth-provider@dark, 16px at 1x": {
+        "differ": 20,
+        "scored": 2
+      }
+    }
+  },
+  "card-eye-open": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "middle": 10,
+      "half": 8.26,
+      "height": 6.25,
+      "corner": 1.23,
+      "flat": 5.24,
+      "radius": 3.25,
+      "line": 1.5
+    },
+    "distance": 3.6478,
+    "steps": 49.3,
+    "differ": 185,
+    "searches": [
+      [10.004, 8.23, 6.242, 1.478, 5.115, 3.249, 1.503],
+      [10.006, 8.212, 6.239, 1.482, 5.167, 3.249, 1.505],
+      [10.006, 8.23, 6.244, 1.481, 5.117, 3.249, 1.503]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 101,
+        "scored": 2
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 104,
+        "scored": 3
+      }
+    }
+  },
+  "card-star": {
+    "known": ["its construction", "its numbers"],
+    "note": "The construction was changed after a first fit and after our old numbers had been seen: the arms are narrower than they are long (narrow). The three searches end at different sides for the arm, because Slack's star isn't quite regular and this is one arm turned five times.",
+    "numbers": {
+      "middle": 10.48,
+      "tip": 8.39,
+      "notch": 4.09,
+      "sideX": 0.85,
+      "sideY": 4.62,
+      "width": 0.73,
+      "narrow": 0.98,
+      "line": 1.51
+    },
+    "distance": 32.4451,
+    "steps": 171.3,
+    "differ": 281,
+    "searches": [
+      [10.478, 8.388, 4.116, 0.871, 4.608, 0.723, 0.981, 1.516],
+      [10.48, 8.437, 3.999, 0.207, 1.821, 1.355, 0.976, 1.452],
+      [10.508, 8.41, 3.981, 0.445, 4.187, 0.539, 0.982, 1.443]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 148,
+        "scored": 8
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 148,
+        "scored": 8
+      }
+    }
+  },
+  "card-key": {
+    "known": ["its construction", "its numbers"],
+    "note": "The construction was changed after a first fit and after our old numbers had been seen: the hole has a middle of its own, and the sides of the shaft are apart from each other.",
+    "numbers": {
+      "x": 7.14,
+      "y": 12.83,
+      "radius": 4.91,
+      "hole": 1.81,
+      "holeX": 0.09,
+      "holeY": -0.01,
+      "left": 1.84,
+      "right": 1.74,
+      "end": 12.4,
+      "toothTop": 11.14,
+      "toothFoot": 8.76,
+      "tooth": 4.36,
+      "toothRadius": 1.07,
+      "line": 1.5
+    },
+    "distance": 8.0395,
+    "steps": 66,
+    "differ": 247,
+    "searches": [
+      [
+        7.14, 12.824, 4.868, 1.806, 0.095, -0.01, 1.814, 1.723, 12.403, 11.17, 8.757, 4.352, 1.025,
+        1.505
+      ],
+      [
+        7.145, 12.821, 4.87, 1.804, 0.09, 0.001, 1.816, 1.698, 12.395, 11.176, 8.741, 4.377, 1.05,
+        1.503
+      ],
+      [
+        7.135, 12.822, 4.875, 1.804, 0.095, -0.004, 1.815, 1.702, 12.399, 11.172, 8.761, 4.376,
+        1.062, 1.495
+      ]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 128,
+        "scored": 6
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 126,
+        "scored": 5
+      }
+    }
+  },
+  "clock": {
+    "known": ["its construction", "its numbers"],
+    "note": "What may be off in the comparison's own score counts smoothed edges here. Six pictures in which a popup's shadow falls on the clock, in dark, have one more pixel that differs.",
+    "numbers": {
+      "x": 9.97,
+      "radius": 8.3,
+      "ring": 1.57,
+      "handX": 9.74,
+      "handY": 10.27,
+      "up": 5.76,
+      "right": 13.75,
+      "hand": 1.53,
+      "down15": 0.27,
+      "down13": -0.05
+    },
+    "distance": 11.3126,
+    "steps": 72.3,
+    "differ": 246,
+    "searches": [
+      [9.984, 8.261, 1.539, 9.75, 10.241, 5.781, 13.767, 1.519, 0.27, -0.006],
+      [9.988, 8.261, 1.539, 9.748, 10.236, 5.788, 13.766, 1.516, 0.27, -0.006],
+      [9.984, 8.262, 1.539, 9.75, 10.238, 5.788, 13.768, 1.519, 0.27, -0.006]
+    ],
+    "from": [
+      "extra/fidelity/datetimepicker/empty, 15px at 1x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x",
+      "catalog/actions/timepicker, 13px at 1x",
+      "catalog/actions/timepicker@dark, 13px at 1x",
+      "extra/fidelity/datetimepicker/empty, 15px at 2x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 2x",
+      "catalog/actions/timepicker, 13px at 2x",
+      "catalog/actions/timepicker@dark, 13px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/datetimepicker/empty, 15px at 1x": {
+        "differ": 57,
+        "scored": 2
+      },
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x": {
+        "differ": 68,
+        "scored": 2
+      },
+      "catalog/actions/timepicker, 13px at 1x": {
+        "differ": 72,
+        "scored": 3
+      },
+      "catalog/actions/timepicker@dark, 13px at 1x": {
+        "differ": 64,
+        "scored": 2
+      }
+    }
+  },
   "plug": {
     "known": ["its construction", "that its numbers were equal or close to Slack's"],
     "numbers": {

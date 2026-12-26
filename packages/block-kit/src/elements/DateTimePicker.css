@@ -120,7 +120,7 @@
   height: 15px;
   color: var(--sbk-badge-text);
   /* As the medium time field's (TimePicker.css). */
-  transform: translateY(0.26px);
+  transform: translateY(0.27px);
 }
 
 .sbk-datetimepicker__chevron {

@@ -103,7 +103,7 @@
   width: 13px;
   height: 13px;
   color: var(--sbk-badge-text);
-  transform: translateY(-0.07px);
+  transform: translateY(-0.05px);
 }
 
 .sbk-timepicker__value,
@@ -219,7 +219,7 @@
 .sbk-timepicker--medium .sbk-timepicker__icon {
   width: 15px;
   height: 15px;
-  transform: translateY(0.26px);
+  transform: translateY(0.27px);
 }
 
 .sbk-timepicker--medium .sbk-timepicker__content {

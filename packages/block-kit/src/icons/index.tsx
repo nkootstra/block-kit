@@ -58,12 +58,22 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** A clock: a ring with an L-shaped hand pointing at three o'clock. Our own drawing, tuned against Slack's. */
+/**
+ * A clock: a ring with an L-shaped hand pointing at three o'clock. Our own drawing, fitted to Slack's
+ * pixels (`tools/visual/src/iconFit`), as is how far a field moves it down.
+ */
 export function ClockIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
-      <circle cx="9.98" cy="10" r="8.32" stroke="currentColor" strokeWidth="1.64" />
-      <path d="M9.71 5.16V10.28H14.2" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="9.97" cy="10" r="8.3" stroke="currentColor" strokeWidth="1.57" />
+      <path
+        d="M9.74 5.76V10.27H13.75"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.53"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
