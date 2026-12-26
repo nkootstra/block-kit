@@ -364,6 +364,22 @@ describe("compare.ts --workers", () => {
   }, 60_000);
 });
 
+describe("compare.ts and a chart's axis title", () => {
+  it("turns Slack's around the middle of the box it was frozen in", async () => {
+    const { rows, stderr } = await compare(["title/same"], 1);
+    expect({ rows, stderr }).toEqual({ rows: [["title/same", 0]], stderr: "" });
+  }, 60_000);
+
+  it.each(["a-pixel-off", "turned-elsewhere", "slack-turned-elsewhere"])(
+    "still reports a title of ours in another place: %s",
+    async (error) => {
+      const { rows } = await compare([`title/${error}`], 1);
+      expect(Number(rows[0]![1])).toBeGreaterThan(100);
+    },
+    60_000,
+  );
+});
+
 describe("compare.ts --hinting", () => {
   it("places the card of the link that recorded steps left the pointer on by its rule", async () => {
     const plain = await compare([LINK_CARD], 1);
@@ -379,22 +395,6 @@ describe("compare.ts and a scrolled list over a scrolled dialog", () => {
     const { rows, stderr } = await compare([SCROLLED_LIST], 1);
     expect({ rows, stderr }).toEqual({ rows: [[SCROLLED_LIST, 0]], stderr: "" });
   }, 60_000);
-});
-
-describe("compare.ts and a chart's axis title", () => {
-  it("turns Slack's around the middle of the box it was frozen in", async () => {
-    const { rows, stderr } = await compare(["title/same"], 1);
-    expect({ rows, stderr }).toEqual({ rows: [["title/same", 0]], stderr: "" });
-  }, 60_000);
-
-  it.each(["a-pixel-off", "turned-elsewhere", "slack-turned-elsewhere"])(
-    "still reports a title of ours in another place: %s",
-    async (error) => {
-      const { rows } = await compare([`title/${error}`], 1);
-      expect(Number(rows[0]![1])).toBeGreaterThan(100);
-    },
-    60_000,
-  );
 });
 
 describe("compare.ts and images", () => {
