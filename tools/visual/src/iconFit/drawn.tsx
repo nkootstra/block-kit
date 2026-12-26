@@ -17,6 +17,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   ExpandDiagonalIcon,
+  ExpandIcon,
 } from "../../../../packages/block-kit/src/data/icons";
 
 export interface Drawn {
@@ -62,6 +63,7 @@ export const DRAWN: Record<string, Drawn> = {
   "new-window": drawn(<NewWindowIcon />),
   "arrow-up": drawn(<ArrowUpIcon />),
   "arrow-down": drawn(<ArrowDownIcon />),
+  expand: drawn(<ExpandIcon />),
   "expand-diagonal": drawn(<ExpandDiagonalIcon />),
 };
 

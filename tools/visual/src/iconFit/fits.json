@@ -433,5 +433,40 @@
         "scored": 0
       }
     }
+  },
+  "expand": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "note": "In dark, one more pixel differs than with the icon we had: it is 4 steps off instead of 3. No fit without it was found, and the comparison's own score is the same.",
+    "numbers": {
+      "corner": 17.76,
+      "arm": 5.01,
+      "inset": 1.29,
+      "shaft": 5.49,
+      "line": 1.5
+    },
+    "distance": 0.2288,
+    "steps": 32.3,
+    "differ": 8,
+    "searches": [
+      [17.75, 4.999, 1.28, 5.48, 1.5],
+      [17.75, 4.999, 1.28, 5.48, 1.5],
+      [17.75, 4.999, 1.28, 5.48, 1.5]
+    ],
+    "from": [
+      "catalog/table/basic-data-table, 20px at 1x",
+      "catalog/table/basic-data-table@dark, 20px at 1x",
+      "catalog/table/basic-data-table, 20px at 2x",
+      "catalog/table/basic-data-table@dark, 20px at 2x"
+    ],
+    "most": {
+      "catalog/table/basic-data-table, 20px at 1x": {
+        "differ": 4,
+        "scored": 0
+      },
+      "catalog/table/basic-data-table@dark, 20px at 1x": {
+        "differ": 3,
+        "scored": 0
+      }
+    }
   }
 }

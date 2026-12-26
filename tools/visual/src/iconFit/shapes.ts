@@ -24,6 +24,8 @@ export interface Shape {
    * it, but the choice of the construction can.
    */
   known: Known[];
+  /** What else its record has to say, such as why more is off in a picture than may be. */
+  note?: string;
   /** The side of the drawing's box, in its own units. */
   units: number;
   /** Each open number, with the lowest and highest value the search may start from and reach. */
@@ -314,6 +316,17 @@ export const SHAPES: Record<string, Shape> = {
     recordings: [
       { reference: "catalog/table/basic-data-table@sort-open", selector: qa("arrow-down") },
       { reference: "catalog/table/basic-data-table@sort-desc", selector: qa("arrow-down") },
+    ],
+  },
+  /** An arrow to the upper right corner, and the same one turned to the other corners. */
+  expand: {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    note: "In dark, one more pixel differs than with the icon we had: it is 4 steps off instead of 3. No fit without it was found, and the comparison's own score is the same.",
+    units: 20,
+    numbers: { corner: [13, 20], arm: [1, 7], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
+    draw: (numbers) => turned(numbers, [0, 90, 180, 270]),
+    recordings: [
+      { reference: "catalog/table/basic-data-table", selector: qa("arrow-expand-full") },
     ],
   },
   /** An arrow to the upper right corner, and the same one turned to the opposite corner. */

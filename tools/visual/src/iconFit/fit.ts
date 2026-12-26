@@ -489,6 +489,7 @@ if (import.meta.main) {
     )[0]!;
     const record = {
       known: shape.known,
+      note: shape.note,
       numbers,
       distance: Number(distance.toFixed(4)),
       steps: Number(steps.toFixed(1)),

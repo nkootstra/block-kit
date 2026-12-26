@@ -5,7 +5,7 @@ import { inlineStyle } from "../inlineStyle";
  * Small inline icons shared by the table, plan and carousel blocks. Each is our own drawing, built
  * from strokes and dots and tuned by comparing its pixels with Slack's glyphs in the reference
  * snapshots (`catalog/table`, `catalog/agents`, `catalog/card-and-carousel`). None copies Slack's
- * paths. The sort arrows and the diagonal expand icon have their numbers from
+ * paths. The sort arrows and the expand icons have their numbers from
  * `tools/visual/src/iconFit`.
  */
 
@@ -49,14 +49,17 @@ export function ExpandDiagonalIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** Four arrows pointing out to the corners, on a data table's expand button. */
+/**
+ * Four arrows pointing out to the corners, on a data table's expand button: one arrow, turned. Its
+ * shaft starts inside, as the diagonal one's does.
+ */
 export function ExpandIcon() {
   return (
     <StrokeGlyph size={20}>
       {[0, 90, 180, 270].map((turn) => (
         <path
           key={turn}
-          d="M12.75 2.25H17.75V7.25M16.71 3.29L12.28 7.72"
+          d="M12.75 2.24H17.76V7.25M16.47 3.53L12.27 7.73"
           transform={`rotate(${turn} 10 10)`}
         />
       ))}
