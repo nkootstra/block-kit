@@ -674,6 +674,26 @@ inEachEngine((engine, harness) => {
         expect((await chips())[1]).toEqual([28, 20, gray, text]);
       });
     }
+
+    // A browser paints a line under one device pixel lighter than its color, so an ordinary screen
+    // needs a thicker one than the drawing's own, and a sharper screen doesn't.
+    it.each([
+      [1, "1.00"],
+      [2, "1.80"],
+    ])("draw a message's trash can at %ix with a line of %s device pixels", async (scale, line) => {
+      const page = await harness.open(
+        await fixture("extra/fidelity/rich-text-citation/known-types"),
+        { scale },
+      );
+      await page.locator(".sbk-rich-text__citation").nth(1).hover();
+      const lines = await page.getByRole("img", { name: "Deleted message" }).evaluate((el) =>
+        [...el.querySelectorAll<SVGGeometryElement>("path, rect")].map((shape) => {
+          const width = parseFloat(getComputedStyle(shape).strokeWidth);
+          return (width * shape.getScreenCTM()!.a * devicePixelRatio).toFixed(2);
+        }),
+      );
+      expect(lines).toEqual([line, line, line, line]);
+    });
   });
 
   // extra/rich-text/more-styles, light and dark
