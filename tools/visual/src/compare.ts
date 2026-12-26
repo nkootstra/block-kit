@@ -118,6 +118,7 @@ import { fitHeights } from "./hintedHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { giveSizesOwnImages, withoutSize } from "./imageSizes";
+import { freeLabelHeights } from "./labelHeight";
 import { launchOptions } from "./launch";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
@@ -690,6 +691,7 @@ async function compareOne(
   await restoreSelection(page);
   await page.evaluate(unringPointerFocus, pointerFocused);
   await page.evaluate(cutFocusedField, focused);
+  await page.evaluate(freeLabelHeights);
   await page.evaluate(undoRowAllowance);
   await page.evaluate(exactStarts);
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
@@ -720,6 +722,7 @@ async function compareOne(
     await restoreSelection(refPage);
     await refPage.evaluate(unringPointerFocus, pointerFocused);
     await refPage.evaluate(cutFocusedField, focused);
+    await refPage.evaluate(freeLabelHeights);
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
     if (dialog) {

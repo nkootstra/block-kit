@@ -38,6 +38,22 @@ const text =
 /** A line down the left of a filled box. */
 const card = (line: string, fill: string) =>
   `<div style="box-sizing: border-box; width: 100px; height: 40px; border-left: 1px solid ${line}; background: ${fill}"></div>`;
+/**
+ * A button with its label, 28px high as Slack's. Slack's side has the label's recorded height; no
+ * system font makes a 13px label 24px high, so a label that keeps it stands too high on any system.
+ */
+const button = (label: string, { style = "", height = 28, recorded = false } = {}) => {
+  const [outer, inner] = recorded
+    ? ['class="p-block_kit_button_element"', 'class="p-plain_text_element"']
+    : ["", ""];
+  return `<div style="width: 100px; height: 40px"><button ${outer} style="display:block;width:90px;height:${height}px;padding:0;border:1px solid #888;background:#fff;font:13px sans-serif;line-height:normal;white-space:nowrap"><div ${inner} style="${style}">${label}</div></button></div>`;
+};
+/** `ours` against Slack's button with the same label, frozen 24px high. */
+const labels = (label: string, ours: string) => ({
+  slack: () => button(label, { recorded: true, style: "height:24px" }),
+  ours: () => ours,
+});
+const JAPANESE = "確認する";
 const good: Side = (images) => img(images, "good.png");
 const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   "image/good": { slack: good, ours: good },
@@ -81,6 +97,24 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
       `<div style="height: 40px"><div style="height: 30px; background: #36c"></div></div>`,
     ours: () =>
       `<div style="height: 37.5px"><div style="height: 30px; background: #36c"></div></div>`,
+  },
+  "label/japanese": labels(JAPANESE, button(JAPANESE)),
+  "label/mixed": labels("OK 確認", button("OK 確認")),
+  "label/too-low-a-box": labels(JAPANESE, button(JAPANESE, { style: "height: 12px" })),
+  "label/padded": labels(JAPANESE, button(JAPANESE, { style: "padding-top: 3px" })),
+  "label/font-size": labels(JAPANESE, button(JAPANESE, { style: "font-size: 14px" })),
+  "label/button-height": labels(JAPANESE, button(JAPANESE, { height: 30 })),
+  // Slack's own heights, which no rule frees.
+  "label/latin": labels("Approve", button("Approve")),
+  "label/arabic": labels("مراجعة", button("مراجعة")),
+  "label/arabic-and-japanese": labels("مراجعة 確認", button("مراجعة 確認")),
+  "label/own-line-height": {
+    slack: () => button(JAPANESE, { recorded: true, style: "height:24px;line-height:14px" }),
+    ours: () => button(JAPANESE, { style: "line-height:14px" }),
+  },
+  "label/lower-than-slacks-font": {
+    slack: () => button(JAPANESE, { recorded: true, style: "height:10px" }),
+    ours: () => button(JAPANESE),
   },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
@@ -133,7 +167,25 @@ const grays = (n: number, size: string) =>
   }).join("");
 const DIALOG = `<div class="sbk-confirm" data-ref="3" style="width: 160px; height: 120px; overflow: hidden">${grays(20, "height: 28px")}</div>`;
 const LIST = `<div style="width: 100px"><div data-ref="1" class="down" style="height: 60px; overflow: hidden">${grays(20, "height: 28px")}</div><div data-ref="2" class="sideways" style="display: flex; height: 20px; overflow: hidden">${grays(20, "width: 28px")}</div></div>`;
+/** A message of a button with a Japanese label, and a menu open beside it. */
+const MENU = `<div style="width: 60px; height: 40px; background: #36c"></div>`;
+const withMenu = (content: string, attribute: string) =>
+  `<div style="position: relative; width: 200px; height: 40px">${content}<div ${attribute} style="position: absolute; left: 120px; top: 0">${MENU}</div></div>`;
 const POPOVERS: Record<string, { reference: string; ours: string }> = {
+  "label/beside-a-menu": {
+    reference: reference(
+      withMenu(
+        button(JAPANESE, { recorded: true, style: "height:24px" }),
+        'data-sbk-layer="popover"',
+      ),
+      {
+        width: 200,
+        height: 40,
+        layers: [{ kind: "popover", x: 120, y: 0, width: 60, height: 40 }],
+      },
+    ),
+    ours: withMenu(button(JAPANESE), 'class="sbk-popover"'),
+  },
   [LINK_CARD]: {
     reference: reference(message(), {
       width: 200,
@@ -220,7 +272,7 @@ beforeAll(async () => {
       const script = SCRIPTS[name] ?? "";
       return new Response(
         `<!doctype html><body><div id="sbk-render">${(POPOVERS[name] ?? POPOVERS[`${name}@link-card`])?.ours ?? SIDES[name]?.ours?.(images()) ?? BOX}</div><script>${script}</script></body>`,
-        { headers: { "content-type": "text/html" } },
+        { headers: { "content-type": "text/html; charset=utf-8" } },
       );
     },
   });
@@ -363,6 +415,42 @@ describe("compare.ts and a scrolled list over a scrolled dialog", () => {
   it("shows both scrolled to where Slack's were", async () => {
     const { rows, stderr } = await compare([SCROLLED_LIST], 1);
     expect({ rows, stderr }).toEqual({ rows: [[SCROLLED_LIST, 0]], stderr: "" });
+  }, 60_000);
+});
+
+describe("compare.ts and a button's label in a font of the system", () => {
+  it("gives Slack's Japanese label the height it has in this system's font", async () => {
+    const names = ["label/beside-a-menu", "label/japanese", "label/mixed"];
+    const { rows, stderr } = await compare(names, 1);
+    expect({ rows, stderr }).toEqual({ rows: names.map((name) => [name, 0]), stderr: "" });
+  }, 60_000);
+
+  it("still reports a label of ours with a wrong height, place or size, or in a higher button", async () => {
+    const names = ["button-height", "font-size", "padded", "too-low-a-box"];
+    const { rows } = await compare(
+      names.map((name) => `label/${name}`),
+      2,
+    );
+    expect(rows.map(([name, px]) => [name, Number(px) > 10])).toEqual(
+      names.map((name) => [`label/${name}`, true]),
+    );
+  }, 60_000);
+
+  it("keeps the recorded height of any other label, Arabic too", async () => {
+    const names = [
+      "arabic",
+      "arabic-and-japanese",
+      "latin",
+      "lower-than-slacks-font",
+      "own-line-height",
+    ];
+    const { rows } = await compare(
+      names.map((name) => `label/${name}`),
+      2,
+    );
+    expect(rows.map(([name, px]) => [name, Number(px) > 10])).toEqual(
+      names.map((name) => [`label/${name}`, true]),
+    );
   }, 60_000);
 });
 

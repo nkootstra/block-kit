@@ -174,6 +174,13 @@ that no such character stands beside. A local run on a Mac gets no rule and draw
 device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
 `extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
 
+A button's Japanese label has a line height of `normal` too, and Slack's font has no Japanese, so the
+system's font sets how high the label is: 19.5px in the references, another height on Linux. There
+`extra/section/cjk-text` had its label three quarters of a pixel from ours. `compare.ts` gives such a
+label of Slack's the height of the font that draws it (`src/labelHeight.ts`). The button keeps its
+recorded height, so a label of ours with another height, place or size is still reported. An Arabic
+label (`extra/section/rtl-text`) keeps its recorded height until its recording has been checked.
+
 The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
 because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
 which Chromium lays out as 287.984px for this one; ours takes its height from the image, 288px. The
