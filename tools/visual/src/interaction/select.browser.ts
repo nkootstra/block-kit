@@ -808,9 +808,10 @@ inEachEngine((engine, harness) => {
     describe("asking its confirm", () => {
       const QUESTION = ".sbk-select-dialog__question";
       const FRAME = ".sbk-select-dialog__question-frame";
+      type Size = { width: number; height: number };
       const openDialog = async (
         reducedMotion: boolean,
-        long?: { viewport: { width: number; height: number } },
+        { long = false, ...options }: { long?: boolean; viewport?: Size; touch?: boolean } = {},
       ) => {
         const page = await harness.open(
           {
@@ -837,7 +838,7 @@ inEachEngine((engine, harness) => {
               },
             ],
           },
-          { reducedMotion, viewport: long?.viewport },
+          { reducedMotion, ...options },
         );
         await page.click(".sbk-section__accessory .sbk-select__control");
         await settle(page);
@@ -889,6 +890,32 @@ inEachEngine((engine, harness) => {
         });
       }
 
+      it("keeps the picks after a double click on the deny button, which lies over Cancel", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await page.waitForTimeout(400);
+        const box = (await page.locator(`${QUESTION} .sbk-confirm__button--deny`).boundingBox())!;
+        await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2, { delay: 30 });
+        await settle(page);
+        expect(await isAsking(page)).toBe(0);
+        expect(await page.locator(".sbk-select-dialog .sbk-select__chip").count()).toBe(1);
+        // A later press counts.
+        await page.waitForTimeout(400);
+        await page.click(".sbk-select-dialog__footer .sbk-modal__button--secondary");
+        expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+      });
+
+      it("takes a tap after its first moments, also as one of a series on the same spot", async () => {
+        const page = await openDialog(true, { touch: true });
+        const box = (await page.locator(CONFIRM).boundingBox())!;
+        const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+        await page.touchscreen.tap(...at);
+        await becomes(() => isAsking(page), 1);
+        await page.waitForTimeout(320);
+        await page.touchscreen.tap(...at);
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+      });
+
       // extra/actions/multi-confirm-long@side-asks: above its dialog, without a limit. The small
       // window is ours: nothing recorded shows one.
       for (const [name, viewport, fits] of [
@@ -896,7 +923,7 @@ inEachEngine((engine, harness) => {
         ["scrolls its text in a window it doesn't fit", { width: 320, height: 340 }, false],
       ] as const) {
         it(name, async () => {
-          const page = await openDialog(true, { viewport });
+          const page = await openDialog(true, { long: true, viewport });
           await page.click(CONFIRM);
           await settle(page);
           const seen = await page.evaluate((question) => {

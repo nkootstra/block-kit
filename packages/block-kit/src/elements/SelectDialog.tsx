@@ -22,8 +22,10 @@ import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
 
-/** How long a question can't be answered by a press after it appears: too short to have read it. */
-const UNREAD_MS = 300;
+/** How long the dialog ignores a press after its question appears or goes: too short to have seen it. */
+const UNSEEN_MS = 300;
+/** How long a mouse click can still be the second one of a double click that began before that. */
+const DOUBLE_CLICK_MS = 1000;
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
 
@@ -151,13 +153,13 @@ export function SelectDialog({
   // in its place meanwhile.
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
   const asked = useRef(false);
-  const askedAt = useRef(0);
+  const swappedAt = useRef(-Infinity);
   const questionTextRef = useRef<HTMLDivElement>(null);
   /** Whether the question's text scrolls, in a window it doesn't fit: the keyboard has to reach it. */
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
+    if (asking || asked.current) swappedAt.current = performance.now();
     if (asking) {
-      askedAt.current = performance.now();
       const text = questionTextRef.current;
       setScrolls(!!text && text.scrollHeight > text.clientHeight);
       // Scrolled into view, the button would pull the question up in its frame before it slides in.
@@ -166,11 +168,14 @@ export function SelectDialog({
     asked.current = !!asking;
   }, [asking]);
 
-  // "Yes" lies where Confirm was. The second click of a double click there mustn't answer a question
-  // nobody has read, nor may a quick press; a script's click is meant.
-  function ignoreUnread(e: MouseEvent<HTMLDivElement>) {
-    const early = e.isTrusted && e.detail > 0 && performance.now() - askedAt.current < UNREAD_MS;
-    if (e.detail < 2 && !early) return;
+  // "Yes" lies where Confirm was, and Cancel where the deny button was. The second click of a double
+  // click there mustn't press what nobody has seen, nor may a quick press; a script's click is meant.
+  function ignoreUnseen(e: MouseEvent<HTMLDivElement>) {
+    const since = performance.now() - swappedAt.current;
+    const early = e.isTrusted && e.detail > 0 && since < UNSEEN_MS;
+    // Chromium also counts taps on one spot as a series, however slow.
+    const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
+    if (!early && (touch || e.detail < 2 || since >= DOUBLE_CLICK_MS)) return;
     e.preventDefault();
     e.stopPropagation();
   }
@@ -216,7 +221,13 @@ export function SelectDialog({
           aria-modal="true"
           // Not by its title, which is inert while the dialog asks: that names nothing in Chromium.
           aria-label={placeholder}
+          onClickCapture={ignoreUnseen}
           onKeyDown={(e) => {
+            // Enter still held from Confirm would press the deny button, and then Confirm again.
+            if (e.repeat && e.key === "Enter" && (e.target as Element).closest("button")) {
+              e.preventDefault();
+              return;
+            }
             if (e.key === "Tab") {
               trapTab(e);
               return;
@@ -366,11 +377,6 @@ export function SelectDialog({
                       : (shortcodeText(asking.confirm.confirm) ?? "Confirm")
                   }
                   aria-describedby={questionTextId}
-                  onClickCapture={ignoreUnread}
-                  // Enter still held from Confirm would press the deny button.
-                  onKeyDown={(e) => {
-                    if (e.repeat && e.key === "Enter") e.preventDefault();
-                  }}
                 >
                   {asking.confirm.title && (
                     <h3

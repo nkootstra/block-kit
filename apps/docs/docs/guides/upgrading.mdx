@@ -861,8 +861,8 @@ check in your tests:
   Cancel does both. `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with
   nothing open and nothing picked.
 - Escape closes the dialog and keeps the picks on the button, without sending them.
-- A click in the first 0.3 seconds after the question appears, or the second one of a double click, doesn't
-  answer it. This only concerns tests in a real browser; clicks from a script always count.
+- A click in the first 0.3 seconds after the question appears or goes, or the second one of a double click,
+  does nothing. This only concerns tests in a real browser; clicks from a script always count.
 - The question is an `alertdialog` inside the `dialog`, no longer a `.sbk-confirm` element.
 
 #### A date picker's calendar closes when its confirm dialog opens
