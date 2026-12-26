@@ -445,6 +445,9 @@ docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-no
   to `src/iconFit/fits.json`, and what its author knew of our old icon before (`known`). A `note` in
   `shapes.ts` goes in there too: use it to say why an icon goes over a limit. A test
   fails when the icon in the package has other numbers.
+- `calendar-corner` is only the corners of the calendar in a button and in a date field without our
+  font. Slack's calendar is a character, which the browser puts on whole pixels, so the search finds
+  its place and the rest of the frame too (`aside`), at eight device pixels to a CSS pixel.
 - `chevron-down-13px` is only the line of the arrow at 13px, on the points of `chevron-down`. Run it
   again after that one.
 
