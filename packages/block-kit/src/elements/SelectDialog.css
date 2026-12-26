@@ -233,8 +233,11 @@
   line-height: 22.5px;
 }
 
+/* The scrolling box clips what stands outside it, so it leaves room for a link's focus ring. */
 .sbk-select-dialog__question-text {
   min-height: 0;
+  margin: -6px;
+  padding: 6px;
   overflow-y: auto;
   line-height: 22.5px;
 }

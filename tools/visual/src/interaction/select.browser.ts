@@ -811,7 +811,11 @@ inEachEngine((engine, harness) => {
       type Size = { width: number; height: number };
       const openDialog = async (
         reducedMotion: boolean,
-        { long = false, ...options }: { long?: boolean; viewport?: Size; touch?: boolean } = {},
+        {
+          long = false,
+          text,
+          ...options
+        }: { long?: boolean; text?: object; viewport?: Size; touch?: boolean } = {},
       ) => {
         const page = await harness.open(
           {
@@ -828,9 +832,9 @@ inEachEngine((engine, harness) => {
                     title: plain(
                       long ? "Change the stage of this? ".repeat(4).trim() : "Change it?",
                     ),
-                    text: plain(
-                      long ? "People see this. ".repeat(18).trim() : "People will see this.",
-                    ),
+                    text:
+                      text ??
+                      plain(long ? "People see this. ".repeat(18).trim() : "People will see this."),
                     confirm: plain("Yes, change it"),
                     deny: plain("Keep it"),
                   },
@@ -956,6 +960,57 @@ inEachEngine((engine, harness) => {
           );
         });
       }
+
+      it("lets the keyboard reach its text while the window is too small for it", async () => {
+        const page = await openDialog(true, { long: true, viewport: { width: 800, height: 700 } });
+        await page.click(CONFIRM);
+        await settle(page);
+        const stop = () => page.locator(`${QUESTION}-text`).getAttribute("tabindex");
+        expect(await stop()).toBeNull();
+        await page.setViewportSize({ width: 320, height: 340 });
+        await becomes(stop, "0");
+        await page.setViewportSize({ width: 800, height: 700 });
+        await becomes(stop, null);
+      });
+
+      // The scrolling text clips what stands outside its box.
+      it("leaves room for the focus ring of a link at the edge of its text", async () => {
+        const page = await openDialog(true, {
+          text: { type: "mrkdwn", text: "<https://example.com|Read this> first." },
+        });
+        await page.click(CONFIRM);
+        await settle(page);
+        const room = await page.evaluate((question) => {
+          const text = document.querySelector(`${question}-text`)!.getBoundingClientRect();
+          const link = document.querySelector(`${question}-text a`)!.getBoundingClientRect();
+          return Math.min(link.left - text.left, link.top - text.top, text.bottom - link.bottom);
+        }, QUESTION);
+        // --sbk-focus-shadow reaches 5px out.
+        expect(room).toBeGreaterThanOrEqual(5);
+      });
+
+      it("counts both clicks of a double click that begins after it went", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await page.waitForTimeout(400);
+        await page.click(`${QUESTION} .sbk-confirm__button--deny`);
+        await page.waitForTimeout(400);
+        const clicks = await page.evaluate((title) => {
+          const seen: number[] = [];
+          document.querySelector(title)!.addEventListener("click", (e) => {
+            seen.push((e as MouseEvent).detail);
+          });
+          Object.assign(window, { seen });
+          return seen.length;
+        }, ".sbk-select-dialog__footer");
+        expect(clicks).toBe(0);
+        // Beside the buttons, so that nothing closes.
+        const footer = (await page.locator(".sbk-select-dialog__footer").boundingBox())!;
+        await page.mouse.dblclick(footer.x + 6, footer.y + footer.height / 2);
+        expect(await page.evaluate(() => (window as unknown as { seen: number[] }).seen)).toEqual([
+          1, 2,
+        ]);
+      });
 
       it("isn't answered by a click in its first moments that counts as a new one", async () => {
         const page = await openDialog(true);

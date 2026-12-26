@@ -21,11 +21,10 @@ import { useOverlayClose } from "../useOverlayClose";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
+import { useOverflows } from "../useOverflows";
 
 /** How long the dialog ignores a press after its question appears or goes: too short to have seen it. */
 const UNSEEN_MS = 300;
-/** How long a mouse click can still be the second one of a double click that began before that. */
-const DOUBLE_CLICK_MS = 1000;
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
 
@@ -154,14 +153,14 @@ export function SelectDialog({
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
   const asked = useRef(false);
   const swappedAt = useRef(-Infinity);
+  /** When the last series of clicks began: a double click is a series of two. */
+  const clicksFrom = useRef(-Infinity);
   const questionTextRef = useRef<HTMLDivElement>(null);
   /** Whether the question's text scrolls, in a window it doesn't fit: the keyboard has to reach it. */
-  const [scrolls, setScrolls] = useState(false);
+  const scrolls = useOverflows(questionTextRef, asking);
   useEffect(() => {
     if (asking || asked.current) swappedAt.current = performance.now();
     if (asking) {
-      const text = questionTextRef.current;
-      setScrolls(!!text && text.scrollHeight > text.clientHeight);
       // Scrolled into view, the button would pull the question up in its frame before it slides in.
       denyRef.current?.focus({ preventScroll: true });
     } else if (asked.current) confirmRef.current?.focus();
@@ -171,11 +170,13 @@ export function SelectDialog({
   // "Yes" lies where Confirm was, and Cancel where the deny button was. The second click of a double
   // click there mustn't press what nobody has seen, nor may a quick press; a script's click is meant.
   function ignoreUnseen(e: MouseEvent<HTMLDivElement>) {
-    const since = performance.now() - swappedAt.current;
-    const early = e.isTrusted && e.detail > 0 && since < UNSEEN_MS;
+    const now = performance.now();
+    if (e.detail === 1) clicksFrom.current = now;
+    const early = e.isTrusted && e.detail > 0 && now - swappedAt.current < UNSEEN_MS;
     // Chromium also counts taps on one spot as a series, however slow.
     const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
-    if (!early && (touch || e.detail < 2 || since >= DOUBLE_CLICK_MS)) return;
+    const late = !touch && e.detail > 1 && clicksFrom.current < swappedAt.current;
+    if (!early && !late) return;
     e.preventDefault();
     e.stopPropagation();
   }
