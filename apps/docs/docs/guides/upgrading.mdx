@@ -12,1219 +12,692 @@ can change how your app behaves, newest first, and what to do about each. While 
 
 ## 0.13
 
-Most apps need only a few of these. Each note stands once, in the first group that applies to it, so
-one under [Your code](#your-code) can mention your tests or a new look too. Read the first three groups,
-and [Your tests](#your-tests) if you have tests that render blocks. The last two need no change to your app.
+Most apps need only the first two groups: [what breaks code or tests](#breaks-code-or-tests) and
+[payloads and state](#payloads-and-state). The rest is by subject, to look up what you use. Most changes
+follow what Slack does; a note says so where one doesn't.
 
 If you have ten minutes, check these first:
 
-- **Content Security Policy:** if you have one, allow `cdn.jsdelivr.net` in `img-src`, because
-  [typed emoji are images](#emoji-typed-as-characters-are-images) now.
-- **Promises from `onAction` and `onPayload`:** make sure each one settles. Until it does, its
-  [button sends nothing](#a-second-press-on-a-button-sends-nothing-for-a-second-or-while-your-promise-is-pending).
-- **State in your handlers:** it holds the values of
-  [one message or view](#an-actions-state-holds-only-its-own-message-or-view), no longer of all of them.
-  Values of [blocks an update removed](#values-of-blocks-an-update-removed-are-no-longer-sent) are no longer
-  sent, so a modal with steps can lose the answers of earlier ones without a sign.
-- **A `confirm` on a `datetimepicker`:** it
-  [no longer asks](#a-date-time-pickers-confirm-no-longer-asks), so the value is sent at once.
-- **`disabled: true` in your payloads:** those elements
-  [no longer send an action](#elements-with-disabled-true-are-disabled).
-- **Slack files:** `resolvers.slackFile` should return an image
-  [at least 600px wide](#slack-files-in-context-blocks-cards-and-containers).
-- **Fonts:** import `fonts.css` [instead of `@fontsource/lato`](#the-package-is-bigger-because-it-ships-lato).
-
-### Your code
-
-Handlers, resolvers, state and settings that may need a change.
-
-#### Emoji typed as characters are images
-
-An emoji typed as a character, such as ✅ or 🚀, is now drawn as Slack's image, like its `:shortcode:`, in
-most `mrkdwn` and `plain_text` objects and in `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
-keep one as text, type U+FE0E after it. In rich text, tables and the options of selects, checkboxes and radio buttons it stays a character, as
-in Slack. A confirm dialog's title and buttons, a container's title and a text field's placeholder show
-the shortcode as text: "⚠️ Delete it?" reads ":warning: Delete it?". A `:shortcode:` in a container's
-title is text now too. [Emoji](/guides/emoji#emoji-typed-as-characters) lists every place.
-Button labels also draw shortcodes now. Actions, `state.values`, searches and a table's copy and download
-keep the character as it was typed. Selecting text in the page and copying it now gives the
-`:shortcode:`, as in Slack. Four things to check:
-
-- The images come from `cdn.jsdelivr.net`, also when your messages never had a shortcode. If you have a
-  Content Security Policy, allow it in `img-src`, or set
-  [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
-- Emoji images, those of shortcodes too, now have the name Slack gives screen readers: "tada emoji"
-  instead of ":tada:". The alt text is still the shortcode, so `getByAltText(":tada:")` works as before,
-  but `getByRole("img", { name: ":tada:" })` becomes `{ name: "tada emoji" }`.
-- A test that looks for a typed character finds an image instead:
-  `getByRole("button", { name: "🎉 Celebrate" })` becomes `{ name: "tada emoji Celebrate" }`. In the
-  [testing helpers](/guides/testing), `click("🎉 Celebrate")` works as before, and `getText()` returns
-  the character. It now returns shortcodes too, which it used to leave out.
-- A select, a confirm dialog or a container with an emoji in its placeholder or title is named by the
-  shortcode: `getByRole("combobox", { name: "Pick a stage 🌱" })` becomes
-  `{ name: "Pick a stage :seedling:" }`.
-
-#### A second press on a button sends nothing for a second, or while your promise is pending
-
-For a second after a press, a `button` element now has `aria-disabled="true"` and ignores
-presses, as in Slack, so a double click or a repeated Enter sends one action. Before, it sent two.
-
-If `onAction` or `onPayload` returns a promise, a press on the same button also sends nothing until it
-settles, resolved or rejected. Other buttons keep working. A promise that never settles keeps the button
-from sending again, so make sure yours always settles, for example with a timeout on the request. A
-handler that returns nothing only has the second. A button an update gave another `value` or
-`url` is a new button, which takes a press at once; another text leaves it the same one, so give a
-"Next page" button a `value` per page. Buttons with the same `action_id` in blocks without a `block_id`
-need a `value` to be told apart.
-
-If your tests press one button twice in a row, let the first promise settle and wait until
-`aria-disabled` is gone. A surface rendered with `@nkootstra/block-kit/testing` needs neither: it skips the
-second, and `await ui.click()` waits for your promise.
-
-#### A second press on Submit sends nothing while your promise is pending
-
-If `onSubmit` returns a promise, pressing the modal's Submit button again sends nothing until it settles,
-as in Slack. Before, each press called `onSubmit`, so a double click could save twice. Close and Cancel
-keep working meanwhile, another view the modal shows can be submitted, and so can a modal that stays
-open, after `errors` or a rejection. A promise that never settles keeps Submit from sending, so make sure
-yours always settles, for example with a timeout on the request.
-
-#### The package is bigger, because it ships Lato
-
-The package now contains the build of Lato that Slack serves, with the letters of Latin-script
-languages (Vietnamese included), modern Cyrillic and modern Greek. Packed it is 1.3 MB instead of 0.2,
-and unpacked 2.0 MB instead of 0.8.
-
-Your pages don't load more by themselves: the fonts come only with `@nkootstra/block-kit/fonts.css`, and
-a browser then fetches only the files whose characters a page uses. If you load Lato from
-`@fontsource/lato`, import `fonts.css` instead, so text is as wide as in Slack;
-[Installation](/installation) shows how. Without that change your page keeps the Lato it has.
-
-Slack's build is larger than Fontsource's. With the weights 400, 700 and 900, an English page loads 139 kB
-from `fonts.css` where it loaded 69 kB, and a Polish or Turkish one 409 kB where it loaded 86 kB. Italic text
-and symbols such as → come in files of their own, loaded only when a page has them.
-
-#### Slack files in context blocks, cards and containers
-
-A `slack_file` image in a [`context`](/blocks/context) block, and one that is a
-[`card`](/blocks/card)'s `icon` or `hero_image`, now shows the URL `resolvers.slackFile` returns, so
-your resolver can get calls it didn't get before. A
-[`container`](/blocks/container) whose `icon` is a `slack_file` now shows no icon, as in Slack,
-instead of a broken image.
-
-Return an image at least 600px wide, or 1200px for sharp screens: an image block is now as large as the image
-it gets, up to [600 x 400](#an-image-is-at-most-600px-wide-and-400px-high), so a small thumbnail stays small.
-
-#### Layout blocks are drawn
-
-A [`layout`](/blocks/layout) block now shows its blocks beside each other. Before, it showed only
-the word "layout". Its buttons and menus send actions, and in a modal its inputs are part of the
-submission, so a required one left empty stops Submit.
-
-Its `fallback`, meant for Slack clients that don't know the block, is never drawn.
-
-#### Auth provider blocks are drawn
-
-An [`auth_provider`](/blocks/auth-provider) block now shows the service's name and a **Connect** or
-**Disconnect** button. Before, it showed only the word "auth_provider". The button sends an action, so
-handle it if your payloads have this block.
-
-#### Data tables draw their buttons
-
-An `action_cell` of a [`data_table`](/blocks/data-table) was an empty cell. It now shows its button, and
-a click calls `onAction` with the table's `block_id`. If your handler assumes that actions only come
-from other blocks, handle the buttons of your tables there too.
-
-#### A users, conversations or channels select no longer sends what you search for
-
-With a [`resolvers.directory`](/elements/select-menus#users-select), Enter could send typed text as
-an ID: a misspelled name, or "gr" after a click on its match. Enter now takes typed text only when
-nothing in the list matches it, and it is an ID the directory lists or looks like a Slack ID, such as
-`U0123456789`. Anything else stays in the field and sends nothing. Picking a row works as before,
-and without a directory Enter still takes whatever is typed. If people type IDs of another form, add those
-to the directory.
-
-The [testing helpers](/guides/testing) follow: `select()` throws for a value the directory doesn't
-list, unless it looks like a Slack ID. If a test of yours selects an ID such as `user-9`, add that
-entry to the directory or use an ID such as `U0123456789`.
-
-#### Links to a phone number work
-
-A `tel:` URL, such as `tel:+15550100`, is now followed in every block, like a `mailto:` one. Until now
-such a link kept its text but had no `href`, and a button with one opened nothing. If you pass a
-`linkComponent`, it now gets these URLs too.
-
-#### A modal opened through `views` is a dialog
-
-A modal your app opens with `views.open` or `views.push` now has `role="dialog"`, `aria-modal` and its
-title as its name. It takes the focus as it opens, keeps Tab inside, and gives the focus back when it
-closes. Three things to check:
-
-- Escape now closes it as the X does: the whole stack closes, and `onClose` runs under the same rules
-  as for the X. If your app closes modals on Escape itself, remove that.
-- An app that moves the focus after `views.open` no longer needs to.
-- A test that finds a dialog by role, such as `getByRole("dialog")` for a `confirm` or selection
-  dialog, may now find the modal too. Look for it by name.
-
-A `<Modal>` you render yourself is unchanged.
-
-#### Submit checks inputs inside other blocks
-
-An empty required input, or one with an invalid value, now also stops Submit when it's in a
-[`container`](/blocks/container), a [`callout`](/blocks/callout), a `condition` or a `fallback`. Before,
-such a modal was submitted. A collapsed container opens when there's an error in it, also one your app
-returns, and the person can close it again. That it opens is our own choice, not
-recorded: Slack refuses a container in a modal.
-
-The values of the inputs, selects and other elements in a collapsed container are now in the view's
-state from the start; before, they were there once the container had been open. For that, a modal and
-the Home tab keep the content of a collapsed container on the page, hidden. If your app's own tests
-expect not to find a field there, check that it isn't visible instead. In a message the content is
-still off the page.
-
-The [testing helpers](/guides/testing) now open the collapsed containers around an element before they
-use it, in messages too, where they threw an error before.
-
-#### Inputs report their first values before the page is painted
-
-An input that starts with a value now reports it as soon as it is on the page, so a very quick Submit
-or action has it too. `onStateChange` is called that early as well, before your own `useEffect`s run.
-If your handler uses something you set up in a `useEffect`, set it up in the render or in a
-`useLayoutEffect`. A custom element that reports a first value should do so in a `useLayoutEffect`
-([Custom blocks](/reference/custom-blocks#add-an-element)). React 18 warns about that hook when it renders on a
-server; the same page shows how to avoid it.
-
-#### An action's state holds only its own message or view
-
-With several messages under one provider, or a `<Modal>` beside a message, the `state` your handlers
-get used to hold the values of all of them, and one could overwrite another's. It now holds those of
-the message or view the action came from, as in Slack. `onStateChange`, and `useBlockKit().state`
-outside a message or view, still cover every message and view you render under the provider. A
-component inside one gets that surface's state. A modal opened through `views` calls `onStateChange`
-with its own values only, as before.
-
-A block without a `block_id` inside another block or an attachment also gets another generated ID:
-the second child of the first block is `block-0-1`, no longer `block-1`, which was the second block's
-ID too. IDs of top-level blocks stay as they are. If your code looks up a value by a generated ID,
-give the block a `block_id` of your own.
-
-#### Values of blocks an update removed are no longer sent
-
-After `views.update`, `message.update` or a `response_action: "update"`, `state.values` holds only
-the elements the new view or message has, as in Slack. Values of blocks that were gone used to stay
-in every later payload. To carry an earlier step's answers through a modal, save them when that step
-is submitted, or put them in `private_metadata`. `onStateChange` is called when values are dropped.
-
-#### An input with another action_id starts fresh
-
-When you update a view or message, an element now keeps what the user entered only while its
-`block_id` and `action_id` stay the same, as in Slack. An element that got another `action_id` used to
-keep showing the old value, without its new `initial_value`, while `state.values` had nothing for it.
-If you changed an `action_id` between updates and relied on the text staying, keep the `action_id`.
-
-#### A date-time picker's `confirm` no longer asks
-
-A [`datetimepicker`](/elements/datetime-picker) with a `confirm` now sends a picked date or time at once, in a
-message and in a modal. Until now it showed the dialog first. Slack's docs describe that dialog, but Slack
-shows none (Block Kit Builder, 25 December 2026). If your app relied on the question, ask it yourself before
-you act on the value, for example in a modal. In the [testing helpers](/guides/testing), `{ confirm: false }`
-no longer holds the value back.
-
-#### Buttons for someone else are left out
-
-If you pass a `user` in the provider's [`identity`](/reference/block-kit-provider), a button, icon button,
-feedback buttons or group of checkboxes whose `visible_to_user_ids` don't name that user is now left out, as in Slack. Until now
-the library drew it for everyone. A button in a data table's cell and checkboxes in an `input` block
-[still show for everyone](/elements/button#buttons-for-some-people-only). If one is missing for a person who should have it, check that
-`identity.user.id` is that person's Slack user ID. Without a `user` nothing changes.
-
-[`block-kit dev`](/guides/local-development) has a user of its own, `U0123456789`, so a button that names only
-others no longer shows there. The [testing helpers](/guides/testing) can't press a button the user in their
-`identity` doesn't see.
-
-#### Message times follow the provider's timeZone
-
-`<Message>` showed its time in the viewer's zone even under a `<BlockKitProvider timeZone="...">`. It
-now uses the provider's zone unless it has a `timeZone` of its own. To keep the viewer's zone for the
-message time only, pass that zone to `<Message>`.
-
-#### A date with a fallback always parses as a date
-
-A `<!date^…|fallback>` whose timestamp isn't valid now shows its fallback. If you call `parse` from
-`@nkootstra/block-kit/mrkdwn` yourself, a timestamp that isn't a number now gives a `date` node with
-`NaN` as its `timestamp`, where it was plain text before. Show the node's `fallback` when
-`formatSlackDate` returns an empty string.
-
-#### Radio buttons no longer have a name made from their IDs
-
-The `name` of a `radio_buttons` element's inputs was `<block_id>-<action_id>`, so two copies of a
-message on one page shared one group: picking in one cleared the other. Each group now has a
-generated name, as in Slack. If your code or tests find the inputs by `name`, find them by role and
-label instead.
-
-### Your payloads and texts
-
-What you send can now be drawn or read differently. Most of these change how a text is parsed.
-
-#### Elements with `disabled: true` are disabled
-
-An element with [`disabled: true`](/elements#disabled) is now grayed out and does nothing when
-pressed, as in Slack. Until now the field was ignored, so the element worked and sent its action. If
-your tests press such an element, they now have to expect no action; the
-[testing helpers](/guides/testing) throw on one.
-
-Every element also has a `<span class="sbk-element">` around it now. It takes no space, but CSS of
-yours that selects an element as a direct child, such as `.sbk-actions__action > .sbk-button`, no
-longer matches: leave out the `>`.
-
-#### A line break in plain text starts a new line
-
-A line break in a [`plain_text` object](/guides/mrkdwn) now starts a new line, as in Slack: in a
-section, header, context, alert, button, option, label or hint, in an image's title and a confirm
-dialog's text, in a card's body and subtext, in a video's title and description, and in a modal's title
-and buttons. Until now it was a space. If your texts have line breaks that shouldn't show, replace them
-with spaces.
-A test that looks up such a text by its content has to expect the two lines.
-
-#### A blank line in mrkdwn is a small gap
-
-A blank line in a [`mrkdwn` text](/guides/mrkdwn) now draws a gap of 8px, as in Slack. It used to be as
-high as a line of text, so messages with blank lines get shorter. Blank lines at the start and the end of
-a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a line
-with only a space in it.
-In mrkdwn, plain text, rich text and `markdown` blocks, `textContent` now has line breaks where blank
-lines are, which a test that reads it directly can notice. [`getText()`](/guides/testing) gives the same
-as before.
-If you use `parse` from `@nkootstra/block-kit/mrkdwn`: the text next to a quote or a code block now has
-all line breaks between the two when there is a blank line there. Until now one was missing. If you draw
-the nodes yourself, leave out one line break on each side of a quote or code block where the text has one,
-because the block already starts and ends its own line. `parse` does this only for `\n`, so replace `\r\n`
-with `\n` in your texts first.
-
-#### A bare URL takes in the mark right after it
-
-A URL typed without `<` and `>` in a [`mrkdwn` text](/guides/mrkdwn) now ends where Slack ends it. In
-`*https://example.com/a*` the asterisks stay as typed and the last one is part of the link, and a URL
-in `` `code` `` is a link too. To format a URL, or to keep a mark out of its address, write it as
-`<https://example.com/a>`. Without a path the mark stays out: `*https://example.com*` is a bold link.
-
-A link now ends at the quote or bracket that closes one before it, also in compact code:
-`["https://example.com/a","https://example.com/b"]` has two links. After a host without a path it ends at
-the first character that can't be in a host, such as a comma.
-
-A `|` in a URL is written as `%7C`, in the address and in its text, and a `"` as `%22` in the address. A
-host that mixes Latin letters with another script shows in its `xn--` form, while the address keeps it as
-typed. Curly double quotes in code show as straight ones. The `value` that `parse` returns for code stays
-as typed.
-
-In code, `<https://example.com/a|label>` is a link too, and its brackets no longer show. Mentions and
-dates such as `<!here>` are drawn in code as well. To show a URL without a link, escape the bracket
-before it: `&lt;https://example.com/a&gt;`, in code or outside it. A URL right after a quote's `>`,
-without a space, is no link either, nor is one whose host starts with a mark or an emoji, such as
-`https://*.example.com`.
-
-A code block reads `<...>` too: links, mentions and dates in it are drawn. To show such text as typed,
-escape its bracket: `&lt;!here>`. A bare URL in a code block is a link.
-
-`<...>` links an address with `//`, `mailto:` or `tel:`. Anything else with a colon, such as `<a:b>`,
-`<std::vector>` or `<javascript:...|label>`, shows as typed, in code or outside it, and so does
-`<#name|label>` when the name isn't a channel's id. `<!name>` with a name Slack doesn't know, such as
-`<!doctype html>`, is drawn as code, with its brackets.
-
-Inline code ends on the line it starts on. With a line break between its two backticks, the text and
-the backticks now show as typed; until now it was drawn as code. Put code of more than one line
-between two ` ``` `.
-
-A link in inline code has the code's color instead of blue, also in a `rich_text` block, and so does
-one in a code block of a `mrkdwn` text. If you call
-`parse` from `@nkootstra/block-kit/mrkdwn` yourself, a `code` or `preformatted` node with a
-link, mention or date in it now has `children`, the parts Slack shows. Its `value` stays the code as
-typed. An unknown `<!name>` is a `code` node with `isCommand: true`.
-
-#### Addresses without `http://` are links
-
-In a [`mrkdwn` text](/guides/mrkdwn), also in code and in a confirm dialog, `example.com/a` is now a link to
-`http://example.com/a` and `name@example.com` one to `mailto:name@example.com`, as in Slack. So is
-`<example.com|label>`. Slack goes by the ending: `.com`, `.nl`, `.io` and `.app` are links, for example,
-while `.dev`, `.zip`, `README.md` and `node.js` stay text. That goes for `www.` addresses too:
-`www.example.dev` is no longer a link. Write `<https://example.dev>` to link one of those.
-
-An address with `ftp://` before it looks like a link and has the hover card, but a click opens nothing.
-
-To keep an address as text, set `verbatim: true` on the text object, or write it in a `plain_text` one.
-If you call `parse` yourself, expect `link` nodes for these addresses.
-
-#### A confirm dialog shows its text without formatting
-
-In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`,
-code and quotes now stay as you typed them, asterisks included, as in Slack. Links, mentions, dates
-and emoji are still drawn. If a dialog now shows such marks, take them out of its text.
-
-#### A confirm dialog keeps its title on one line
-
-A long `title` of a [`confirm`](/elements/confirmation-dialogs) is now cut off with an ellipsis, as in Slack,
-where it used to wrap. That starts at about 40 characters, and at about 20 on a phone. Keep the title short, and
-put the rest in the `text`.
-
-#### Dates less than 182 days away have no year
-
-`{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less
-than 182 days before or after now, as Slack does: "Nov 30" instead of "Nov 30, 2026". This holds for
-`<!date^…>` in mrkdwn, a rich text `date` and `formatSlackDate`. If your tests compare such a text,
-set the clock, or pass `now` to `formatSlackDate`. If you always need the year, use `{date_num}`,
-`{date_slash}` or `{date_long_full}`. That last one no longer starts with the weekday: it is "November
-30th, 2026", as in Slack.
-
-A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in
-another zone or at another moment. For that, a linked date now has a `<span>` inside its link, which
-can change a snapshot of the markup.
-
-#### A URL right after a quote, bracket or letter is text in a `markdown` block
-
-`"https://example.com"` and `[https://example.com]` in a [`markdown`](/blocks/markdown) block are text, as
-in Slack, and so are the URLs in `["https://example.com/a","https://example.com/b"]`. So is a URL right after
-a letter, an emoji, `{`, `,`, `:`, `=` or `/`, such as `See:https://example.com`. That also counts in a
-language without spaces: a URL right after a Chinese, Japanese or Thai word is text. Put a space before it, or
-write `<https://example.com>`. A `www.` address is a link after a quote, a bracket or another of those marks
-too.
-
-A `;` at the end of a URL is now part of the link, with what stands before it: write a space before the
-`;` in `(https://example.com/a);`. A `|` in a URL is written as `%7C`, and a bare `ftp://` address looks like a
-link, though a click opens nothing.
-
-#### A link to a single word can be text in a `markdown` block
-
-`[docs](docs)` in a [`markdown`](/blocks/markdown) block is only its text when there is no `/` anywhere
-in the message, as in Slack. So is `[^1]` with a note of one word. Write `[docs](/docs)` or a full
-address to be sure of a link.
-
-#### Markdown shows a bare address as a chip
-
-In a `markdown` block, an address without a text of its own is now a chip with a link icon and a short
-label: `https://example.com/docs/` reads "example.com/docs". Tests that look for the whole address as
-text have to look at the link's `href` instead. For a plain link, give it a text:
-`[example.com/docs](https://example.com/docs)`.
-
-An image (`![Diagram](https://example.com/diagram.png)`) is now a link to the image, or a chip without a
-description, where it used to be left out. Links by reference (`[guide][1]`) are now links too.
-
-A block of HTML used to be left out, and now shows as text, except for its comments. An `<img>` is a
-link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
-shouldn't see, take it out of the text first; Slack shows it too.
-
-The last paragraph of a `markdown` block also no longer has an 8px space below it.
-
-Resting the pointer on any link in a `markdown` block now opens Slack's card with the address. The
-buttons to copy and download a table are at the right edge of the message, as in a `table` block, so
-they no longer cover a narrow table.
-
-#### Marks inside a link's text are left out in a `markdown` block
-
-`[**docs**](https://example.com)` in a [`markdown`](/blocks/markdown) block is now a link without bold, as in
-Slack, and the same goes for italic, struck and code marks inside a link's text. Put them around the link to
-keep them: `**[docs](https://example.com)**`.
-
-#### Every blank line between the blocks of a markdown text draws a gap
-
-In a [`markdown`](/blocks/markdown) block, each blank line between paragraphs, lists, quotes and other blocks
-of text now draws a gap of 8px, as in Slack, also below the last text. Before, several in a row drew one.
-Nothing changes between the items of a list or inside a quote, or right below a heading, divider or table.
-Blank lines around an HTML comment, a `<details>` tag or the line that defines a link's address count too. If
-your text has blank lines you don't want to see, take them out.
-
-A line with only an HTML comment is now an empty line of text, as in Slack. Put a blank line on both sides of
-a comment that is right next to a list, quote, table, code or `---`, or that block can change.
-
-#### Markdown task lists have checkboxes
-
-In a `markdown` block, a list with a task (`- [ ]` or `- [x]`) now has checkboxes instead of bullets
-or numbers, and a done task is struck through, as in Slack. A heading, quote, code block or table
-inside a list item used to be left out; it now shows, as plain text. If your app leaves those out or
-draws its own checkboxes in the text, you can stop doing so. HTML tags within text used to disappear
-and now show as text. So do footnotes, as Slack has none: `[^1]` and its note show as typed. Only a
-note of a single word disappears, and its `[^1]` then reads "^1": a
-[link, or only text](#a-link-to-a-single-word-can-be-text-in-a-markdown-block). A
-heading is now plain text with emoji, without the bold, code or links in it, and a link without an
-address (`[text]()`) is only its text. Text after a nested list now stands
-above that list.
-
-#### Markdown blocks share Slack's 12,000 characters
-
-Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together, and so does
-the package's now. A block that takes the total past it, and every `markdown` block after that one,
-shows its text unparsed, with the asterisks and pound signs in view. If a message now shows raw
-Markdown, shorten it or send it as more than one message.
-
-#### A card's hero image is always 4:3
-
-As in Slack, the `hero_image` of a [`card`](/blocks/card) now fills a 4:3 box, also while it loads. An
-image of another shape is cropped around its middle, where the card used to take the image's own
-height. If a part near the edge matters, make the image 4:3.
-
-A `hero_image` with a `slack_file` that `resolvers.slackFile` gives no URL for, or without that resolver, now
-leaves a 4:3 box, empty but for its alt text in the corner, where it was one line of alt text. Add the
-[resolver](/blocks/image#slack-files), or leave the image out.
-
-#### A video without `author_name` has no provider line
-
-As in Slack, a [`video`](/blocks/video) block shows its `provider_name` and `provider_icon_url` only
-when it has an `author_name`. Add one if your message should name the provider.
-
-#### A number input is a number field
-
-A `number_input` now renders `<input type="number">`, as Slack does, instead of `type="text"`. If your
-own tests find it by role, look for `spinbutton` instead of `textbox`. If your page styles
-`input[type="number"]`, those styles now reach it. In a `<form>` of your own, the browser now checks
-`min_value` and `max_value` when that form is submitted, unless it has `noValidate`.
-
-The browser now decides which keys the field takes. It can show text that is no number, such as "1-2",
-and its value in `state.values` is then empty: a modal refuses to submit it, and Enter sends no action.
-Without `is_decimal_allowed: true`, a decimal can be typed but is refused in the same way. An exponent
-such as `1e5` is a number, and is sent as typed.
-
-An `initial_value` the browser doesn't take as a number, such as `5.`, `+5` or `1,5`, leaves the field
-and its value in `state.values` empty. Send a plain number, such as `5` or `1.5`.
-
-In some browsers, such as Chrome, scrolling over the field while it has the focus changes its number.
-We expect the same in Slack, whose field is of the same kind, but haven't seen it there.
-
-#### Searching a data table skips the names of people and channels
-
-As in Slack, the search box of a [`data_table`](/blocks/data-table) no longer finds a user in a
-`rich_text` cell by name, and doesn't find a channel either. It does find dates, `@here`, user groups
-and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
-name in a `raw_text` cell.
-
-### Your CSS
-
-Only for an app that styles or measures our elements itself, or sets our `--sbk-*` properties.
-
-#### Six color properties are gone
-
-Each has another property that now does its work:
-
-- `--sbk-menu-highlight-bg`, the highlighted row of a menu: set `--sbk-highlight`, which also colors the
-  highlight in lists and calendars.
-- `--sbk-container-bg`, the background of a chart: set `--sbk-bg`, the background of the whole surface.
-- `--sbk-calendar-grid` and `--sbk-composer-separator`, the lines in a calendar and in the toolbar of a rich
-  text input: set `--sbk-outline-ter`, which also draws the thin lines of images, containers, layouts and
-  Markdown tables.
-- `--sbk-menu-separator` and `--sbk-hover-actions-separator`, the line in a data table's Sort menu and in the
-  "More actions" menu of a chart: set `--sbk-outline-ter` too.
-
-The [theming guide](/guides/theming) never listed any of the six, so this matters only if you took one
-from the stylesheet.
-
-"Clear Sort" in a data table's Sort menu now takes its text color from `--sbk-menu-danger-text` instead of
-`--sbk-code-text`, and its highlight from `--sbk-danger`.
-
-The edge of an open select or time list now takes its color from `--sbk-outline-ter` too, and so does the line
-between the groups of a select's options, which followed `--sbk-menu-divider`.
-
-The border of a date-time picker's time field now takes its color from `--sbk-select-border`, like that of
-every other field.
-
-The button of a multi-select beside a section now takes its border from `--sbk-button-border`, like every
-other outline button, and its background on hover from `--sbk-button-hover-bg`.
-
-The current page's button in a data table is now tinted with `--sbk-primary-hover-tint` under the pointer and
-while it has the focus, and with `--sbk-primary-pressed-tint` while pressed, like a primary button.
-
-#### Code has its own background
-
-Inline code and code blocks without a language now have the same background everywhere: `#f8f8f8`, and
-`#1a1d21` in the dark theme, as in Slack. It was a faint tint over what lay behind it. If you set `--sbk-bg` or
-draw messages on a color of your own, set `--sbk-code-bg` too.
-
-#### A data table's page arrows are no longer `disabled`
-
-At the first and last page, the arrow of a [`data_table`](/blocks/data-table) now has
-`aria-disabled="true"` instead of `disabled`, as in Slack, so it can keep the focus. If your CSS or
-tests look for `:disabled` there, look for `[aria-disabled="true"]`.
-
-The pager is now one Tab stop, and the arrow keys move between its buttons. The table is a `group`
-named "Compact view of" and its caption, its rows and columns are numbered, and it reads
-`row_header_column_index`.
-
-#### An input block's label is a label element
-
-The label of a text field, single select, date picker or time picker is now a `<label>` for its field
-instead of a `<div>`, as in Slack, so a click on it goes to the field. If your page styles every
-`label`, those styles now reach it: its class is still `sbk-input__label`. The other elements keep a
-`<div>`.
-
-#### An actions block in a modal has two columns
-
-In a [modal](/surfaces), each element of an [`actions`](/blocks/actions) block now takes half the
-width, also when it's on its own, as in Slack. Only checkboxes and radio buttons keep a row of their
-own: a date-time picker now shows its time under its date, and a rich text input folds the
-formatting buttons that don't fit into a "More options" button. Select menus and date and time
-pickers there are 28px tall instead of 36px, and the block no longer adds 8px below itself, so the
-modal is less tall. You don't need to change your payloads. If your own CSS sizes these elements, or
-your tests compare screenshots of modals, check them again.
-
-#### A video in a view is as wide as the view
-
-In a modal and on the Home tab, the frame of a [`video`](/blocks/video) is now as wide as the blocks, less
-24px, as in Slack. It was at most 360px wide, so it can get bigger and move what stands below it. A size of your
-own for `.sbk-video__frame` still works.
-
-#### A carousel shows one card at a time
-
-A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of
-a row that scrolls sideways. The other cards stay in the page but are hidden, so a browser test that
-clicks a button on one of them has to press "Next slide" first.
-
-A carousel is at most 460px wide: a card of 340px with a button on both sides. In a wider message the
-rest of the line stays empty, and the Next button stands beside the card. If your own CSS makes the
-cards wider, set `max-width` on `.sbk-carousel` too.
-
-The classes `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
-`sbk-carousel__arrow--hidden` are gone, so CSS of yours for them no longer does anything.
-
-#### Dark alerts have fills of their own
-
-The `info`, `warning`, `error` and `success` levels of an [`alert`](/blocks/alert) now have their own fill
-in dark, as in Slack; they used the light one. If you set `--sbk-alert-info-bg`, `--sbk-alert-warning-bg`,
-`--sbk-alert-error-bg` or `--sbk-alert-success-bg` yourself, set it for the dark theme too. The icons of
-`warning` and `error` change a little in dark as well.
-
-#### Long words break, and options stay on one line
-
-A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields
-and titles it now breaks, which makes those blocks taller. In a task it stays on one line, as in Slack,
-and is cut off just past the edge of the block: in the title of a task in a `plan`, and in the details,
-output and sources of a `plan` or `task_card`. In an open option list it's the other way around: a label
-too long for its row used to wrap, and is now cut off at the end of its one line, so that row is shorter.
-Check any height you set yourself around either.
-
-A word cut off in a task reaches 8px past the block. If a message touches the edge of your page, that can
-make the page scroll sideways; `overflow-x: clip` on your own container prevents it.
-
-#### Styled links and code in tables look like Slack's
-
-A bold, italic, struck-through or code link in a `rich_text` cell of a [`table`](/blocks/table) or
-[`data_table`](/blocks/data-table) now shows that style; it was left out. Links in a `table` are
-underlined, as they already were in a data table. Inline code in a cell now looks as it does in a
-[`rich_text` block](/blocks/rich-text), in the color of code, and underlined text is underlined. Code
-in a cell also keeps its spaces and line breaks, so a line break in it makes the row taller.
-If your CSS targets `.sbk-rtmini__code`, use `.sbk-mrkdwn__code`.
-
-Resting the pointer on a link in a cell now opens Slack's card with the address, as it does in a
-`rich_text` block.
-
-#### Plans and task cards show all of a task's rich text
-
-The `details` and `output` of a task in a [plan](/blocks/plan) or a [task card](/blocks/task-card) are now
-drawn as a [`rich_text` block](/blocks/rich-text), as in Slack. Before, lists, emoji, channels, user
-groups, `@here` and dates were left out, a code block showed as plain text, and several sections ran
-together on one line. Each part now has its own line, so a task can be taller. Inline code is now
-red (`rgb(192, 19, 67)` in the light theme) instead of gray, and a link in a plan's task is underlined,
-as in a `rich_text` block. If your CSS styles
-links in a task by `.sbk-rtmini__link`, use `.sbk-link`.
-
-#### The edge of a dialog no longer follows `--sbk-border`
-
-The thin edge around a modal and a confirm dialog now takes its color from `--sbk-dialog-ring`, as that of
-the select dialog did. In dark it has Slack's value; in light nothing changes. If you set `--sbk-border` to
-color it, set this property as well.
-
-#### Nested lists in a rich text input are indented
-
-Each level of a list in a `rich_text_input` now stands further in, with its own bullets or numbers
-(1. a. i.), as in Slack. They used to stand at one edge. A Hebrew or Arabic list keeps to the same side
-of the page as before, with its bullets and numbers right beside its text.
-
-The markup changed for this: lists of one style in a row are one `<ul>` or `<ol>`, and the level is on
-each `<li>`, in `data-level`. They no longer have the `sbk-rich-list` classes, so a style of your own
-for those doesn't reach the field anymore. When someone edits a pasted nested list, its value in
-`state.values` now has the items in the order they stand; the deeper ones used to come last.
-
-#### A card's border follows `--sbk-outline-ter`
-
-The border of a [`card`](/blocks/card), also in a carousel, is lighter in dark, as in Slack. It takes its
-color from `--sbk-outline-ter`, like the borders of images and containers, so it changes along if you set
-that property.
-
-#### Text takes its own direction
-
-As in Slack, a Hebrew or Arabic text now runs from right to left on any page, so its period or
-question mark stands at its left end, and names or numbers inside it are in the right order. It
-still starts at the same edge as before, except for quotes and code blocks inside such a `mrkdwn`
-text, which now start at the right. English texts look the same on a left-to-right page. On a
-right-to-left page, the period or exclamation mark that ends one moves from its left end to its
-right, where it belongs. A quote in an English `mrkdwn` text has its bar at the left there.
-
-The texts of blocks, buttons, options and labels carry `dir="auto"` for this, some on a new `<span>`
-inside the element that held the text. A style of your own for every `span` in a button or a title
-now reaches the new one too. Snapshots of the markup change. In a test, a query such as
-`getByText("Save")` can return that `<span>` instead of the element around it. Prefer
-`getByRole("button", { name: "Save" })`.
-
-#### Two lines of a Home tab and a modal no longer follow `--sbk-border`
-
-The line under the tabs of a Home tab now takes its color from `--sbk-outline-ter`, and the line above a
-modal's buttons from `--sbk-menu-divider`, which have Slack's values. If you set `--sbk-border` to color
-them, set these two as well.
-
-#### Spacing and arrows follow a right-to-left page
-
-On a page with `dir="rtl"`, the space between parts, the icons in fields, the check of a chosen
-option, the close buttons of dialogs and the arrows of a calendar, a carousel, a data table's pages
-and anything collapsed are now the mirror image of a left-to-right page. Charts still run from left
-to right. Nothing changes on a left-to-right page.
-
-If your own styles set a `margin-left`, `padding-right` or the like on our elements, they still work
-on a left-to-right page. On a right-to-left page ours now takes the other side, so use
-`margin-inline-start` or `padding-inline-end` there. The arrows turn by the nearest `dir`, so set that
-on the page or an element around ours; the CSS property `direction` alone doesn't turn them.
-
-In a calendar and between the page buttons of a data table, the Left and Right keys now move the way
-they point there. If a test of yours presses them on such a page, swap them.
-
-#### Lists, quotes and selects follow a right-to-left page
-
-On a page with `dir="rtl"`, the bullets and numbers of a list, the bar of a quote, the text of a single
-select and the status icon of a task card or plan now sit on the right, where the text starts. Bullets
-used to be drawn over the text. If your own styles moved any of them, remove those styles. Nothing
-changes on a left-to-right page.
-
-#### Charts and tables stay readable on a right-to-left page
-
-On a page with `dir="rtl"`, the buttons that show over a chart, a table or an image are now at the left,
-off the title and the first column, and their menus open to the other side. A chart with axes has its
-button past the numbers of the vertical axis and under the first line of the title, so only a title
-of nearly two full lines can reach it. The same goes for the button that expands a cut-off cell and
-for the "Clear" in a data table's search field. If your own styles move one with `right`, set `left`
-for such a page.
-
-Numbers keep their sign at the left: "-2" used to be drawn as "2-" on such a page. A table cell or a
-value in a chart's tooltip that starts with a number has a `<span dir="ltr">` around it for this, on
-any page, which can change a snapshot of the markup.
-
-#### The icons in time, email and URL fields take their size from `font-size`
-
-`.sbk-timepicker__icon`, `.sbk-datetimepicker__icon` and `.sbk-text-input__icon` were the icon's svg and
-are now a `<span>` around the icon, which is drawn as a character. A `color` on them still works. If you
-set a `width` and `height` to resize the icon, set `font-size` as well. The magnifying glass in a data
-table's filter is a character too, so `.sbk-data-table__filter > svg` no longer matches: use
-`.sbk-data-table__filter-icon`.
-
-### Your tests
-
-The app itself needs no change for these, but a test that finds or presses one of these elements may.
-
-#### Unchecking a checkbox asks for its `confirm`
-
-[Checkboxes](/elements/checkboxes) with a `confirm` now show the dialog when a box is unchecked too, as in
-Slack. The box stays checked, and no action is sent, until the reader confirms. Unchecking used to send its
-action at once. The actions of checkboxes with a `confirm` now carry that `confirm` object back, as
-Slack's do. A test that unchecks such a box has to press the dialog's button. The
-[testing helpers](/guides/testing) do so themselves: `deselect()` accepts the dialog, or denies it with
-`{ confirm: false }`.
-
-#### Removing a chip asks for the multi-select's `confirm`
-
-A multi-select with a [`confirm`](/elements/confirmation-dialogs) now shows the dialog when a chip is
-removed too, as in Slack. The chip stays, and no action is sent, until the reader confirms. A test that
-removes such a chip has to press the dialog's button; `deselect()` in the
-[testing helpers](/guides/testing) does so itself, or denies it with `{ confirm: false }`.
-
-#### Two Backspaces remove a multi-select's last chip
-
-In the empty field of a multi-select in an input block, the first Backspace now closes the list, and a
-second one removes the last chip and sends the action, as in Slack. Backspace used to do nothing
-there. This holds for every such multi-select, with or without a `confirm`.
-
-The first Backspace marks the chip in blue. It stays marked through ArrowDown, Escape and a pick, so a Backspace
-after those removes it too. A pick that a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
-
-A screen reader hears which chip is marked and that one was removed. For that, the field now has a hidden
-element with `role="status"`: a test that expects one `getByRole("status")`, or a snapshot of the markup,
-can notice it.
-
-#### A click on a chosen option leaves a multi-select's list open
-
-In the open list of a multi-select in an input block, a click on an option it already has now does nothing,
-as in Slack. It used to close the list, and to ask for the `confirm` without an effect. Tests that close
-the list this way can press Escape.
-
-#### More actions send their `confirm` or `initial_options` back
-
-The actions of selects, multi-selects, radio buttons, overflow menus and date, time and date-time pickers
-with a `confirm` now carry that `confirm` object, as those of buttons and checkboxes do. A multi static or
-multi external select also sends its `initial_options` back. We recorded this in Slack for static and
-conversations selects, multi static selects, radio buttons, overflow menus and date, time and date-time
-pickers, and inferred it for the others. Tests that compare such an action as a whole need these fields too.
-
-In an `input` block with `dispatch_action`, an action never has the `confirm`, as in Slack. We recorded that
-for a static select, a multi static select, a date picker and a date-time picker.
-
-#### `select()` needs an option's whole text
-
-In the [testing helpers](/guides/testing#name-an-element), `select("priority", "High")` used to pick "High
-priority" when no option was called "High". It throws now and lists the options, as it did for radio buttons and
-checkboxes. A `value` still works as before, and picks the right option when another one starts with the same
-text. A text that fits two options only as they're drawn, such as "Send" for `"\nSend"` and `"Send\n"`, throws
-too, where a select or an overflow menu picked the first: use the `value`. Labels and options can now also be named by their text as it's drawn, such as "Send now" for
-`"Send\nnow"`.
-
-#### Every modal has a footer
-
-A modal without a `close` now has a "Close" button in its footer, as in Slack, also when it has no
-`submit` either. Until now it had only the X, or a lone Submit. The modal is 77px taller if it had no
-footer. In your tests, "Close" can now find two buttons: the X and this one.
-
-#### A pressed button keeps the focus again
-
-A click, Enter or Space on a `button` element now leaves the focus on the button, as Slack does.
-From 0.10 on, the press took it away. If your own tests press a button and then expect
-`document.body` to have the focus, expect the button instead.
-
-#### `show_search_input: false` draws a select without search
-
-A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is now a
-button that opens a plain list, as in Slack. Before, the field was ignored and you could type in the
-select. Nothing changes for a select that leaves the field out. If your tests type in such a select,
-click it and pick an option instead.
-
-#### Clicking another select first closes the open one
-
-While a select's list is open, a click on another select now only closes that list, as in Slack; the
-next click opens the other one. You don't need to change your app. A browser test that clicks
-straight from one open select to another needs a second click, or Escape first.
-
-#### Enter right after a click picks a multi-select's first row
-
-Clicking a multi-select in an `input` block now highlights the first row of its list in gray, as in
-Slack, so Enter picks that row. Before, Enter did nothing until an arrow key highlighted a row. If
-your tests click the field and press Enter, expect the pick, and its action if the block has
-`dispatch_action`.
-
-#### An arrow key highlights a select's first row at once
-
-When an arrow key opens the closed list of a select you can type in, for example after Escape, its first
-row now has the blue highlight, as in Slack, and the next ArrowDown moves to the second row.
-Before, the row was gray and the next ArrowDown stayed on it. If your tests open the list that way, use
-one ArrowDown less.
-
-ArrowUp no longer opens the closed list of a multi-select in an `input` block, as in Slack: a test that
-opens it with ArrowUp now finds it closed.
-
-#### Tab picks in a multi-select
-
-In the open list of a multi-select in an `input` block, Tab now picks the match of what you typed,
-the row you reached with the arrow keys or the mouse, or the gray first row after a click. It closes the list and stays in the field;
-the next Tab moves on. Until now it closed the list without a pick and moved on at once. If your
-tests press Tab there, expect the pick, and its action if the block has `dispatch_action`. Text that
-Escape left in the field is cleared when the focus leaves it.
-
-#### Enter closes a multi-select's list
-
-Picking an option in a multi-select with Enter now closes its list and leaves the focus in the field,
-as in Slack. A test that picks two options with the keyboard needs an extra ArrowDown after the first
-Enter, to open the list again. The selection dialog of a multi-select beside a section stays open, as
-before.
-
-#### Keys in a multi-select's dialog
-
-In the dialog a multi-select opens from a section, Tab now picks the row you typed for or reached
-with the arrow keys, and never removes a pick. With nothing typed it picks nothing. Picking with
-Enter or Tab closes the list and clears what you typed; the dialog stays open. Pressing Enter again
-then does nothing: type for the next option first.
-
-#### A click outside a multi-select's dialog closes it
-
-A click on the page beside the [selection dialog](/elements/select-menus) of a multi-select now closes it, as
-in Slack. The picks stay in the dialog and aren't sent, as with Escape. While its list is open, the first
-click closes only the list. A test that clicks outside the dialog has to open it again.
-
-#### Enter waits for an external select's new options
-
-In an external select with an `onOptions` handler, Enter picks nothing while the list still shows
-the options for what was typed before. Until now it picked the first of those. If your tests type and
-press Enter at once, wait until the new options show.
-
-#### Enter keeps an untouched time list open
-
-In the time list of a `timepicker` or `datetimepicker`, Enter now does nothing when you haven't typed
-a time and no row is highlighted, as in Slack. Until now it sent the time the field already had and
-closed the list. Scrolling the list with the mouse wheel leaves no row highlighted. If your tests
-rely on that action, pick a row or type a time first.
-
-#### A select or overflow menu closes when its confirm dialog opens
-
-Picking an option in a select or overflow menu with a [`confirm`](/elements/confirmation-dialogs) now
-closes the list before the dialog asks, as in Slack. It stays closed if the reader says no. The list of a
-multi-select in an input block opens again after either answer. Tests
-that look for the list behind the dialog, or pick again without opening it, need to open it first.
-
-#### A multi-select beside a section asks in its own dialog
-
-After Confirm in the selection dialog of a multi-select beside a section, its
-[`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) now appears in that same
-dialog, as in Slack, with the focus on the deny button. It used to be a second dialog. Four things to
-check in your tests:
-
-- The deny button goes back to the picks and no longer closes the dialog or takes the new picks away.
-  Cancel does both. `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with
-  nothing open and nothing picked.
-- Escape closes the dialog and keeps the picks on the button, without sending them.
-- A click in the first 0.3 seconds after the question appears or goes, or the second one of a double click,
-  does nothing. This only concerns tests in a real browser; clicks from a script always count.
-- The question is an `alertdialog` inside the `dialog`, no longer a `.sbk-confirm` element.
-
-#### A date picker's calendar closes when its confirm dialog opens
-
-Picking a day in a `datepicker` with a [`confirm`](/elements/confirmation-dialogs) now closes the
-calendar before the dialog asks, as in Slack. So does typing a date. The calendar stays closed, with the
-old date, if the reader says no. Tests that pick again after a no need to open the calendar first.
-
-#### An error your app returned goes when its field changes
-
-An error from `response_action: "errors"` now goes as soon as the person changes that field. Before, it
-stayed until the next submit. If your tests change a field and then look for the error, look first.
-
-#### Checkboxes, radio buttons, file inputs and date pickers are named groups
-
-In an input block, the element around these controls is now a group named by the block's label, as in
-Slack, so a screen reader reads the label with them. Outside one, a date picker's group is "Date" and
-a datetime picker's "Date and time".
-
-If your own tests look a date up with `getByLabelText`, they can now find the group as well as the
-field. Look up the field by role instead: `getByRole("textbox", { name: "Date" })`.
-
-#### Open option lists have a name
-
-The open list of a select, time picker or datetime picker is now named for screen readers, as in
-Slack: by its field's placeholder, or "Options" for a single select or time picker in an `input`
-block. You don't need to change your app. A test that finds a field by that name alone, such as
-`getByLabelText("Pick one")`, now finds the field and its list while the list is open; ask for the
-role too, with `getByRole("combobox", { name: "Pick one" })`.
-
-#### Containers are named groups
-
-A [`container`](/blocks/container) with a title now has `role="group"` and its title as its name, as in
-Slack. A test that finds a group by role alone may now find the container too; look for it by name.
-
-#### A hint ends in a period
-
-An input's `hint` now gets a period, as in Slack, unless it ends in `.`, `?`, `!` or `。`. Before, that
-happened only beside the "Press 'enter' to submit" hint. A test that looks for the exact text of a hint needs the
-period.
-
-#### Custom aliases to standard emoji are followed
-
-An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standard emoji, such as
-`shipit: "alias:rocket"`, now shows that emoji. Before, `:shipit:` stayed text, and an alias with a
-standard emoji's name showed the standard emoji of that name. If a test looks for the text `:shipit:`,
-look for the image with that alt text.
-
-#### A shortcode that isn't an emoji stays as you typed it
-
-A `:name:` that is no emoji, standard or in [`emoji.custom`](/guides/emoji#custom-emoji), keeps its
-capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as `:nope:` before. It's also one
-text node with the text around it, so a test can find the whole line at once.
-
-#### An image shows its alt text under the pointer
-
-As in Slack, an [`image`](/blocks/image) block now shows its `alt_text` in a tooltip while the pointer
-rests on the image, wherever the block stands. An [`image` element](/elements/image-element), beside a
-section or in a `context` block, now has its `alt_text` as its `title`, which the browser shows. If
-your tests look for a tooltip or a title, or compare markup, check them again.
-
-A tap no longer shows any of the package's tooltips in Safari, where one stayed until a tap elsewhere.
-In an app that doesn't set `box-sizing` itself, a tooltip with a long text is now 200px wide, as in
-Slack, instead of 224px.
-
-#### An image in a modal or on the Home tab has its title below it
-
-As in Slack, an [`image`](/blocks/image) block in a [modal](/surfaces) or on the Home tab now shows
-its title below the image, and no longer has the file size, the caret that hides the image or
-**Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On the
-Home tab the image can be up to 600px wide, and what doesn't fit is cut off at the edge of the tab,
-or of the [`container`](/blocks/container) it's in. The buttons at the image's end can then be out of
-sight; the tab or the container scrolls to them when they get the focus, and the tab scrolls back when
-it leaves. If your tests look for the caret there, or compare screenshots, change them.
-
-An image in a message keeps its caret, now named "Image preview" instead of "image", except in a
-container, where it has none. The caret's "Collapse" and "Expand" titles are gone.
-
-A `context` block that comes first in a container has 4px less space above it.
-
-A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the
-Home tab an `input` block has 12px more space above and below it.
-
-#### Rich text in tables shows every element
-
-A `rich_text` cell of a [`table`](/blocks/table) or [`data_table`](/blocks/data-table) left out emoji,
-channels, user groups, `@here` and dates. They now show, as in Slack. In a data table they also count
-when you sort, copy or download, and for the width of a column. If your tests read a cell's
-text or a downloaded CSV, expect the extra text; emoji are in it as shortcodes.
-
-#### Struck text in a `markdown` block can be several elements
-
-Text between `~~` with a bare address, inline code, bold or italic text in it is now several `<s>` elements
-instead of one, as Slack strikes each part through on its own. Tests that look for the whole struck
-text in one element have to look for its parts.
-
-#### Numbers and times read in order on a right-to-left page
-
-On a page with `dir="rtl"`, a `number_input` now shows "-2.5" instead of "2.5-", and the time pickers
-"10:30 AM" instead of "AM 10:30". Both stay at the right of their field. In the pickers' lists, each
-time is now in a `<span dir="ltr">`, on any page, which can change a snapshot of the markup. In a
-test, `getByText("10:00 AM")` can return that `<span>` instead of the option around it. Prefer
-`getByRole("option", { name: "10:00 AM" })`.
-
-#### Every block of a view has its block_id in the payload
-
-In `view_submission`, `view_closed`, `block_suggestion` and a view's `block_actions`, each block in
-`view.blocks` now carries a `block_id`, as Slack's do, also when your view sets none. It is the key
-of the block's values in `view.state.values`, so you can look one up from the other. A
-`plain_text_input` without a `dispatch_action_config` now shows Slack's default there. Both only
-add fields: you have something to change only if a test compares the whole payload, or the `view` of
-the [testing helpers](/guides/testing).
-
-You can send `view.blocks` back in `views.update`, with a row added or removed: the blocks you keep
-hold what was entered in them, and one without a `block_id` starts empty with an ID of its own.
-
-#### Smaller changes in behavior
-
-These matter only to a test on exactly that:
-
-- The buttons above a calendar are one toolbar with one Tab stop. The left and right arrow keys, Home and
-  End move between them.
-- Tab keeps the focus in an open menu, and Escape closes the menu.
-- Arrow keys, Home and End are left to the browser while Alt, Ctrl, Cmd or Shift is held. Alt+ArrowDown
-  still opens a closed list or calendar.
-- `{ago}` in a date rounds to the nearest month: 11 months and 17 days ago is "12 months ago".
-- An `onSubmit` that throws or rejects is logged with `console.error`. The modal stays open, as before.
+- **Content Security Policy:** if you have one, allow `cdn.jsdelivr.net` in `img-src` and `data:` in
+  `font-src` ([why](#content-security-policy-and-fonts)).
+- **Promises from `onAction`, `onPayload` and `onSubmit`:** make sure each one settles. Until it does, its
+  [button sends nothing](#handlers).
+- **State in your handlers:** it holds the values of [one message or view](#payloads-and-state), and no longer
+  those of blocks an update removed. A modal with steps can lose the answers of earlier ones without a sign.
+- **A `confirm` on a `datetimepicker`:** it [no longer asks](#date-and-time-pickers), so the value is sent at once.
+- **`disabled: true` in your payloads:** those elements [no longer send an action](#buttons-and-confirm-dialogs).
+- **Slack files:** `resolvers.slackFile` should return an image [at least 600px wide](#images-and-videos).
+- **Fonts:** import `fonts.css` [instead of `@fontsource/lato`](#content-security-policy-and-fonts).
+
+### Breaks code or tests
+
+#### Content Security Policy and fonts
+
+- [Typed emoji are images](#emoji) from `cdn.jsdelivr.net` now, also when your messages never had a shortcode.
+  Allow it in `img-src`, or set [`emoji.imageUrl`](/guides/emoji#standard-emoji) to your own host.
+- Five icons, in date, time, email and URL fields and a data table's filter, are small fonts in `data:` URLs
+  in the stylesheet. Allow `data:` in `font-src` to get them exactly where Slack draws them. Without it you
+  see the same icons as SVGs, about a pixel off at most.
+- The package ships the build of Lato that Slack serves, with the letters of Latin-script languages
+  (Vietnamese included), modern Cyrillic and modern Greek. Import `@nkootstra/block-kit/fonts.css` instead of
+  `@fontsource/lato`, so text is as wide as in Slack; [Installation](/installation) shows how. Without that
+  change your page keeps the Lato it has.
+- The package is 1.3 MB packed instead of 0.2, and 2.1 MB unpacked instead of 0.8. Your pages don't load
+  more by themselves: the fonts come only with `fonts.css`, and a browser fetches only the files whose
+  characters a page uses. With the weights 400, 700 and 900, an English page then loads 139 kB where
+  Fontsource's Lato was 69 kB, and a Polish or Turkish one 409 kB where it was 86 kB. Italic text and symbols
+  such as → come in files of their own, loaded only when a page has them.
+
+#### Handlers
+
+- **A second press on a button sends nothing for a second.** The `button` has `aria-disabled="true"` for that
+  time, so a double click or a repeated Enter sends one action where it sent two. If `onAction` or
+  `onPayload` returns a promise, the button also sends nothing until it settles, resolved or rejected.
+  Other buttons keep working. A button an update gave another `value` or `url` is a new one, which takes a
+  press at once; another text leaves it the same, so give a "Next page" button a `value` per page. Buttons
+  with the same `action_id` in blocks without a `block_id` need a `value` to be told apart.
+- **A second press on Submit sends nothing while your promise is pending.** Each press used to call
+  `onSubmit`, so a double click could save twice. Close and Cancel keep working, another view the modal shows
+  can be submitted, and so can a modal that stays open after `errors` or a rejection.
+- **A promise that never settles** keeps its button from sending, so make sure yours always settles, for
+  example with a timeout on the request.
+- **`onStateChange` is called before your own `useEffect`s**, because an input that starts with a value
+  reports it before the page is painted. Set up what your handler uses in the render or in a
+  `useLayoutEffect`. A custom element that reports a first value should do so in a `useLayoutEffect` too
+  ([Custom blocks](/reference/custom-blocks#add-an-element)); React 18 warns about that hook when it renders
+  on a server, and the same page shows how to avoid it.
+- **An `onSubmit` that throws or rejects** is logged with `console.error`. The modal stays open, as before.
+- **`linkComponent`** also gets `tel:` URLs, such as `tel:+15550100`. They are followed in every block now,
+  where such a link had no `href` and a button with one opened nothing.
+- **`resolvers.slackFile`** also gets the files of `context` blocks and of a card's `icon` and `hero_image`.
+
+#### Actions you didn't get before
+
+- [`layout`](/blocks/layout) blocks are drawn, with their blocks beside each other, where only the word
+  "layout" showed. Their buttons and menus send actions, and in a modal their inputs are part of the
+  submission: a required one left empty stops Submit. A `fallback`, meant for Slack clients that don't know
+  the block, is never drawn.
+- [`auth_provider`](/blocks/auth-provider) blocks are drawn, with a **Connect** or **Disconnect** button that
+  sends an action.
+- An `action_cell` of a [`data_table`](/blocks/data-table) shows its button, where the cell was empty. A click
+  calls `onAction` with the table's `block_id`.
+
+#### If you call `parse`
+
+`parse` from `@nkootstra/block-kit/mrkdwn` follows the changes under [Text in `mrkdwn`](#text-in-mrkdwn):
+
+- Addresses without `http://` are `link` nodes.
+- A `code` or `preformatted` node with a link, mention or date in it has `children`, the parts Slack shows.
+  Its `value` stays the code as typed.
+- An unknown `<!name>` is a `code` node with `isCommand: true`.
+- A `<!date^…|fallback>` whose timestamp isn't a number is a `date` node with `NaN` as its `timestamp`, where it
+  was plain text. Show the node's `fallback` when `formatSlackDate` returns an empty string.
+- The text next to a quote or a code block has all line breaks between the two when there is a blank line
+  there; one was missing. If you draw the nodes yourself, leave out one line break on each side of the quote
+  or code block where the text has one, because the block already starts and ends its own line. `parse` does
+  this only for `\n`, so replace `\r\n` with `\n` first.
+
+#### CSS properties
+
+Seven color properties are gone. The [theming guide](/guides/theming) never listed any of them, so this matters
+only if you took one from the stylesheet:
+
+| Gone                                                                                                                            | Set instead                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `--sbk-menu-highlight-bg`, a menu's highlighted row                                                                             | `--sbk-highlight`, which also colors the highlight in lists and calendars                               |
+| `--sbk-container-bg`, a chart's background                                                                                      | `--sbk-bg`, the background of the whole surface                                                         |
+| `--sbk-calendar-grid`, `--sbk-composer-separator`, the lines in a calendar and in the toolbar of a rich text input              | `--sbk-outline-ter`, which also draws the thin lines of images, containers, layouts and Markdown tables |
+| `--sbk-menu-separator`, `--sbk-hover-actions-separator`, the line in a data table's Sort menu and a chart's "More actions" menu | `--sbk-outline-ter`                                                                                     |
+| `--sbk-checkbox-checked-hover`, a checked box under the pointer or with the focus                                               | Nothing: the box keeps its color                                                                        |
+
+These parts take their color from another property than before. If you set the old one to color them, set the
+new one as well:
+
+| Part                                                                                                       | Property now                                                                                                |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The edge of a modal and a confirm dialog (was `--sbk-border`)                                              | `--sbk-dialog-ring`                                                                                         |
+| The line under a Home tab's tabs (was `--sbk-border`)                                                      | `--sbk-outline-ter`                                                                                         |
+| The line above a modal's buttons (was `--sbk-border`)                                                      | `--sbk-menu-divider`                                                                                        |
+| The border of a card, lighter in dark                                                                      | `--sbk-outline-ter`                                                                                         |
+| The edge of an open select or time list, and the line between groups of options (was `--sbk-menu-divider`) | `--sbk-outline-ter`                                                                                         |
+| "Clear Sort" in a data table (was `--sbk-code-text`)                                                       | `--sbk-menu-danger-text`, and `--sbk-danger` for its highlight                                              |
+| The time field of a date-time picker                                                                       | `--sbk-select-border`                                                                                       |
+| The button of a multi-select beside a section                                                              | `--sbk-button-border`, and `--sbk-button-hover-bg` on hover                                                 |
+| The current page's button in a data table                                                                  | `--sbk-primary-hover-tint` under the pointer and with the focus, `--sbk-primary-pressed-tint` while pressed |
+
+- Inline code and code blocks without a language have a background of their own, `#f8f8f8`, or `#1a1d21` in
+  dark, where it was a faint tint over what lay behind it. If you set `--sbk-bg` or draw messages on a color of
+  your own, set `--sbk-code-bg` too.
+- The `info`, `warning`, `error` and `success` levels of an [`alert`](/blocks/alert) have their own fill in dark.
+  If you set `--sbk-alert-info-bg`, `--sbk-alert-warning-bg`, `--sbk-alert-error-bg` or
+  `--sbk-alert-success-bg`, set it for the dark theme too. The icons of `warning` and `error` change a little
+  in dark as well.
+
+#### Classes and markup
+
+- Every element has a `<span class="sbk-element">` around it. It takes no space, but a direct-child selector
+  such as `.sbk-actions__action > .sbk-button` no longer matches: leave out the `>`.
+- `.sbk-timepicker__icon`, `.sbk-datetimepicker__icon`, `.sbk-datepicker__icon` and `.sbk-text-input__icon` were
+  the icon's svg and are a `<span>` now, with the icon drawn as a character. A `color` on them still
+  works. If you set a `width` and `height` to resize the icon, set `font-size` as well.
+  `.sbk-data-table__filter > svg` is `.sbk-data-table__filter-icon` now.
+- The label of a text field, single select, date picker or time picker in an `input` block is a `<label>`
+  instead of a `<div>`, so a click on it goes to the field. Styles of your page for every `label` now reach it;
+  its class is still `sbk-input__label`. The other elements keep a `<div>`.
+- The texts of blocks, buttons, options and labels carry `dir="auto"`, some on a new `<span>` inside the
+  element that held the text. A style for every `span` in a button or a title now reaches that one too.
+- `.sbk-rtmini__code` is `.sbk-mrkdwn__code` now, and in a task's details `.sbk-rtmini__link` is `.sbk-link`.
+- The color bar of an attachment is the background of `.sbk-attachment__bar`, no longer the border of
+  `.sbk-attachment`. The space between attachments is a margin of 8px below each `.sbk-attachment`, the last
+  one too, and no longer a `gap` of 4px on `.sbk-attachments`.
+- `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
+  `sbk-carousel__arrow--hidden` are gone. If your CSS makes a carousel's cards wider than 340px, set `max-width`
+  on `.sbk-carousel` too.
+- `sbk-image--file`, `sbk-hover-actions-host--fit`, `sbk-rich-list--bordered`, `sbk-timepicker__menu--input` and
+  `sbk-timepicker__menu--wide` are gone too, and nothing takes their place.
+- The lists in a `rich_text_input` no longer have the `sbk-rich-list` classes. Lists of one style in a row are one
+  `<ul>` or `<ol>`, and the level is on each `<li>`, in `data-level`.
+- A data table's page arrows have `aria-disabled="true"` at the first and last page instead of `disabled`, so
+  they can keep the focus. Look for `[aria-disabled="true"]` instead of `:disabled`.
+- A `number_input` is an `<input type="number">`, so page styles for `input[type="number"]` reach it.
+- The inputs of `radio_buttons` have a generated `name`. It was `<block_id>-<action_id>`, so two copies of a
+  message on one page shared one group, and picking in one cleared the other.
+
+#### Tests that find an element
+
+| What you look for                                                                                              | What changed                                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A typed emoji, `getByRole("button", { name: "🎉 Celebrate" })`                                                 | `{ name: "tada emoji Celebrate" }`                                                                                                                                |
+| An emoji image, `getByRole("img", { name: ":tada:" })`                                                         | `{ name: "tada emoji" }`. `getByAltText(":tada:")` works as before                                                                                                |
+| A select, confirm dialog or container with an emoji in its placeholder or title, `{ name: "Pick a stage 🌱" }` | `{ name: "Pick a stage :seedling:" }`                                                                                                                             |
+| `getByRole("dialog")` for a confirm or selection dialog                                                        | May also find a modal opened with `views.open`. Look for it by name                                                                                               |
+| `getByRole("button", { name: "Close" })` in a modal without `close`                                            | Finds the X and a new button in the footer                                                                                                                        |
+| `getByRole("textbox")` for a number input                                                                      | `spinbutton`                                                                                                                                                      |
+| Radio buttons by `name` attribute                                                                              | Find them by role and label                                                                                                                                       |
+| `getByLabelText` for a date, or a select's placeholder while its list is open                                  | Can also find the group or the list. Use `getByRole("textbox", { name: "Date" })` or `getByRole("combobox", { name: "Pick one" })`                                |
+| A group by role alone                                                                                          | A [container](/blocks/container) with a title, and the element around checkboxes, radio buttons, file inputs and date pickers, are named groups now. Look by name |
+| `getByRole("status")`                                                                                          | A multi-select in an `input` block has a hidden one, which tells a screen reader which chip is marked and which was removed                                       |
+| `getByText("Save")`, `getByText("10:00 AM")`                                                                   | Can return a new `<span>` inside the element. Use `getByRole("button", { name: "Save" })` or `getByRole("option", { name: "10:00 AM" })`                          |
+| The exact text of a hint                                                                                       | It ends in a period, unless it ended in `.`, `?`, `!` or `。`                                                                                                     |
+| An address in a `markdown` block, or a `rich_text` link with `truncated: true`                                 | A chip with a short label. Look at the link's `href`                                                                                                              |
+| Struck text in a `markdown` block                                                                              | Several `<s>` elements when it holds a bare address, inline code, bold or italic text                                                                             |
+| `document.body` having the focus after a press on a button                                                     | The button keeps the focus. From 0.10 on, the press took it away                                                                                                  |
+| An image's tooltip or `title`                                                                                  | An [image block](/blocks/image) shows its `alt_text` in a tooltip, and an [image element](/elements/image-element) has it as its `title`                          |
+| A field in a collapsed container of a modal or the Home tab                                                    | It is on the page, hidden. Check that it isn't visible                                                                                                            |
+| Row 11 or later of a `table`, block 6 or later of an attachment, or the end of a long text there or in a task  | Press **Open full table** or **Show more** first. A test that reads the page's text may find the start of a cut text twice                                        |
+
+Snapshots of the markup and screenshots change in many places: update them.
+
+#### Tests that press keys or click
+
+- **One button twice:** let the first promise settle and wait until `aria-disabled` is gone. With
+  [`@nkootstra/block-kit/testing`](/guides/testing) you need neither.
+- **A checkbox or a chip with a `confirm`:** unchecking, and removing a chip from a multi-select, ask first.
+- **From one open select to another:** the first click only closes the open list; click again, or press Escape first.
+- **Keys and clicks in lists:** see [Selects](#selects) and [Date and time pickers](#date-and-time-pickers).
+- **A carousel:** it shows one card at a time, so press "Next slide" to reach a button on another card.
+- **An error your app returned:** it goes as soon as the person changes that field, not at the next submit.
+  Look for it before you change the field.
+- **An action compared as a whole:** more of them carry `confirm` and `initial_options`; see
+  [Payloads and state](#payloads-and-state).
+
+#### The testing helpers
+
+In [`@nkootstra/block-kit/testing`](/guides/testing):
+
+- `select("priority", "High")` throws when no option is called "High", where it picked "High priority". Use
+  the whole text or the `value`. A text that fits two options only as they're drawn, such as "Send" for `"\nSend"` and
+  `"Send\n"`, throws too. Labels and options can also be named by their text as it's drawn, such as "Send now"
+  for `"Send\nnow"`.
+- `select()` throws for a user or channel the [directory](/elements/select-menus#users-select) doesn't list, unless
+  it looks like a Slack ID. Add an ID such as `user-9` to the directory, or use one such as `U0123456789`.
+- They throw on an element with `disabled: true`, and can't press a button that the user in their `identity`
+  doesn't see.
+- `deselect()` accepts the `confirm` of a chip or a checkbox, or denies it with `{ confirm: false }`. For a
+  `datetimepicker`, `{ confirm: false }` no longer holds the value back.
+- `getText()` also returns shortcodes, which it left out, and a typed emoji as its character. `click("🎉 Celebrate")`
+  works as before.
+- They open the collapsed containers around an element before they use it, in messages too, where they threw.
+- `ui.openTable()` opens a [table of more than ten rows](/guides/testing#interact) and gives the dialog.
+- `ui.click()` skips the second in which a button ignores presses, and waits for your promise.
+- Overlapping calls, as in `Promise.all([ui.click("a"), ui.click("b")])`, and a handler that never settles no longer
+  make later tests in the file fail with "Nothing is rendered". `ui.rerender()` draws at once while a handler
+  is still pending.
+
+### Payloads and state
+
+- **State holds only its own message or view.** With several messages under one provider, or a `<Modal>`
+  beside a message, the `state` your handlers get held the values of all of them, and one could overwrite
+  another's. It now holds those of the message or view the action came from. `onStateChange`, and
+  `useBlockKit().state` outside a message or view, still cover every one you render under the provider; a
+  component inside one gets that surface's state. A modal opened through `views` calls `onStateChange` with its
+  own values only, as before.
+- **Values of blocks an update removed are no longer sent.** After `views.update`, `message.update` or
+  `response_action: "update"`, `state.values` holds only the elements the new view or message has. To carry an
+  earlier step's answers through a modal, save them when that step is submitted, or put them in
+  `private_metadata`. `onStateChange` is called when values are dropped.
+- **An input with another `action_id` starts fresh.** An element keeps what the user entered only while its
+  `block_id` and `action_id` stay the same. One with another `action_id` used to keep showing the old value,
+  without its new `initial_value`, while `state.values` had nothing for it.
+- **Generated block IDs changed.** A block without a `block_id` inside another block or an attachment gets
+  another ID: the second child of the first block is `block-0-1`, no longer `block-1`, which was the second
+  block's ID too. Top-level blocks keep theirs. If your code looks up a value by a generated ID, set a
+  `block_id` yourself.
+- **Every block of a view has its `block_id` in the payload**, also when your view sets none: in
+  `view_submission`, `view_closed`, `block_suggestion` and a view's `block_actions`. It is the key of the
+  block's values in `view.state.values`. You can send `view.blocks` back in `views.update`, with a row added or
+  removed: the blocks you keep hold what was entered in them, and one without a `block_id` starts empty
+  with an ID of its own.
+- **A `plain_text_input` without a `dispatch_action_config`** has Slack's default there in those payloads.
+- **More actions send their `confirm` back:** those of checkboxes, selects, multi-selects, radio buttons, overflow
+  menus and date, time and date-time pickers, as buttons did. A multi static or multi external select also
+  sends its `initial_options`. We recorded this in Slack for most of them, and inferred it for multi external,
+  external, users and channels selects and multi-selects other than static ones. In an `input` block with
+  `dispatch_action`, an action never has the `confirm`.
+- **First values are there from the start.** An input reports its first value as soon as it is on the page, so
+  a very quick Submit or action has it too.
+- **A value typed into an external select is sent.** Without `onOptions`, an `external_select` or
+  `multi_external_select` takes what is typed on Enter, but its action and `state.values` had no
+  `selected_option`. They now carry an option with the typed text as its `text` and `value`.
+
+### Emoji
+
+- An emoji typed as a character, such as ✅ or 🚀, is drawn as Slack's image, like its `:shortcode:`, in most
+  `mrkdwn` and `plain_text` objects and in `markdown` blocks. That includes symbols such as ❤, ⚠, ✔ and ↔; to
+  keep one as text, type U+FE0E after it. In rich text, tables and the options of selects, checkboxes and
+  radio buttons it stays a character. [Emoji](/guides/emoji#emoji-typed-as-characters) lists every place.
+- A confirm dialog's title and buttons, a container's title and a text field's placeholder show the shortcode
+  as text: "⚠️ Delete it?" reads ":warning: Delete it?". A `:shortcode:` in a container's title is text now too.
+- Button labels also draw shortcodes now.
+- Actions, `state.values`, searches and a table's copy and download keep the character as it was typed.
+  Copying selected text from the page gives the `:shortcode:`.
+- An alias in [`emoji.custom`](/guides/emoji#custom-emoji) that points at a standard emoji, such as
+  `shipit: "alias:rocket"`, shows that emoji. Before, `:shipit:` stayed text, and an alias with a standard
+  emoji's name showed the standard emoji of that name.
+- A `:name:` that is no emoji keeps its capitals and its skin tone in the text: `:Nope::skin-tone-3:` showed as
+  `:nope:`. It's one text node with the text around it.
 - In a text field with a `max_length` or `min_length`, an emoji counts as 2 characters or more, such as 4 for a
   flag. The count shows only while the field has the focus.
 
-### What looks different
-
-Nothing to change here, unless your tests compare screenshots or snapshots of the markup: update those.
-
-#### A table of more than ten rows is cut off
-
-A [`table`](/blocks/table#long-tables) of more than ten rows, the header included, now draws the first ten,
-as in Slack. So does a table in a [`markdown`](/blocks/markdown#tables) block. A click on it, or on its
-**Open full table** button, opens every row in a dialog. The message gets shorter, and a click on a link in
-a cell of such a table opens the dialog; the link works there. A wide one scrolls sideways only in the
-dialog, and a print shows the first ten rows with the button. Tables of ten rows or fewer don't change,
-and a modal still shows every row.
-
-A test that looks for row 11 or later, or clicks a link in the table, has to open it first: press "Open full
-table", or call `ui.openTable()` of the [testing helpers](/guides/testing#interact), which gives the dialog.
-
-#### A line break in a table's cell starts a new line
-
-A `\n` in a `raw_text` or `rich_text` cell of a [`table`](/blocks/table) now starts a new line, as in Slack,
-so such a row gets higher. It was drawn as a space, and in the text of a link it still is. Copy table still
-gives a space for a line break, and Download table keeps it. A [`data_table`](/blocks/data-table) already
-drew them.
-
-#### Three line breaks in a row leave a larger gap
-
-In a [`rich_text`](/blocks/rich-text) block and a `plain_text` object, two line breaks in a row leave a gap of
-8px, and each one more now adds another 8px, as in Slack. Until now three or more left the same gap as two.
-Line breaks at the start of a `rich_text` block, and at the start and end of a `plain_text` object, are left
-out.
-
-#### An image is at most 600px wide and 400px high
-
-As in Slack, an [`image`](/blocks/image) now fits 600 x 400 in a message and on the
-Home tab, and 464 x 464 in a modal, so a tall or square one no longer fills the width. Its height can also differ
-from before by less than a pixel. A `slack_file` has the same limits as an `image_url`: it was at most 400 x 400,
-so a landscape one is now larger in a message wider than 400px. If you compare screenshots, update them.
-
-#### An attachment has a color bar and no box
-
-As in Slack, an [attachment](/surfaces#attachments) of a message now has a rounded color bar, as tall
-as its content, and no longer a border around it. The content starts 12px beside the bar, and an
-attachment without text or blocks above it stands right under the sender. If your CSS styled the bar
-as the border of `.sbk-attachment`, style the background of `.sbk-attachment__bar` instead. The
-space between attachments is now a margin of 8px below each `.sbk-attachment`, the last one too, and
-no longer a `gap` of 4px on `.sbk-attachments`.
-
-#### An attachment shows five blocks
-
-As in Slack, an [attachment](/surfaces#attachments) with more than five `blocks` now shows the first
-five, with a **Show more** button below them. The others are on the page but hidden, so a test that
-looks for one by its role has to press the button first. Their images load with the message.
-
-#### An attachment cuts long section text
-
-As in Slack, the text and the fields of a [`section`](/blocks/section#long-text) in an attachment's
-`blocks` now stop after five lines or 300 characters, with a **Show more** button below them. To
-keep all of a text in view, give the block `expand: true`. The rest is on the page but hidden, so a
-test that reads the page's text may find the start of it twice.
-
-#### A task cuts long details and output
-
-As in Slack, the `details` and the `output` of a task in a [`plan`](/blocks/plan) or a
-[`task_card`](/blocks/task-card#long-details-and-output) now stop after three lines or 250 characters,
-with a **Show more** button below each. The rest is on the page but hidden, so a test that looks for
-it by its role has to press the button first, and one that reads the page's text may find the start
-of it twice.
-
-An emoji alone on its line there is now 22px, as large as the others and as in Slack. It was 32px.
-
-#### An image in a container shows its title
-
-An [`image`](/blocks/image) block with a `title` in a [`container`](/blocks/container) of a message now
-shows that title above the image, as in Slack. It was hidden before. An image that isn't the first block
-in its container has 8px above it.
-
-#### An image smaller than 1 kB shows its size in bytes
-
-The caption of an [`image`](/blocks/image) in a message now reads "(598 B)" where it read "(1 kB)".
-
-#### A container shows its `rich_text_title`
-
-A [`container`](/blocks/container) with a `rich_text_title` had no title before. It now shows one, and
-shows it instead of `title` when the block has both, as Slack does. A `mrkdwn` subtitle is now as small
-and gray as a `plain_text` one, 13px instead of 15px. If your tests compare screenshots of containers,
-check them again.
-
-#### Mentions show the icon at their `icon_url`
-
-A rich text `attachment_mention` with an `icon_url` is now a blue pill with that icon; it was an underlined
-link. A `work_object_mention` shows its `icon_url` before the icon `resolvers.app` gives.
-
-#### A markdown block takes away the space between blocks
-
-A message or view with a [`markdown`](/blocks/markdown) block has less space between all its blocks,
-as Slack draws it: only the blocks' own margins are left, without the 16px of a modal or the 4px of a
-message and the Home tab in between.
-
-#### Markdown quotes show all they hold
-
-A quote in a `markdown` block used to show only its paragraphs. As in Slack, it now also shows its
-lists, code blocks, headings, tables and nested quotes. Each paragraph is a `<blockquote>` of its own,
-4px from the next, which can change a snapshot of the markup.
-
-#### A quote before a bordered list shares its bar
-
-In a `rich_text` block, a `rich_text_quote` right before a list with `border: 1` is now part of the
-quote around that list, as one after it already was. The two were 4px apart, so such a block is a
-little less tall, and there is one `<blockquote>` where there were two.
-
-#### A quote with a border has a second bar
-
-A `rich_text_quote` with `border: 1` now stands inside another quote, as in Slack: it has a second bar, and its
-text starts 15px further in. There are two `<blockquote>` elements where there was one. The quotes and
-bordered lists right before and after it are part of the outer one, so a quote between two bordered lists no
-longer breaks their bar.
-
-#### Data tables read `page_size`
-
-A [`data_table`](/blocks/data-table) now shows `page_size` rows per page, as in Slack. Before, it always
-showed 5. If a payload already has the field, its table changes height and its pager has other pages.
-
-#### A user from an LLM can be "user not found"
-
-A rich text `user` with `from_llm: true` whom `resolvers.user` doesn't know now reads "user not found" on
-gray, with a warning sign. It was an empty outline without text.
-
-#### An option's description is beside its label
-
-In the list of a select, an option's `description` now follows its label on the same line, as in Slack,
-instead of standing below it. When the two don't fit, the line is cut off.
-
-#### A date with a `timezone` is shown in that zone
-
-A rich text `date` with a `timezone`, such as `"America/New_York"`, now reads in that zone, as in Slack. It
-was shown in the provider's `timeZone`, or else in the viewer's.
-
-#### Rich text in fields and tasks takes its own direction
-
-What someone writes in a `rich_text_input`, and the details and output of a task in a `task_card` or
-`plan`, now run from right to left when they start in Hebrew or Arabic, as in Slack. The text stays at
-the same side of the page. The marks of a Hebrew or Arabic list in the field move to the right of its
-text. In the same way, an English text there runs from left to right on a right-to-left page, with
-the marks of its lists to its left. Rich text in messages keeps the direction of the page.
-
-A task's details and output have a new `<div>` around them, which can change a snapshot of the markup.
-
-#### Tags have their own colors
-
-A rich text `tag` is now drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg`
-and `--sbk-tag-text` still set the colors of a blue tag, and each other color has
-[properties of its own](/guides/theming).
-
-#### A citation has a card
-
-Resting the pointer on a citation in a [`rich_text` block](/blocks/rich-text) now shows a card with its
-`details.title`, the host of its `url` and its `details.snippet`, as in Slack. A citation without a title
-or a snippet has no card.
-
-A citation whose `details.citation_type` is `external`, `message` or `memory` no longer looks like one of a
-web page: it shows its app's icon, only its number, or its number and "Memory".
-
-### What is only better
-
-Nothing to do. These are here so you know about them.
-
-#### Cards draw all of Slack's icons
-
-A card's `slack_icon` now draws all 54 names Slack documents, listed under
-[Slack icons](/blocks/card#slack-icons). Before, it drew six, and the others showed a gray badge with
-the name in a tooltip. Any other name still shows that badge.
-
-An image in a card's `icon` now has Slack's light gray square behind it. You see it around an image
-that isn't square and through a transparent one.
-
-#### Hide image leaves an image in a container
-
-**Hide image**, in the menu of an [`image`](/blocks/image) in a [`container`](/blocks/container) of a
-message, now only closes the menu, as in Slack. Before, it removed the image, and nothing could bring
-it back.
-
-#### A value typed into an external select is sent
-
-Without `onOptions`, an `external_select` or `multi_external_select` takes what is typed on Enter, but
-its action and `state.values` had no `selected_option`. They now carry an option with the typed text
-as its `text` and `value`.
-
-#### A time list opens on the chosen time
-
-A [`timepicker`](/elements/time-picker) or [`datetimepicker`](/elements/datetime-picker) with a time from its
-list, such as 11:00 AM, now opens the list scrolled to that time, as in Slack. Before, it opened at the top.
-No row is highlighted, so ArrowDown still starts at the top: at "Clear selection" where that is offered.
-
-#### A time field takes what you type while its list is closed
-
-When you tabbed to the time field of a [`timepicker`](/elements/time-picker) or
-[`datetimepicker`](/elements/datetime-picker) with a time chosen and started typing, the first character opened
-the list and was lost: "3:15 pm" became ":15 pm". It now stays. Enter on the closed field now opens the list,
-as in Slack.
-
-#### Overlapping calls in the testing helpers leave later tests alone
-
-In the [testing helpers](/guides/testing), calls that overlapped, as in
-`Promise.all([ui.click("a"), ui.click("b")])`, and a handler that never settled made every later test in the
-file fail with "Nothing is rendered". They don't any more. `ui.rerender()` now also draws at once while a
-handler is still pending.
-
-#### An open list closes when your app opens a modal
-
-A list, menu or calendar that is open when your app opens or pushes a modal now closes. Before, it stayed
-on top of the modal.
-
-#### Photos, checkmarks and bullets are printed
-
-A browser leaves out backgrounds when it prints, and with them went the photo of an image block, a
-checked checkbox, the bullets of a list, the colors of a chart's legend and the title of a running
-plan or task. They now print. See [Theming](/guides/theming).
-
-#### Server-rendered pages can forbid inline styles
-
-Under a Content Security Policy without `'unsafe-inline'` for styles, a server-rendered page stayed
-without the photos of image blocks, the colors of charts, the columns of data tables and the size of
-emoji. They now appear once the page hydrates. See
-[Content Security Policy](/guides/server-rendering#content-security-policy).
+### Text in `mrkdwn`
+
+In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
+
+**Line breaks**
+
+- A line break in a `plain_text` object starts a new line, where it was a space: in a section, header, context,
+  alert, button, option, label or hint, in an image's title and a confirm dialog's text, in a card's body and
+  subtext, in a video's title and description, and in a modal's title and buttons. Replace line breaks that
+  shouldn't show with spaces.
+- A blank line in `mrkdwn` is a gap of 8px, where it was as high as a line. Blank lines at the start and the
+  end of a text no longer show. In a quote or a code block a blank line is still a whole line, and so is a
+  line with only a space in it.
+- In `rich_text` blocks and `plain_text`, two line breaks in a row leave a gap of 8px, and each one more adds
+  another 8px, where three or more left the same gap as two. Line breaks at the start of a `rich_text` block,
+  and at the start and end of a `plain_text` object, are left out.
+- In mrkdwn, plain text, rich text and `markdown` blocks, `textContent` has line breaks where blank lines
+  are. [`getText()`](/guides/testing) gives the same as before.
+
+**Links**
+
+- Addresses without `http://` are links, also in code and in a confirm dialog: `example.com/a` goes to
+  `http://example.com/a`, `name@example.com` to `mailto:name@example.com`, and `<example.com|label>` works too.
+  Slack goes by the ending: `.com`, `.nl`, `.io` and `.app` are links, for example, while `.dev`, `.zip`,
+  `README.md` and `node.js` stay text. That goes for `www.` addresses too: `www.example.dev` is no longer a
+  link. Write `<https://example.dev>` to link one of those. To keep an address as text, set
+  `verbatim: true` on the text object, or use `plain_text`.
+- A URL typed without `<` and `>` takes in the mark right after it. In `*https://example.com/a*` the asterisks
+  stay as typed and the last one is part of the link. Write `<https://example.com/a>` to format a URL or to
+  keep a mark out of it. Without a path the mark stays out: `*https://example.com*` is a bold link.
+- A URL ends at the quote or bracket that closes one before it, also in compact code:
+  `["https://example.com/a","https://example.com/b"]` has two links. After a host without a path it ends at the
+  first character that can't be in a host, such as a comma.
+- A URL right after a quote's `>`, without a space, is no link, nor is one whose host starts with a mark or an
+  emoji. Of `https://*.example.com` only `example.com` is a link.
+- A `|` in a URL is written as `%7C`, in the address and in its text, and a `"` as `%22` in the address. A host
+  that mixes Latin letters with another script shows in its `xn--` form, while the address keeps it as typed.
+- `<...>` links an address with `//`, `mailto:` or `tel:`. Anything else with a colon, such as `<a:b>`,
+  `<std::vector>` or `<javascript:...|label>`, shows as typed, in code or outside it, and so does
+  `<#name|label>` when the name isn't a channel's id. `<!name>` with a name Slack doesn't know, such as
+  `<!doctype html>`, is drawn as code, with its brackets.
+- An address with `ftp://` before it looks like a link and has the hover card, but a click opens nothing. The
+  same goes for a `markdown` block.
+
+**Code**
+
+- Links, dates and mentions such as `<!here>` are drawn in inline code and in code blocks, without their
+  brackets, and a bare URL there is a link. To show such text as typed, escape its bracket:
+  `&lt;https://example.com/a&gt;` or `&lt;!here>`.
+- Inline code ends on the line it starts on. With a line break between its two backticks, the text and the
+  backticks show as typed. Put code of more than one line between two ` ``` `.
+- A link in inline code has the code's color instead of blue, also in a `rich_text` block, and so does one in a
+  code block of a `mrkdwn` text. Curly double quotes in code show as straight ones.
+
+**Dates**
+
+- `{date}`, `{date_short}`, `{date_long}` and their `_pretty` variants leave the year out of a date less than
+  182 days before or after now: "Nov 30" instead of "Nov 30, 2026". This holds for `<!date^…>`, a rich text
+  `date` and `formatSlackDate`. In tests, set the clock, or pass `now` to `formatSlackDate`. If you
+  always need the year, use `{date_num}`, `{date_slash}` or `{date_long_full}`.
+- `{date_long_full}` no longer starts with the weekday: it is "November 30th, 2026".
+- `{ago}` rounds to the nearest month: 11 months and 17 days ago is "12 months ago".
+- A `<!date^…|fallback>` whose timestamp isn't valid shows its fallback.
+- A date in a server-rendered page no longer causes a hydration mismatch when the browser reads it in another
+  zone or at another moment. For that, a linked date has a `<span>` inside its link.
+
+### `markdown` blocks
+
+**Links**
+
+- An address without a text of its own is a chip with a link icon and a short label: `https://example.com/docs/`
+  reads "example.com/docs". For a plain link, give it a text:
+  `[example.com/docs](https://example.com/docs)`.
+- A URL right after a quote, a square bracket, a letter, an emoji, `{`, `,`, `:`, `=` or `/` is text, such as
+  `"https://example.com"`, `[https://example.com]`, `See:https://example.com` and both URLs in
+  `["https://example.com/a","https://example.com/b"]`. So is one right after a Chinese, Japanese or Thai word. Put
+  a space before it, or write `<https://example.com>`. A `www.` address is a link after a quote, a bracket or
+  another of those marks.
+- A `;` at the end of a URL is part of the link, with what stands before it: write a space before the `;` in
+  `(https://example.com/a);`. A `|` in a URL is written as `%7C`.
+- `[docs](docs)` is only its text when there is no `/` anywhere in the message, and `[text]()` always is. Write
+  `[docs](/docs)` or a full address to be sure of a link.
+- Bold, italic, struck and code marks inside a link's text are left out. Put them around the link:
+  `**[docs](https://example.com)**`.
+- An image (`![Diagram](https://example.com/diagram.png)`) is a link to the image, or a chip without a
+  description, where it was left out. Links by reference (`[guide][1]`) are links too.
+- Resting the pointer on any link opens Slack's card with the address.
+
+**Lists, quotes and HTML**
+
+- A list with a task (`- [ ]` or `- [x]`) has checkboxes instead of bullets or numbers, and a done task is
+  struck through. If your app draws its own checkboxes in the text, you can stop doing so.
+- A heading, quote, code block or table inside a list item shows as plain text, where it was left out. Text
+  after a nested list stands above that list.
+- A quote also shows its lists, code blocks, headings, tables and nested quotes. Each paragraph is a
+  `<blockquote>` of its own, 4px from the next.
+- A heading is plain text with emoji, without the bold, code or links in it.
+- A block of HTML and tags within text show as text, except for comments; they were left out. An `<img>` is
+  a link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
+  shouldn't see, take it out of the text first.
+- Footnotes show as typed, as Slack has none. Only a note of a single word disappears when there is no `/` in
+  the message, and its `[^1]` then reads "^1".
+
+**Space and length**
+
+- Each blank line between paragraphs, lists, quotes and other blocks of text draws a gap of 8px, also below the
+  last text; several in a row drew one. Nothing changes between the items of a list, inside a quote, or right
+  below a heading, divider or table. Blank lines around an HTML comment, a `<details>` tag or the line that
+  defines a link's address count too. Take out blank lines you don't want to see.
+- A line with only an HTML comment is an empty line of text. Put a blank line on both sides of a comment right
+  next to a list, quote, table, code or `---`, or that block can change.
+- The last paragraph no longer has an 8px space below it, and a message or view with a `markdown` block has less
+  space between all its blocks: only their own margins, without the 16px of a modal or the 4px of a message
+  and the Home tab.
+- Slack's limit of 12,000 characters holds for all `markdown` blocks of a payload together. A block that takes
+  the total past it, and every one after it, shows its text unparsed, with the asterisks and pound signs in
+  view. Shorten the message or send it as more than one.
+- A table of more than ten rows is [cut off](#tables). The buttons to copy and download a table are at the
+  right edge of the message, so they no longer cover a narrow table.
+
+### `rich_text` blocks
+
+- A link with `truncated: true` is a [chip with a short label](/blocks/rich-text), where it was a link like any
+  other.
+- `style.client_highlight` draws an element on yellow; it did nothing.
+- A `date` with a `timezone`, such as `"America/New_York"`, reads in that zone, where it was the provider's
+  `timeZone` or else the viewer's.
+- A `tag` is drawn in its `color`, and in light gray without one; every tag was blue. `--sbk-tag-bg` and
+  `--sbk-tag-text` still set the colors of a blue tag, and each other color has
+  [properties of its own](/guides/theming).
+- Resting the pointer on a citation shows a card with its `details.title`, the host of its `url` and its
+  `details.snippet`. A citation that lacks either a title or a snippet has no card. One whose
+  `details.citation_type` is `external`, `message` or `memory` no longer looks like a web page:
+  [Types of citation](/blocks/rich-text#types-of-citation) lists what each shows.
+- An `attachment_mention` with an `icon_url` is a blue pill with that icon; it was an underlined link. A
+  `work_object_mention` shows its `icon_url` before the icon `resolvers.app` gives.
+- A `user` with `from_llm: true` whom `resolvers.user` doesn't know reads "user not found" on gray, with a
+  warning sign. It was an empty outline without text.
+- A `rich_text_quote` with `border: 1` stands inside another quote: it has a second bar, its text starts 15px
+  further in, and there are two `<blockquote>` elements. The quotes and bordered lists right before and after it
+  are part of the outer one. So is a quote right before a list with `border: 1`: the two were 4px apart, and
+  there is one `<blockquote>` where there were two.
+
+### Buttons and confirm dialogs
+
+- An element with [`disabled: true`](/elements#disabled) is grayed out and does nothing when pressed. The field
+  was ignored, so the element worked and sent its action.
+- If you pass a `user` in the provider's [`identity`](/reference/block-kit-provider), a button, icon button,
+  feedback buttons or group of checkboxes whose `visible_to_user_ids` don't name that user is left out. The
+  library drew it for everyone. A button in a data table's cell and checkboxes in an `input` block
+  [still show for everyone](/elements/button#buttons-for-some-people-only). If one is missing for a person who
+  should have it, check that `identity.user.id` is that person's Slack user ID. Without a `user` nothing
+  changes. [`block-kit dev`](/guides/local-development) has a user of its own, `U0123456789`, so a button that
+  names only others doesn't show there.
+- A pressed button keeps the focus.
+- In the `text` of a [`confirm`](/elements/confirmation-dialogs), `*bold*`, `_italic_`, `~strike~`, code and quotes
+  stay as you typed them, asterisks included. Links, mentions, dates and emoji are still drawn. Take marks you
+  don't want to show out of the text.
+- A long `title` of a `confirm` is cut off with an ellipsis, where it wrapped. That starts at about 40
+  characters, and at about 20 on a phone. Put the rest in the `text`.
+
+### Selects
+
+**All selects**
+
+- With a [`resolvers.directory`](/elements/select-menus#users-select), a users, conversations or channels select no
+  longer sends what you search for: a misspelled name, or "gr" after a click on its match. Enter takes typed
+  text only when nothing in the list matches it, and it is an ID the directory lists or looks like a Slack ID,
+  such as `U0123456789`. Anything else stays in the field and sends nothing. If people type IDs of another
+  form, add those to the directory. Without a directory Enter still takes whatever is typed.
+- In an external select with an `onOptions` handler, Enter picks nothing while the list still shows the options for
+  what was typed before. If your tests type and press Enter at once, wait until the new options show.
+- A select or overflow menu with a `confirm` closes its list before the dialog asks, and stays closed after a
+  no. The list of a multi-select in an `input` block opens again after either answer.
+- A `static_select` with [`show_search_input: false`](/elements/select-menus#without-search) is a button that opens a
+  plain list. The field was ignored and you could type in the select; in tests, click it and pick an option.
+- When an arrow key opens a closed list, for example after Escape, its first row has the blue highlight at once,
+  and the next ArrowDown moves to the second row. The row was gray, and the next ArrowDown stayed on it: use
+  one less.
+- An open list is named for screen readers by its field's placeholder, or "Options" for a single select or time
+  picker in an `input` block.
+- An option's `description` follows its label on the same line instead of standing below it. When the two don't
+  fit, the line is cut off, and so is a label too long for its row.
+
+**A multi-select in an `input` block**
+
+- **Click:** highlights the first row in gray, so Enter picks it. Enter did nothing until an arrow key
+  highlighted a row.
+- **Enter:** picks, closes the list and leaves the focus in the field. A test that picks two options needs
+  an extra ArrowDown after the first Enter.
+- **Tab:** picks the match of what you typed, the row you reached with the arrow keys or the mouse, or the gray
+  first row after a click. It closes the list and stays in the field; the next Tab moves on. It closed the
+  list without a pick and moved on at once. A pick sends its action if the block has `dispatch_action`.
+- **Backspace in the empty field:** the first one closes the list and marks the last chip in blue, and a second one
+  removes it and sends the action. It did nothing there. The mark stays through ArrowDown, Escape and a pick,
+  so a Backspace after those removes the chip too; a pick that a `confirm` asks about takes the mark away.
+  ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
+- **ArrowUp:** no longer opens the closed list.
+- **A click on an option it already has:** does nothing. It closed the list, and asked for the `confirm` without an
+  effect. Press Escape to close the list.
+- **Text that Escape left in the field:** is cleared when the focus leaves it.
+- **Removing a chip:** asks for the `confirm` too. The chip stays, and no action is sent, until the reader confirms.
+
+**The selection dialog of a multi-select beside a section**
+
+- Tab picks the row you typed for or reached with the arrow keys, and never removes a pick. With nothing typed
+  it picks nothing. Picking with Enter or Tab closes the list and clears what you typed; the dialog stays
+  open. Pressing Enter again then does nothing: type for the next option first.
+- A click on the page beside the dialog closes it, but only the list while that is open. The picks stay in the
+  dialog and aren't sent, as with Escape.
+- After Confirm, its [`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) appears in that
+  same dialog, as an `alertdialog` inside the `dialog` and no longer a `.sbk-confirm` element, with the focus on the
+  deny button. The deny button goes back to the picks; Cancel closes the dialog and takes the new picks away.
+  Escape closes the dialog and keeps the picks on the button, without sending them.
+- In a real browser, a click in the first 0.3 seconds after that question appears or goes, or the second one of a
+  double click, does nothing. Clicks from a script always count.
+- `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with nothing open and nothing picked.
+
+### Date and time pickers
+
+- A [`datetimepicker`](/elements/datetime-picker) with a `confirm` sends a picked date or time at once, in a
+  message and in a modal. Slack's docs describe a dialog, but Slack shows none (Block Kit Builder, 25 December
+  2026). If your app relied on the question, ask it yourself before you act on the value, for example in a modal.
+- A `datepicker` with a `confirm` closes its calendar before the dialog asks, also when the date was typed. It stays
+  closed, with the old date, if the reader says no.
+- In the time list of a [`timepicker`](/elements/time-picker) or `datetimepicker`, Enter does nothing when you
+  haven't typed a time and no row is highlighted; the list stays open. It sent the time the field already had.
+  Scrolling with the mouse wheel leaves no row highlighted.
+- The time list opens scrolled to a chosen time that is in it, such as 11:00 AM, where it opened at the top. No
+  row is highlighted, so ArrowDown still starts at the top: at "Clear selection" where that is offered.
+- A time field takes what you type while its list is closed. The first character opened the list and was lost:
+  "3:15 pm" became ":15 pm". Enter on the closed field opens the list.
+- The buttons above a calendar are one toolbar with one Tab stop. The left and right arrow keys, Home and End
+  move between them.
+- `<Message>` shows its time in the `timeZone` of its `<BlockKitProvider>`, unless it has one of its own. To keep the
+  viewer's zone for the message time only, pass that zone to `<Message>`.
+
+### Checkboxes and text fields
+
+- [Checkboxes](/elements/checkboxes) with a `confirm` ask when a box is unchecked too. The box stays checked, and
+  no action is sent, until the reader confirms.
+- In a `number_input` the browser decides which keys the field takes. It can show text that is no number, such
+  as "1-2", and its value in `state.values` is then empty: a modal refuses to submit it, and Enter sends no
+  action. Without `is_decimal_allowed: true`, a decimal can be typed but is refused in the same way. An
+  exponent such as `1e5` is a number, and is sent as typed.
+- A `number_input` whose `initial_value` the browser doesn't take as a number, such as `5.`, `+5` or `1,5`, starts
+  empty. Send a plain number, such as `5` or `1.5`.
+- In a `<form>` of your own, the browser checks `min_value` and `max_value` when that form is submitted, unless it
+  has `noValidate`. In some browsers, such as Chrome, scrolling over the field while it has the focus changes
+  its number. We expect the same in Slack, but haven't seen it there.
+- Each level of a list in a `rich_text_input` stands further in, with its own bullets or numbers (1. a. i.). When
+  someone edits a pasted nested list, its value in `state.values` has the items in the order they stand; the
+  deeper ones came last.
+
+### Modals and the Home tab
+
+- A modal your app opens with `views.open` or `views.push` has `role="dialog"`, `aria-modal` and its title as its
+  name. It takes the focus as it opens, keeps Tab inside, and gives the focus back when it closes, so your app
+  needn't move it. Escape closes it as the X does: the whole stack closes, and `onClose` runs under
+  the same rules. If your app closes modals on Escape itself, remove that. A `<Modal>` you render yourself is
+  unchanged.
+- An empty required input, or one with an invalid value, also stops Submit when it's in a
+  [`container`](/blocks/container), a [`callout`](/blocks/callout), a `condition` or a `fallback`. A collapsed
+  container opens when there's an error in it, also one your app returns, and the person can close it again.
+  That it opens is our own choice: Slack refuses a container in a modal.
+- A modal and the Home tab keep the content of a collapsed container on the page, hidden, so its values are in
+  the view's state from the start. In a message the content is still off the page.
+- Every modal has a footer. One without a `close` has a "Close" button there, also when it has no `submit`; it had
+  only the X, or a lone Submit. The modal is 77px taller if it had no footer.
+- In a modal, each element of an [`actions`](/blocks/actions) block takes half the width, also when it's on its
+  own. Only checkboxes and radio buttons keep a row of their own: a date-time picker shows its time under its
+  date, and a rich text input folds the formatting buttons that don't fit into a "More options" button. Select
+  menus and date and time pickers there are 28px tall instead of 36px, and the block no longer adds 8px below
+  itself. If your own CSS sizes these elements, check it again.
+- A `context` block in a modal has less space around it, and its images are 16px instead of 20px. On the Home tab
+  an `input` block has 12px more space above and below it.
+- A list, menu or calendar that is open when your app opens or pushes a modal closes. It stayed on top.
+
+### Attachments
+
+- An [attachment](/surfaces#attachments) has a rounded color bar, as tall as its content, and no border around it.
+  The content starts 12px beside the bar, and an attachment without text or blocks above it stands right under
+  the sender.
+- It shows the first five of its `blocks`, with a **Show more** button below them. The others are on the page but
+  hidden, and their images load with the message.
+- The text and the fields of a [`section`](/blocks/section#long-text) in it stop after five lines or 300 characters,
+  with a **Show more** button. To keep all of a text in view, give the block `expand: true`.
+
+### Tables
+
+**`table` blocks and tables in Markdown**
+
+- A [`table`](/blocks/table#long-tables) of more than ten rows, the header included, draws the first ten, and so
+  does a table in a [`markdown`](/blocks/markdown#tables) block. A click on it, or on its **Open full table**
+  button, opens every row in a dialog. A click on a link in such a table opens the dialog; the link works
+  there. A wide one scrolls sideways only in the dialog, and a print shows the first ten rows with the button. A
+  modal still shows every row.
+- A `\n` in a cell of a `table` starts a new line, where it was a space; in the text of a link it still is. Copy
+  table gives a space for it, and Download table keeps it.
+
+**Cells of both kinds of table**
+
+- A `rich_text` cell shows emoji, channels, user groups, `@here` and dates, which were left out. In a data table
+  they also count when you sort, copy or download, and for the width of a column. Emoji are in a cell's text
+  and a downloaded CSV as shortcodes.
+- A bold, italic, struck-through or code link in a cell shows that style. Links in a `table` are underlined,
+  and inline code has the color of code, and keeps its spaces and line breaks, so it can make the row taller.
+  Resting the pointer on a link opens Slack's card with the address.
+
+**`data_table` blocks**
+
+- A [`data_table`](/blocks/data-table) shows `page_size` rows per page, where it always showed 5.
+- The search box no longer finds a user in a `rich_text` cell by name, or a channel. It does find dates, `@here`,
+  user groups and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
+  name in a `raw_text` cell.
+- The pager is one Tab stop, and the arrow keys move between its buttons. The table is a `group` named "Compact
+  view of" and its caption, its rows and columns are numbered, and it reads `row_header_column_index`.
+
+### Images and videos
+
+- An [`image`](/blocks/image) fits 600 x 400 in a message and on the Home tab, and 464 x 464 in a modal, so a tall
+  or square one no longer fills the width. Its height can also differ from before by less than a pixel.
+- A `slack_file` has the same limits; it was at most 400 x 400. Return an image at least 600px wide from
+  `resolvers.slackFile`, or 1200px for sharp screens: an image block is as large as the image it gets, so a
+  small thumbnail stays small.
+- A `slack_file` image in a [`context`](/blocks/context) block, and a [`card`](/blocks/card)'s `icon` or `hero_image`,
+  show the URL `resolvers.slackFile` returns. A [`container`](/blocks/container) whose `icon` is a `slack_file` shows
+  no icon instead of a broken image.
+- An image block shows its `alt_text` in a tooltip while the pointer rests on it.
+- In a message, the caret that hides the image is named "Image preview" instead of "image", and its "Collapse" and
+  "Expand" titles are gone. An image smaller than 1 kB shows its size in bytes: "(598 B)" instead of "(1 kB)".
+- In a [`container`](/blocks/container) of a message, an image shows its title above it, which was hidden, and has
+  no caret. One that isn't the first block has 8px above it. **Hide image** in its menu only closes the menu;
+  it removed the image, and nothing could bring it back.
+- In a [modal](/surfaces) or on the Home tab, an image has its title below it, and no longer has the file size, the
+  caret or **Hide image** in its menu. In a modal an image smaller than the blocks stands in the middle. On
+  the Home tab what doesn't fit is cut off at the edge of the tab, or of the container it's in. The buttons at
+  the image's end can then be out of sight; the tab or the container scrolls to them when they get the focus,
+  and the tab scrolls back when it leaves.
+- A [`video`](/blocks/video) shows its `provider_name` and `provider_icon_url` only when it has an `author_name`.
+- In a modal and on the Home tab, the frame of a video is as wide as the blocks, less 24px, where it was at most
+  360px. A size of your own for `.sbk-video__frame` still works.
+
+### Cards, carousels, containers and tasks
+
+- The `hero_image` of a [`card`](/blocks/card) fills a 4:3 box, also while it loads. An image of another shape is
+  cropped around its middle. If a part near the edge matters, make the image 4:3. One with a `slack_file` that
+  `resolvers.slackFile` gives no URL for leaves an empty 4:3 box with its alt text in the corner, where it was
+  one line of alt text. Add the [resolver](/blocks/image#slack-files), or leave the image out.
+- A card's `slack_icon` draws all 54 names Slack documents, listed under [Slack icons](/blocks/card#slack-icons),
+  where it drew six. Any other name shows a gray badge with the name in a tooltip. An image in a card's `icon`
+  has Slack's light gray square behind it.
+- A [`carousel`](/blocks/carousel) shows one card, with Previous and Next buttons beside it, instead of a row that
+  scrolls sideways. It is at most 460px wide: a card of 340px with a button on both sides. In a wider message
+  the rest of the line stays empty.
+- A [`container`](/blocks/container) shows its `rich_text_title`, instead of `title` when it has both. A `mrkdwn`
+  subtitle is as small and gray as a `plain_text` one, 13px instead of 15px. A `context` block that comes first
+  in a container has 4px less space above it.
+- The `details` and `output` of a task in a [`plan`](/blocks/plan) or a
+  [`task_card`](/blocks/task-card#long-details-and-output) are drawn as a [`rich_text` block](/blocks/rich-text).
+  Lists, emoji, channels, user groups, `@here` and dates were left out, and several sections ran together on
+  one line. Inline code is red (`rgb(192, 19, 67)` in the light theme) instead of gray, a link in a plan's task
+  is underlined, and there is a new `<div>` around both.
+- They stop after three lines or 250 characters, with a **Show more** button below each. An emoji alone on its line
+  there is 22px, where it was 32px.
+
+### Long words
+
+A word wider than its line, such as a long ID, used to run out of its block. In labels, hints, fields and
+titles it breaks, which makes those blocks taller. In a task it stays on one line and is cut off 8px past the
+edge of the block: in the title of a task in a `plan`, and in the details, output and sources of a `plan` or
+`task_card`. Check any height you set yourself. If a message touches the edge of your page, those 8px can make
+the page scroll sideways; `overflow-x: clip` on your own container prevents it.
+
+### Right-to-left text and pages
+
+**On any page**
+
+- A Hebrew or Arabic text runs from right to left, so its period or question mark stands at its left end, and
+  names or numbers inside it are in the right order. It starts at the same edge as before, except for quotes
+  and code blocks inside such a `mrkdwn` text, which start at the right.
+- What someone writes in a `rich_text_input`, and the details and output of a task, also run from right to left
+  when they start in Hebrew or Arabic, at the same side of the page. The marks of such a list in the field stand to
+  the right of its text. Rich text in messages keeps the direction of the page.
+- Times in a picker's list, and a table cell or a value in a chart's tooltip that starts with a number, have a
+  `<span dir="ltr">` around them.
+
+**On a page with `dir="rtl"`**
+
+- The space between parts, the icons in fields, the check of a chosen option, the close buttons of dialogs, the
+  bullets and numbers of a list, the bar of a quote, the text of a single select, the status icon of a task and
+  the arrows of a calendar, a carousel, a data table's pages and anything collapsed are the mirror image of a
+  left-to-right page. Charts still run from left to right.
+- If your own styles moved any of these, remove those styles. Where they set a `margin-left`, `padding-right` or
+  the like on our elements, use `margin-inline-start` or `padding-inline-end`. The arrows turn by the nearest
+  `dir`; the CSS property `direction` alone doesn't turn them.
+- The buttons over a chart, a table or an image, the one that expands a cut-off cell and the "Clear" in a data
+  table's search field are at the left. If your own styles move one with `right`, set `left` for such a page. A
+  chart with axes has its button past the numbers of the vertical axis and under the first line of the title, so
+  only a title of nearly two full lines can reach it.
+- In a calendar and between the page buttons of a data table, the Left and Right keys move the way they point.
+- An English text runs from left to right: the period that ends it moves to its right, and a quote in it has its
+  bar at the left. In a `rich_text_input` or a task the marks of its lists stand to its left.
+- Numbers keep their sign at the left: "-2" was drawn as "2-". A `number_input` shows "-2.5" instead of "2.5-", and
+  the time pickers "10:30 AM" instead of "AM 10:30".
+
+### Menus, tooltips, printing and strict pages
+
+- Tab keeps the focus in an open menu, and Escape closes the menu.
+- Arrow keys, Home and End are left to the browser while Alt, Ctrl, Cmd or Shift is held. Alt+ArrowDown still opens
+  a closed list or calendar.
+- A tap no longer shows any of the package's tooltips in Safari, where one stayed until a tap elsewhere. In an app
+  that doesn't set `box-sizing` itself, a tooltip with a long text is 200px wide instead of 224px.
+- The photo of an image block, a checked checkbox, the bullets of a list, the colors of a chart's legend and the
+  title of a running plan or task are printed. A browser leaves out backgrounds when it prints, and they went
+  with them. See [Theming](/guides/theming).
+- Under a Content Security Policy without `'unsafe-inline'` for styles, a server-rendered page shows the photos of
+  image blocks, the colors of charts, the columns of data tables and the size of emoji once it hydrates. It
+  stayed without them. See [Content Security Policy](/guides/server-rendering#content-security-policy).
 
 ## 0.10
 
@@ -1249,7 +722,7 @@ container clips its overflow, leave that much room on the right.
 
 After a click, or Enter or Space, a `button` element left nothing focused from this release until
 0.13. Slack keeps the focus on the button, and since
-[0.13](#a-pressed-button-keeps-the-focus-again) the package does too.
+[0.13](#buttons-and-confirm-dialogs) the package does too.
 
 ## 0.6
 
