@@ -310,6 +310,7 @@
   "extra/actions/more-elements@confirm+dark": [],
   "extra/actions/more-elements@mobile+dark": [],
   "extra/actions/more-elements@pick": [],
+  "extra/actions/multi-confirm-long@side-asks+dark": [],
   "extra/actions/pick-confirm@last-no-tab": [],
   "extra/actions/pick-confirm@last-yes": [],
   "extra/actions/select-confirm@check-asks": [],

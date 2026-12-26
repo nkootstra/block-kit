@@ -165,23 +165,106 @@ describe("a multi_static_select section accessory", () => {
     expect(active && document.getElementById(active)?.textContent).toBe("Alpha");
   });
 
-  // `extra/actions/multi-confirm@side-yes`: the only confirm dialog that Slack doesn't open with the
-  // focus on the dialog itself.
-  it("starts its confirm dialog on the deny button and gives the focus back to the select", async () => {
-    renderAccessory({
-      confirm: {
-        title: plain("Change it?"),
-        text: plain("People will see this."),
-        confirm: plain("Yes, change it"),
-        deny: plain("Keep it"),
-      },
+  // `extra/actions/multi-confirm@side-asks`, `@side-yes` and `@side-no`.
+  describe("with a confirm", () => {
+    const confirm = {
+      title: plain("Change it?"),
+      text: { type: "mrkdwn", text: "This changes the *release plan*." },
+      confirm: plain("Yes, change it"),
+      deny: plain("Keep it"),
+    };
+    const question = () => within(dialog()).getByRole("alertdialog", { name: "Change it?" });
+    async function askAboutAlpha() {
+      const onAction = renderAccessory({ confirm });
+      await act(async () => fireEvent.click(trigger()));
+      await pick("Alpha");
+      await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
+      return onAction;
+    }
+
+    it("asks in the dialog itself, starting on the deny button", async () => {
+      const onAction = await askAboutAlpha();
+      expect(within(question()).getByText("release plan").tagName).toBe("B");
+      expect(document.activeElement).toBe(
+        within(question()).getByRole("button", { name: "Keep it" }),
+      );
+      // What's under the question can't be used meanwhile.
+      const close = within(dialog()).getByLabelText("Close");
+      expect(close.closest("[inert]")).not.toBeNull();
+      expect(within(dialog()).getByText("Cancel").closest("[inert]")).not.toBeNull();
+      expect(onAction).not.toHaveBeenCalled();
     });
-    await act(async () => fireEvent.click(trigger()));
-    await pick("Alpha");
-    await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep it" }));
-    await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
-    expect(document.activeElement).toBe(trigger("1 selected"));
+
+    it("sends the picks after a yes and gives the focus back to the select", async () => {
+      const onAction = await askAboutAlpha();
+      await clickAsync(screen.getByRole("button", { name: "Yes, change it" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.activeElement).toBe(trigger("1 selected"));
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("goes back to the picks after a no, with the focus on Confirm", async () => {
+      const onAction = await askAboutAlpha();
+      await clickAsync(screen.getByRole("button", { name: "Keep it" }));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(document.activeElement).toBe(
+        within(dialog()).getByRole("button", { name: "Confirm" }),
+      );
+      expect(document.querySelector("[inert]")).toBeNull();
+      expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it("closes on Escape and keeps the picks unsent", async () => {
+      const onAction = await askAboutAlpha();
+      await keyDownAsync(document.activeElement!, "Escape");
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.activeElement).toBe(trigger("1 selected"));
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    // The title is inert while it asks, and an inert element names nothing in Chromium.
+    it("keeps the dialog's name while it asks", async () => {
+      await askAboutAlpha();
+      expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Select options");
+    });
+
+    it("ignores a held Enter and the second click of a double click", async () => {
+      const onAction = await askAboutAlpha();
+      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
+      await act(async () => fireEvent.click(yes, { detail: 2 }));
+      expect(fireEvent.keyDown(yes, { key: "Enter", repeat: true })).toBe(false);
+      expect(question()).toBeTruthy();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it("reaches a link in the question with Tab", async () => {
+      renderAccessory({
+        confirm: {
+          ...confirm,
+          text: { type: "mrkdwn", text: "Read <https://example.com|the plan> first." },
+        },
+      });
+      await act(async () => fireEvent.click(trigger()));
+      await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
+      const link = within(question()).getByRole("link", { name: "the plan" });
+      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
+      yes.focus();
+      await keyDownAsync(yes, "Tab");
+      expect(document.activeElement).toBe(link);
+      await act(async () => fireEvent.keyDown(link, { key: "Tab", shiftKey: true }));
+      expect(document.activeElement).toBe(yes);
+    });
+
+    it("keeps Tab between the question's buttons", async () => {
+      await askAboutAlpha();
+      const [keep, yes] = within(question()).getAllByRole("button");
+      yes!.focus();
+      await keyDownAsync(yes!, "Tab");
+      expect(document.activeElement).toBe(keep);
+      await act(async () => fireEvent.keyDown(keep!, { key: "Tab", shiftKey: true }));
+      expect(document.activeElement).toBe(yes);
+    });
   });
 
   // `contexts/multi_static_select/accessory@dialog-tab`: Tab goes Close, the field, Cancel,

@@ -793,14 +793,15 @@ Slack, so Enter picks that row. Before, Enter did nothing until an arrow key hig
 your tests click the field and press Enter, expect the pick, and its action if the block has
 `dispatch_action`.
 
-#### An arrow key highlights a multi-select's first row at once
+#### An arrow key highlights a select's first row at once
 
-When an arrow key opens the closed list of a multi-select in an `input` block, for example after Escape,
-its first row now has the blue highlight, as in Slack, and the next ArrowDown moves to the second row.
+When an arrow key opens the closed list of a select you can type in, for example after Escape, its first
+row now has the blue highlight, as in Slack, and the next ArrowDown moves to the second row.
 Before, the row was gray and the next ArrowDown stayed on it. If your tests open the list that way, use
 one ArrowDown less.
 
-ArrowUp no longer opens that list, as in Slack: a test that opens it with ArrowUp now finds it closed.
+ArrowUp no longer opens the closed list of a multi-select in an `input` block, as in Slack: a test that
+opens it with ArrowUp now finds it closed.
 
 #### Tab picks in a multi-select
 
@@ -850,12 +851,20 @@ closes the list before the dialog asks, as in Slack. It stays closed if the read
 multi-select in an input block opens again after either answer. Tests
 that look for the list behind the dialog, or pick again without opening it, need to open it first.
 
-#### A multi-select's confirm dialog can start on its deny button
+#### A multi-select beside a section asks in its own dialog
 
 After Confirm in the selection dialog of a multi-select beside a section, its
-[`confirm`](/elements/confirmation-dialogs) dialog now opens with the focus on the deny button, as in
-Slack. It used to be on the dialog itself. Tests that press Enter or Tab right after it opens now start
-from that button.
+[`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) now appears in that same
+dialog, as in Slack, with the focus on the deny button. It used to be a second dialog. Four things to
+check in your tests:
+
+- The deny button goes back to the picks and no longer closes the dialog or takes the new picks away.
+  Cancel does both. `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with
+  nothing open and nothing picked.
+- Escape closes the dialog and keeps the picks on the button, without sending them.
+- A click in the first 0.3 seconds after the question appears, or the second one of a double click, doesn't
+  answer it. This only concerns tests in a real browser; clicks from a script always count.
+- The question is an `alertdialog` inside the `dialog`, no longer a `.sbk-confirm` element.
 
 #### A date picker's calendar closes when its confirm dialog opens
 

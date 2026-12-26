@@ -803,6 +803,95 @@ inEachEngine((engine, harness) => {
         "1 selected",
       );
     });
+
+    // extra/actions/multi-confirm@side-asks.
+    describe("asking its confirm", () => {
+      const QUESTION = ".sbk-select-dialog__question";
+      const FRAME = ".sbk-select-dialog__question-frame";
+      const openDialog = async (reducedMotion: boolean) => {
+        const page = await harness.open(
+          {
+            blocks: [
+              {
+                type: "section",
+                text: plain("Pick"),
+                accessory: {
+                  type: "multi_static_select",
+                  action_id: "m",
+                  options: [option("Alpha")],
+                  initial_options: [option("Alpha")],
+                  confirm: {
+                    title: plain("Change it?"),
+                    text: plain("People will see this."),
+                    confirm: plain("Yes, change it"),
+                    deny: plain("Keep it"),
+                  },
+                },
+              },
+            ],
+          },
+          { reducedMotion },
+        );
+        await page.click(".sbk-section__accessory .sbk-select__control");
+        await settle(page);
+        return page;
+      };
+      const CONFIRM = ".sbk-select-dialog__footer .sbk-modal__button--primary";
+      const isAsking = (page: Page) => page.locator(QUESTION).count();
+
+      it("slides the question up from below its frame", async () => {
+        const page = await openDialog(false);
+        const start = await page.evaluate(
+          async ([confirm, question, frame]) => {
+            document.querySelector<HTMLElement>(confirm!)!.click();
+            await new Promise((done) => setTimeout(done));
+            const box = document.querySelector(question!)!;
+            for (const a of box.getAnimations()) {
+              a.pause();
+              a.currentTime = 0;
+            }
+            const clip = document.querySelector(frame!)!;
+            return {
+              below: Math.round(
+                box.getBoundingClientRect().top - clip.getBoundingClientRect().bottom,
+              ),
+              scrolled: clip.scrollTop,
+              focused: document.activeElement?.textContent,
+            };
+          },
+          [CONFIRM, QUESTION, FRAME],
+        );
+        expect(start).toEqual({ below: 0, scrolled: 0, focused: "Keep it" });
+      });
+
+      for (const reducedMotion of [false, true]) {
+        const motion = reducedMotion ? "with reduced motion" : "with the slide";
+        it(`isn't answered by the second click of a double click on Confirm, ${motion}`, async () => {
+          const page = await openDialog(reducedMotion);
+          // On the part of Confirm that "Yes, change it" covers.
+          const box = (await page.locator(CONFIRM).boundingBox())!;
+          const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+          await page.mouse.dblclick(...at, { delay: 30 });
+          await settle(page);
+          expect(await isAsking(page)).toBe(1);
+          // Read and pressed, it is answered.
+          await page.waitForTimeout(300);
+          await page.mouse.click(...at);
+          await settle(page);
+          expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+        });
+      }
+
+      it("isn't answered by a click in its first moments that counts as a new one", async () => {
+        const page = await openDialog(true);
+        const box = (await page.locator(CONFIRM).boundingBox())!;
+        const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+        await page.mouse.click(...at);
+        await page.mouse.click(...at);
+        await settle(page);
+        expect(await isAsking(page)).toBe(1);
+      });
+    });
   });
 
   // extra/modal/plain-line-breaks@open, extra/fidelity/static-select/mixed@open: Slack's label has
@@ -1454,10 +1543,10 @@ inEachEngine((engine, harness) => {
       });
     });
 
-    /** Opens the list from the keyboard: focus the field, then ArrowDown. */
-    async function openWithKeyboard(page: Page) {
+    /** Focuses the field and presses a key that opens the list: a letter or ArrowDown. */
+    async function openWithKey(page: Page, key: string) {
       await page.focus(".sbk-select__control input");
-      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press(key);
       await settle(page);
     }
 
@@ -1476,9 +1565,9 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
     });
 
-    it("opens on a grey typed highlight with Slack's Enter key 24px from the right, from the keyboard", async () => {
+    it("opens on a grey typed highlight with Slack's Enter key 24px from the right, by typing", async () => {
       const page = await harness.open(select);
-      await openWithKeyboard(page);
+      await openWithKey(page, "a");
       expect(await css(page, TYPED, ["background-color", "color"])).toEqual({
         "background-color": "rgba(29, 28, 29, 0.06)",
         color: TEXT,
@@ -1504,17 +1593,25 @@ inEachEngine((engine, harness) => {
       });
     });
 
-    it("turns the typed highlight into the blue keyboard one, without the key, on an arrow key", async () => {
-      const page = await harness.open(select);
-      await openWithKeyboard(page);
-      await page.keyboard.press("ArrowDown");
-      await settle(page);
-      expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
-      expect(
-        await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
-      ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
-      expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
-    });
+    // The second: contexts/static_select/actions@escape-down.
+    for (const [name, keys] of [
+      [
+        "turns the typed highlight into the blue keyboard one, without the key, on",
+        ["a", "ArrowDown"],
+      ],
+      ["opens on the blue highlight, without the key, with", ["ArrowDown"]],
+    ] as const)
+      it(`${name} an arrow key`, async () => {
+        const page = await harness.open(select);
+        await openWithKey(page, keys[0]);
+        for (const key of keys.slice(1)) await page.keyboard.press(key);
+        await settle(page);
+        expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
+        expect(
+          await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
+        ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
+        expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
+      });
 
     it("says nothing could be found in a 52px list when nothing matches", async () => {
       const page = await harness.open(select);

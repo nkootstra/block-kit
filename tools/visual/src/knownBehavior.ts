@@ -12,7 +12,8 @@ export interface KnownDifference {
   until?: string;
 }
 
-const PEOPLE = /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick/;
+const PEOPLE =
+  /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick|all-selects@tab-down/;
 
 export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
@@ -291,9 +292,9 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "The recording has no kind for the deny button of Slack's confirm dialog after a multi-select's own dialog; its role and name are the same as ours.",
-    in: /multi-confirm@side-yes/,
-    line: /after step (9|10) .*: focus\.target: Slack null, ours "deny-1"$/,
+      "The recording has no kind for the deny button of the question in a multi-select's selection dialog; its role and name are the same as ours.",
+    in: /multi-confirm(-long)?@side-(asks|no|yes)/,
+    line: /after step (9|10|11) .*: focus\.target: Slack null, ours "deny-2"$/,
   },
   {
     reason:

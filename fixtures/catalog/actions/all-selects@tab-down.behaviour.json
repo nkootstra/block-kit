@@ -1,0 +1,485 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Tab"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "tab-down"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Select a conversation",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "<channel>",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        },
+        "option-6": {
+          "selected": "false"
+        },
+        "option-7": {
+          "selected": "false"
+        },
+        "option-8": {
+          "selected": "false"
+        },
+        "option-9": {
+          "selected": "false"
+        },
+        "option-10": {
+          "selected": "false"
+        },
+        "option-11": {
+          "selected": "false"
+        },
+        "option-12": {
+          "selected": "false"
+        },
+        "option-13": {
+          "selected": "false"
+        },
+        "option-14": {
+          "selected": "false"
+        },
+        "option-15": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Select a conversation",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Select a conversation",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "<channel>",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "true",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "<channel>",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "true",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": "<channel>",
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "true",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "false"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-2",
+        "role": "combobox",
+        "name": "Select a channel",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-3": {
+          "expanded": "false",
+          "value": ""
+        },
+        "field-4": {
+          "expanded": "false",
+          "value": ""
+        }
+      },
+      "action": null
+    }
+  ]
+}

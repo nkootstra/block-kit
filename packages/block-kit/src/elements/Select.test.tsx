@@ -574,10 +574,7 @@ describe("<Select> users_select / channels_select", () => {
     const trigger = screen.getByRole("combobox");
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    // Opening highlights the first option (Slack's typed highlight); the first press keeps it on
-    // "A" as the keyboard highlight, two more land on "C".
-    expect(screen.getByText("A").closest("[data-active]")).toBeTruthy();
-    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    // Opening highlights the first option; two more presses land on "C".
     expect(screen.getByText("A").closest("[data-active]:not([data-typed])")).toBeTruthy();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
@@ -1148,17 +1145,22 @@ describe("<Select> list states", () => {
     expect(screen.getByText("Bravo").closest("[data-active]")).toBeTruthy();
   });
 
-  it("marks the first row with an Enter key when the keyboard opens the list and while typing", () => {
+  // contexts/static_select/actions@escape-down and @typed-option.
+  it("marks the first row with an Enter key while typing, not when an arrow key opens the list", () => {
     const input = renderSelect(static3);
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(rows()).toEqual(["AlphaEnter", "Bravo", "Charlie"]);
+    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    expect(screen.getByText("Alpha").closest("[data-active]")).toBeTruthy();
     fireEvent.change(input, { target: { value: "b" } });
     expect(rows()).toEqual(["BravoEnter"]);
   });
 
   it("drops the Enter key once the arrow keys take over, the first press staying on that row", () => {
     const input = renderSelect(static3);
-    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "a" } });
+    expect(rows()).toEqual(["AlphaEnter"]);
+    fireEvent.change(input, { target: { value: "" } });
+    expect(rows()).toEqual(["AlphaEnter", "Bravo", "Charlie"]);
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
     expect(screen.getByText("Alpha").closest("[data-active]")).toBeTruthy();
@@ -1166,6 +1168,7 @@ describe("<Select> list states", () => {
     expect(screen.getByText("Bravo").closest("[data-active]")).toBeTruthy();
   });
 
+  // contexts/static_select/actions@typed-escape-down.
   it("keeps what was typed after Escape, and offers the same matches when reopened", () => {
     const input = renderSelect(static3) as HTMLInputElement;
     fireEvent.click(input);

@@ -624,10 +624,12 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       ? 0
       : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
     // Opened with a click, Slack's multi-select grays a row and shows its Enter key
-    // (`catalog/input/multi-static-select@open`). In an input block an arrow key opens it on the
-    // blue highlight (`contexts/multi_static_select/modal-input@escape-down`).
+    // (`catalog/input/multi-static-select@open`). An arrow key opens any select on the blue highlight
+    // (`contexts/multi_static_select/modal-input@escape-down`, `contexts/static_select/actions@escape-down`),
+    // also one that was never clicked (`catalog/actions/all-selects@tab-down`). With text left in a
+    // single select it's the gray one, as while typing (`contexts/static_select/actions@typed-escape-down`).
     clickedTyped: multi,
-    keyOpenTyped: !(multi && (fieldTyped || flatOptions.some(isSelected))),
+    keyOpenTyped: !multi && query.trim() !== "",
     // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). After
     // a click on a multi-select that's inferred from the list a key opens.
     holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
@@ -935,15 +937,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               setItems(openedWith.current);
               closeDialog();
             }}
-            onConfirm={async (selected) => {
+            confirm={element.confirm}
+            onConfirm={(selected) => {
               closeDialog();
-              // Slack starts this one on the deny button (`extra/actions/multi-confirm@side-yes`), and
-              // a confirm dialog that opens from anywhere else on the dialog itself.
-              if (!(await ask({ focusDeny: true }))) {
-                setItems(openedWith.current);
-                return;
-              }
-              await commit(selected.map(toItem));
+              void commit(selected.map(toItem));
             }}
           />
         )}
