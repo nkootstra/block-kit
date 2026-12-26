@@ -800,7 +800,8 @@ row now has the blue highlight, as in Slack, and the next ArrowDown moves to the
 Before, the row was gray and the next ArrowDown stayed on it. If your tests open the list that way, use
 one ArrowDown less.
 
-ArrowUp no longer opens that list, as in Slack: a test that opens it with ArrowUp now finds it closed.
+ArrowUp no longer opens the closed list of a multi-select in an `input` block, as in Slack: a test that
+opens it with ArrowUp now finds it closed.
 
 #### Tab picks in a multi-select
 
