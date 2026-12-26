@@ -252,9 +252,7 @@
   "contexts/multi_static_select/modal-input": [],
   "contexts/multi_static_select/modal-input@dark": [],
   "contexts/multi_static_select/modal-input@open": [],
-  "contexts/multi_static_select/modal-input@pick-type": [
-    "y|o|0"
-  ],
+  "contexts/multi_static_select/modal-input@pick-type": [],
   "contexts/multi_users_select/accessory": [],
   "contexts/multi_users_select/accessory@dark": [],
   "contexts/multi_users_select/accessory@dialog": [],
@@ -544,6 +542,7 @@
   "extra/fidelity/multi-static-select/many-items@open+dark": [],
   "extra/fidelity/multi-static-select/mixed@mobile": [],
   "extra/fidelity/multi-users-select/initial-value@open+dark": [],
+  "extra/fidelity/multi-users-select/initial-value@typed-user+dark": [],
   "extra/fidelity/multi-users-select/long-content@open+dark": [],
   "extra/fidelity/number-input/long-content": [],
   "extra/fidelity/number-input/long-content@dark": [],
