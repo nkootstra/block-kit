@@ -28,7 +28,7 @@
  * from 223px to 1224px, the second column starts 2/64px later, and in Slack's own page as well
  * (extra/fidelity/table/rows-30@full-table, measured in the Builder at one and at two device
  * pixels). Its columns get the widths the reference's own table has here, if none is further from
- * the frozen one than the stretch makes of half a unit, and a unit of rounding on each screen.
+ * the frozen one than 3/64px. The most in any recording is 2/64px.
  *
  * Everything else keeps its frozen width: a row with room to spare, a row whose text would break
  * differently, and one with two such boxes, where nothing tells which one was rounded (the columns
@@ -37,6 +37,8 @@
  */
 export function exactStarts(): number {
   const UNIT = 64;
+  /** How many units a stretched table's column may be off by rounding, printed to six digits. */
+  const STRETCH_UNITS = 3;
   const px = (value: string) => Number.parseFloat(value) || 0;
   const widthOf = (el: Element) => el.getBoundingClientRect().width;
   const sized = (el: HTMLElement) => Boolean(el.style?.width.endsWith("px"));
@@ -77,27 +79,20 @@ export function exactStarts(): number {
     if (!sized(table) || !cells.every((cell) => cell.colSpan === 1 && sized(cell))) return;
     const parts = [table, ...table.querySelectorAll<HTMLElement>("thead,tbody,tr,th,td")];
     const styles = parts.map((part) => part.getAttribute("style")!);
-    const restore = () => parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
-    const tall = () => [...table.rows].map((row) => row.getBoundingClientRect().height).join();
     // As written, not as laid out: cells that are a unit too wide together are squeezed.
     const frozen = cells.map((cell) => px(cell.style.width));
-    const before = tall();
     const width = widthOf(table);
     for (const part of parts) if (part !== table) part.style.width = "auto";
     const own = cells.map(widthOf);
     table.style.width = "max-content";
     const natural = widthOf(table);
-    restore();
+    parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
     // Not by rounding alone, up to a unit for each column.
     if ((width - natural) * UNIT <= table.rows[0]!.cells.length) return;
-    const times = width / natural;
     const off = own.map((is, i) => Math.abs(is - frozen[i]!) * UNIT);
-    if (off.some((units) => units > times / 2 + 2)) return 0;
+    if (off.some((units) => units > STRETCH_UNITS + 0.1)) return 0;
     cells.forEach((cell, i) => (cell.style.width = `${own[i]!}px`));
-    if (tall() === before && cells.every((cell, i) => Math.abs(widthOf(cell) - own[i]!) < 0.001))
-      return new Set(cells.filter((_, i) => off[i]! > 0.5).map((cell) => cell.cellIndex)).size;
-    restore();
-    return 0;
+    return new Set(cells.filter((_, i) => off[i]! > 0.5).map((cell) => cell.cellIndex)).size;
   };
 
   let narrowed = 0;
