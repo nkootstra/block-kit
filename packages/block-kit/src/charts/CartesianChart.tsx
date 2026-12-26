@@ -22,6 +22,9 @@ const PLOT_BOTTOM = 334;
 const ROTATED_PLOT_TOP = 17;
 const ROTATED_PLOT_BOTTOM = 282.4817;
 const ROTATED_FIRST_LABEL_X = 86.21;
+// Slack writes the turn with three decimals, which makes the letters a trace smaller than an exact
+// 45° does.
+const ROTATED_LABEL = "0.707 -0.707 0.707 0.707";
 /** The category labels sit this far below the plot. */
 const LABELS_GAP = 8;
 /** About how wide a 13px label character is; an estimate, so the server and browser agree. */
@@ -191,7 +194,7 @@ export function CartesianChart({
             rotated ? (
               <text
                 key={c}
-                transform={`translate(${categoryX(i)} ${labelsY}) rotate(-45)`}
+                transform={`matrix(${ROTATED_LABEL} ${categoryX(i)} ${labelsY})`}
                 textAnchor="end"
                 dominantBaseline="central"
                 className="sbk-chart__tick"
