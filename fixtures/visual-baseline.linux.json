@@ -2171,6 +2171,8 @@
   "extra/fidelity/multi-users-select/initial-value@mobile+dark": 0,
   "extra/fidelity/multi-users-select/initial-value@open": 0,
   "extra/fidelity/multi-users-select/initial-value@open+dark": 0,
+  "extra/fidelity/multi-users-select/initial-value@typed-user": 0,
+  "extra/fidelity/multi-users-select/initial-value@typed-user+dark": 0,
   "extra/fidelity/multi-users-select/long-content": 0,
   "extra/fidelity/multi-users-select/long-content@dark": 0,
   "extra/fidelity/multi-users-select/long-content@mobile": 0,

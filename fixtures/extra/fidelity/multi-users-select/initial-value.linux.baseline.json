@@ -22,5 +22,13 @@
   "@open+dark": {
     "colors": [],
     "sizes": []
+  },
+  "@typed-user": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-user+dark": {
+    "colors": [],
+    "sizes": []
   }
 }
