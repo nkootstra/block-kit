@@ -166,6 +166,7 @@ import {
 } from "./fixtureBaseline";
 import { FontPools } from "./fontFaces";
 import { listReferenceNames, readReference, referenceExists } from "./referenceFile";
+import { centerTitles } from "./titleMiddle";
 import { compareAll } from "./workers";
 
 const args = process.argv.slice(2);
@@ -613,7 +614,7 @@ async function compareOne(
   { context, sharedPage, plainPage }: Worker,
 ): Promise<Result> {
   // A placeholder in a box frozen around the real name leaves what follows it out of place.
-  const html = releaseNameWidths(await readReference(REFERENCES, name));
+  const html = centerTitles(releaseNameWidths(await readReference(REFERENCES, name)));
   const meta = readMeta<Meta>(html) ?? ({} as Meta);
   const icon = html.match(
     /<img[^>]*class="(?:p-bkb_preview__app_icon|p-bkb_preview_modal__title_icon)"[^>]*src="([^"]+)"/,
