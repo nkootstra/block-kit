@@ -19,7 +19,7 @@ import { PNG } from "pngjs";
 import { LAUNCH_OPTIONS } from "../launch";
 import { loadReference } from "../loadReference";
 import { readReference, referencePath } from "../referenceFile";
-import { DRAWN, type Drawn, IN_CARD } from "./drawn";
+import { DRAWN, type Drawn } from "./drawn";
 import { type Recording, type Shape, SHAPES } from "./shapes";
 
 const FIXTURES = join(import.meta.dir, "../../../../fixtures");
@@ -468,10 +468,8 @@ if (import.meta.main) {
   const recorded = limitsFor(samples, all[icon!]?.most);
   const limits: InPicture[] = [];
   for (const [i, sample] of samples.entries()) {
-    const present = (sample.name.includes("/card/") && IN_CARD[icon!]) || DRAWN[icon!]!;
-    const ours = await scorer(browser, { ...shape, draw: () => scaled(present, shape.units) }, [
-      sample,
-    ]);
+    const draw = () => scaled(DRAWN[icon!]!, shape.units);
+    const ours = await scorer(browser, { ...shape, draw }, [sample]);
     limits.push(recorded[i] ?? (await ours.score([{}]))[0]!.each[0]!);
     await ours.close();
   }

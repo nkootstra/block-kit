@@ -49,6 +49,13 @@ const [, smallLine] = /\.sbk-select__chevron > path \{\s*stroke-width: ([\d.]+);
 )!;
 const arrow = drawn(<ChevronDownIcon />);
 
+const inCard = (name: string) =>
+  drawn(
+    <svg viewBox="0 0 20 20" fill="none">
+      {SLACK_ICONS[name]}
+    </svg>,
+  );
+
 /** By their names in `shapes.ts`. */
 export const DRAWN: Record<string, Drawn> = {
   "chevron-down": arrow,
@@ -65,16 +72,17 @@ export const DRAWN: Record<string, Drawn> = {
   "arrow-down": drawn(<ArrowDownIcon />),
   expand: drawn(<ExpandIcon />),
   "expand-diagonal": drawn(<ExpandDiagonalIcon />),
-};
-
-const inCard = (name: string) =>
-  drawn(
-    <svg viewBox="0 0 20 20" fill="none">
-      {SLACK_ICONS[name]}
-    </svg>,
-  );
-
-/** The card's own drawing of some of them, which its recordings are compared with. */
-export const IN_CARD: Record<string, Drawn> = {
-  copy: inCard("copy"),
+  "card-download": inCard("download"),
+  "card-new-window": inCard("new-window"),
+  "card-email": inCard("email"),
+  "card-info": inCard("info"),
+  "card-refine": inCard("refine"),
+  "card-caret-left": inCard("caret-left"),
+  "card-caret-right": inCard("caret-right"),
+  "card-screen": inCard("screen"),
+  "card-trash": inCard("trash"),
+  "card-refresh": inCard("refresh"),
+  "card-bot": inCard("bot"),
+  "card-help": inCard("help"),
+  "card-sparkle": inCard("sparkle"),
 };

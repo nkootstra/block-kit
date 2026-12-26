@@ -76,7 +76,32 @@ const turned = (numbers: Record<string, number>, turns: number[]) =>
       .join(""),
   );
 
-export const SHAPES: Record<string, Shape> = {
+/** Lines with round ends and corners, as the card's icons are drawn. */
+const outline = (content: string, line: number) =>
+  `<g stroke="currentColor" stroke-width="${n(line)}" stroke-linecap="round" stroke-linejoin="round">${content}</g>`;
+
+/** The card's icons, which are all 24px. */
+const inCard = (name: string): Recording[] => [
+  {
+    reference: ["extra/fidelity/card/slack-icons", "extra/fidelity/card/slack-icons-more"][
+      MORE.includes(name) ? 1 : 0
+    ]!,
+    selector: qa(name),
+  },
+];
+const MORE = ["refine", "caret-left", "caret-right", "screen", "help", "download", "new-window"];
+
+/** A line to the left or right through three points. */
+const caret = ({ ends, point, half, line }: Record<string, number>) =>
+  outline(
+    `<path d="M${n(ends!)} ${n(10 - half!)}L${n(point!)} 10L${n(ends!)} ${n(10 + half!)}"></path>`,
+    line!,
+  );
+
+const download = ({ middle, top, point, half, arms, base, baseHalf }: Record<string, number>) =>
+  `M${n(middle!)} ${n(top!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}M${n(middle! - baseHalf!)} ${n(base!)}H${n(middle! + baseHalf!)}`;
+
+const ICONS: Record<string, Shape> = {
   /**
    * The arrow of a select, date or time field: a line through three points with round ends and a round
    * corner, the same on the left as on the right.
@@ -139,8 +164,7 @@ export const SHAPES: Record<string, Shape> = {
       baseHalf: [1, 8],
       line: [0.5, 3],
     },
-    draw: ({ middle, top, point, half, arms, base, baseHalf, line }) =>
-      `<path d="M${n(middle!)} ${n(top!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}M${n(middle! - baseHalf!)} ${n(base!)}H${n(middle! + baseHalf!)}" ${round(line!)}></path>`,
+    draw: (numbers) => `<path d="${download(numbers)}" ${round(numbers.line!)}></path>`,
     recordings: [
       { reference: "catalog/data-visualization/area-multi-series@menu", selector: qa("download") },
       { reference: "catalog/table/basic-data-table@menu+mobile", selector: qa("download") },
@@ -269,10 +293,12 @@ export const SHAPES: Record<string, Shape> = {
       // The diagonal swaps right and up.
       const [right, bottom, openY] = [cx + cy - y, cx + cy - x, cx + cy - v.open!];
       const arc = `A${n(r)} ${n(r)} 0 0 0`;
-      return (
-        `<g stroke="currentColor" stroke-width="${n(v.line!)}" stroke-linejoin="round" stroke-linecap="round">` +
+      // Where the shaft starts, from the corner. Only the card's has it open.
+      const inset = v.inset ?? 0;
+      return outline(
         `<path d="M${n(v.open!)} ${n(y)}H${n(x + r)}${arc} ${n(x)} ${n(y + r)}V${n(bottom - r)}${arc} ${n(x + r)} ${n(bottom)}H${n(right - r)}${arc} ${n(right)} ${n(bottom - r)}V${n(openY)}"></path>` +
-        `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx)} ${n(cy)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path></g>`
+          `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx - inset)} ${n(cy + inset)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path>`,
+        v.line!,
       );
     },
     recordings: [
@@ -347,5 +373,311 @@ export const SHAPES: Record<string, Shape> = {
         selector: qa("expand-diagonal"),
       },
     ],
+  },
+  /** A box with round corners, and a line through three points in it. */
+  "card-email": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      half: [4, 10],
+      top: [0, 7],
+      bottom: [13, 20],
+      radius: [0.2, 5],
+      flapHalf: [2, 9],
+      flap: [3, 11],
+      point: [6, 16],
+      line: [0.5, 3],
+    },
+    draw: ({ half, top, bottom, radius, flapHalf, flap, point, line }) =>
+      outline(
+        `<rect x="${n(10 - half!)}" y="${n(top!)}" width="${n(2 * half!)}" height="${n(bottom! - top!)}" rx="${n(radius!)}"></rect>` +
+          `<path d="M${n(10 - flapHalf!)} ${n(flap!)}L10 ${n(point!)}L${n(10 + flapHalf!)} ${n(flap!)}"></path>`,
+        line!,
+      ),
+    recordings: inCard("email"),
+  },
+  /** A circle around a dot and a line. */
+  "card-info": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      radius: [5, 10],
+      dot: [3, 9],
+      dotRadius: [0.3, 2.5],
+      top: [6, 12],
+      bottom: [10, 17],
+      line: [0.5, 3],
+    },
+    draw: ({ radius, dot, dotRadius, top, bottom, line }) =>
+      outline(
+        `<circle cx="10" cy="10" r="${n(radius!)}"></circle>` +
+          `<circle cx="10" cy="${n(dot!)}" r="${n(dotRadius!)}" fill="currentColor" stroke="none"></circle>` +
+          `<path d="M10 ${n(top!)}V${n(bottom!)}"></path>`,
+        line!,
+      ),
+    recordings: inCard("info"),
+  },
+  /** Three lines, one below the other. */
+  "card-refine": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      first: [3, 9],
+      firstHalf: [3, 10],
+      second: [7, 13],
+      secondHalf: [2, 8],
+      third: [11, 17],
+      thirdHalf: [0.5, 6],
+      line: [0.5, 3],
+    },
+    draw: (v) =>
+      outline(
+        `<path d="${[
+          [v.first!, v.firstHalf!],
+          [v.second!, v.secondHalf!],
+          [v.third!, v.thirdHalf!],
+        ]
+          .map(([y, half]) => `M${n(10 - half!)} ${n(y!)}H${n(10 + half!)}`)
+          .join("")}"></path>`,
+        v.line!,
+      ),
+    recordings: inCard("refine"),
+  },
+  /** A line through three points, the same above as below. */
+  "card-caret-left": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: { ends: [8, 16], point: [4, 12], half: [1, 8], line: [0.5, 3] },
+    draw: caret,
+    recordings: inCard("caret-left"),
+  },
+  "card-caret-right": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: { ends: [4, 12], point: [8, 16], half: [1, 8], line: [0.5, 3] },
+    draw: caret,
+    recordings: inCard("caret-right"),
+  },
+  /** A box with round corners on a foot. */
+  "card-screen": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      half: [4, 10],
+      top: [0, 7],
+      bottom: [9, 17],
+      radius: [0.2, 5],
+      foot: [14, 20],
+      footHalf: [2, 9],
+      line: [0.5, 3],
+    },
+    draw: ({ half, top, bottom, radius, foot, footHalf, line }) =>
+      outline(
+        `<rect x="${n(10 - half!)}" y="${n(top!)}" width="${n(2 * half!)}" height="${n(bottom! - top!)}" rx="${n(radius!)}"></rect>` +
+          `<path d="M10 ${n(bottom!)}V${n(foot!)}M${n(10 - footHalf!)} ${n(foot!)}H${n(10 + footHalf!)}"></path>`,
+        line!,
+      ),
+    recordings: inCard("screen"),
+  },
+  /** A bin with two lines on it, a lid with round upper corners, and a handle on that. */
+  "card-trash": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      handleHalf: [0.5, 5],
+      handle: [0, 4],
+      handleRadius: [0.2, 3],
+      lidHalf: [5, 10],
+      lid: [2, 7],
+      lidBottom: [5, 10],
+      lidRadius: [0.2, 3],
+      half: [4, 9],
+      bottom: [15, 20],
+      radius: [0.2, 5],
+      bars: [0.5, 4],
+      barTop: [7, 12],
+      barBottom: [11, 17],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const across = (y: number, half: number, top: number, r: number) =>
+        `M${n(10 - half)} ${n(y)}V${n(top + r)}A${n(r)} ${n(r)} 0 0 1 ${n(10 - half + r)} ${n(top)}H${n(10 + half - r)}A${n(r)} ${n(r)} 0 0 1 ${n(10 + half)} ${n(top + r)}V${n(y)}`;
+      const [r, half, bottom] = [v.radius!, v.half!, v.bottom!];
+      return outline(
+        `<path d="${across(v.lid!, v.handleHalf!, v.handle!, v.handleRadius!)}${across(v.lidBottom!, v.lidHalf!, v.lid!, v.lidRadius!)}Z` +
+          `M${n(10 - half)} ${n(v.lidBottom!)}V${n(bottom - r)}A${n(r)} ${n(r)} 0 0 0 ${n(10 - half + r)} ${n(bottom)}H${n(10 + half - r)}A${n(r)} ${n(r)} 0 0 0 ${n(10 + half)} ${n(bottom - r)}V${n(v.lidBottom!)}` +
+          `M${n(10 - v.bars!)} ${n(v.barTop!)}V${n(v.barBottom!)}M${n(10 + v.bars!)} ${n(v.barTop!)}V${n(v.barBottom!)}"></path>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("trash"),
+  },
+  /** A part of a circle that ends near the corner of an arrow, and the same one turned half around. */
+  "card-refresh": {
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      startX: [0, 6],
+      startY: [4, 10],
+      radius: [5, 12],
+      endX: [12, 20],
+      endY: [3, 10],
+      cornerX: [14, 20],
+      cornerY: [4, 10],
+      armX: [1, 9],
+      armY: [1, 9],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const path = `M${n(v.startX!)} ${n(v.startY!)}A${n(v.radius!)} ${n(v.radius!)} 0 0 1 ${n(v.endX!)} ${n(v.endY!)}M${n(v.cornerX!)} ${n(v.cornerY! - v.armY!)}V${n(v.cornerY!)}H${n(v.cornerX! - v.armX!)}`;
+      return outline(
+        `<path d="${path}"></path><path d="${path}" transform="rotate(180 10 10)"></path>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("refresh"),
+  },
+  /** A box with round corners and an antenna, with two dots and half an ellipse for its face. */
+  "card-bot": {
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      half: [4, 10],
+      top: [2, 9],
+      bottom: [14, 20],
+      radius: [0.2, 5],
+      tip: [0, 4],
+      tipRadius: [0.3, 3],
+      eyes: [0.5, 5],
+      eye: [7, 13],
+      eyeRadius: [0.3, 2.5],
+      mouthHalf: [1, 6],
+      mouth: [9, 15],
+      mouthDeep: [0.5, 5],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const dot = (x: number, y: number, r: number) =>
+        `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="currentColor" stroke="none"></circle>`;
+      return outline(
+        `<rect x="${n(10 - v.half!)}" y="${n(v.top!)}" width="${n(2 * v.half!)}" height="${n(v.bottom! - v.top!)}" rx="${n(v.radius!)}"></rect>` +
+          `<path d="M10 ${n(v.top!)}V${n(v.tip!)}"></path>` +
+          dot(10, v.tip!, v.tipRadius!) +
+          dot(10 - v.eyes!, v.eye!, v.eyeRadius!) +
+          dot(10 + v.eyes!, v.eye!, v.eyeRadius!) +
+          `<path d="M${n(10 - v.mouthHalf!)} ${n(v.mouth!)}H${n(10 + v.mouthHalf!)}A${n(v.mouthHalf!)} ${n(v.mouthDeep!)} 0 0 1 ${n(10 - v.mouthHalf!)} ${n(v.mouth!)}Z" fill="currentColor" stroke="none"></path>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("bot"),
+  },
+  /** A circle around a question mark: a part of a circle, a bend that goes on from its end, a stem and a dot. */
+  "card-help": {
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      radius: [5, 10],
+      hookX: [8, 12],
+      hook: [5, 10],
+      hookRadius: [1, 4.5],
+      /** How far below its left side the circle starts and how far past its right side it goes on, in radians. */
+      start: [-0.5, 0.8],
+      turn: [-0.5, 1.4],
+      /** How far the bend goes straight on from the circle, and how straight it comes into the stem. */
+      out: [0.1, 3],
+      into: [0.1, 3],
+      stem: [8, 13],
+      stemEnd: [10, 15],
+      dot: [12, 17],
+      dotRadius: [0.3, 2.5],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const [x, y, r, turn] = [v.hookX!, v.hook!, v.hookRadius!, v.turn!];
+      const [endX, endY] = [x + r * Math.cos(turn), y + r * Math.sin(turn)];
+      const from = `${n(x - r * Math.cos(v.start!))} ${n(y + r * Math.sin(v.start!))}`;
+      const bend = `${n(endX - v.out! * Math.sin(turn))} ${n(endY + v.out! * Math.cos(turn))} 10 ${n(v.stem! - v.into!)} 10 ${n(v.stem!)}`;
+      return outline(
+        `<circle cx="10" cy="10" r="${n(v.radius!)}"></circle>` +
+          `<path d="M${from}A${n(r)} ${n(r)} 0 ${turn + v.start! > 0 ? 1 : 0} 1 ${n(endX)} ${n(endY)}C${bend}"></path>` +
+          `<path d="M10 ${n(v.stem!)}V${n(v.stemEnd!)}" stroke-linecap="butt"></path>` +
+          `<circle cx="10" cy="${n(v.dot!)}" r="${n(v.dotRadius!)}" fill="currentColor" stroke="none"></circle>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("help"),
+  },
+  /** A star of four hollow sides, and two small filled ones. */
+  "card-sparkle": {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      x: [10, 16],
+      y: [7, 13],
+      tall: [4, 10],
+      wide: [2, 8],
+      nearTip: [0, 3],
+      downTip: [0.5, 8],
+      nearSide: [0, 4],
+      inSide: [0.5, 5],
+      firstX: [1, 6],
+      firstY: [3, 8],
+      secondX: [3, 9],
+      secondY: [13, 18],
+      small: [0.8, 3],
+      waist: [0, 1.2],
+      smallLine: [0.2, 1.8],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const star = (x: number, y: number, points: [number, number][]) =>
+        [
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+          [-1, -1],
+        ]
+          .map(([sx, sy], i) => {
+            const side = points.map(([a, b]) => `${n(x + sx! * a)} ${n(y + sy! * b)}`);
+            const [from, ...rest] = i % 2 ? side.toReversed() : side;
+            return `${i ? "" : `M${from}`}${rest.length === 3 ? "C" : "Q"}${rest.join(" ")}`;
+          })
+          .join("") + "Z";
+      const large = star(v.x!, v.y!, [
+        [0, v.tall!],
+        [v.nearTip!, v.tall! - v.downTip!],
+        [v.wide! - v.inSide!, v.nearSide!],
+        [v.wide!, 0],
+      ]);
+      const small = (x: number, y: number) =>
+        star(x, y, [
+          [0, v.small!],
+          [v.waist!, v.waist!],
+          [v.small!, 0],
+        ]);
+      return outline(
+        `<path d="${large}"></path>` +
+          `<path d="${small(v.firstX!, v.firstY!)}${small(v.secondX!, v.secondY!)}" fill="currentColor" stroke-width="${n(v.smallLine!)}"></path>`,
+        v.line!,
+      );
+    },
+    recordings: inCard("sparkles"),
+  },
+};
+
+export const SHAPES: Record<string, Shape> = {
+  ...ICONS,
+  // The card's 24px ones have numbers of their own. With those of the others, the edges of the download
+  // icon are off on sharp screens, and more pixels of the new-window icon differ.
+  "card-download": {
+    ...ICONS.download!,
+    draw: (numbers) => outline(`<path d="${download(numbers)}"></path>`, numbers.line!),
+    recordings: inCard("download"),
+  },
+  "card-new-window": {
+    ...ICONS["new-window"]!,
+    // Where the shaft starts in the corner, one pixel is too dark for the comparison's own score.
+    numbers: { ...ICONS["new-window"]!.numbers, inset: [0, 2] },
+    recordings: inCard("new-window"),
   },
 };
