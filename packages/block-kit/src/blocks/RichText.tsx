@@ -761,8 +761,8 @@ function Citation({
     const chip = (describedBy?: string) =>
       link(
         unavailable && (
-          // Its line is 1px here (RichText.css). This moves it up a little, so that the lid's covers
-          // one row of pixels, as Slack's does.
+          // Moved up a little, so that the lid's line, which is 1px on an ordinary screen
+          // (RichText.css), covers one row of pixels, as Slack's does.
           <TrashIcon
             viewBox="0 0.04 20 20"
             role="img"

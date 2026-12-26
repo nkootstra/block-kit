@@ -465,10 +465,14 @@
   padding: 0 4px;
 }
 
-/* The trash can's own line of 1.5 would be 0.9px here. This is 1px, the thinnest a browser paints
-   at full strength (extra/fidelity/rich-text-citation/known-types@hover-link-2). */
-.sbk-rich-text__citation-contents--message > svg > g {
-  stroke-width: 1.67;
+/* On an ordinary screen the trash can's own line of 1.5 would be 0.9px here, and a browser paints a
+   line under one device pixel too light. This is 1px. On a sharper screen the line is thick enough,
+   and a thicker one would close the gap in the lid
+   (extra/fidelity/rich-text-citation/known-types@hover-link-2). */
+@media (max-resolution: 1dppx) {
+  .sbk-rich-text__citation-contents--message > svg > g {
+    stroke-width: 1.67;
+  }
 }
 
 /* A memory's stands in a box of its own, which makes its line a little taller. */
