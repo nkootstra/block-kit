@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "slackbot"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "snapshot": "typed-user"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

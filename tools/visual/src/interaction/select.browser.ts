@@ -1941,6 +1941,40 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(".sbk-select__chip").allTextContents()).toEqual(["Bravo"]);
     });
 
+    // Slack centers what's typed in the row, 0.75px low, so its place follows the chip's height.
+    it.each([
+      // contexts/multi_static_select/modal-input@pick-type
+      ["an option's 29.5px", chips, 29.5],
+      // extra/fidelity/multi-users-select/initial-value@typed-user
+      ["a person's 28px", "extra/fidelity/multi-users-select/initial-value", 28],
+    ] as const)("centers what's typed beside %s chip", async (_, mount, height) => {
+      const page = await harness.open(typeof mount === "string" ? await fixture(mount) : mount);
+      const field = () =>
+        page.evaluate(() => {
+          const input = document.querySelector(".sbk-select__input")!;
+          const { paddingTop, paddingBottom } = getComputedStyle(input);
+          const box = input.getBoundingClientRect();
+          const chip = [...document.querySelectorAll(".sbk-select__chip")]
+            .at(-1)!
+            .getBoundingClientRect();
+          // The browser centers an input's line in the box inside its padding.
+          const middle =
+            (box.top + parseFloat(paddingTop) + box.bottom - parseFloat(paddingBottom)) / 2;
+          return {
+            chip: chip.height,
+            below: middle - (chip.top + chip.bottom) / 2,
+            control: document.querySelector(".sbk-select__control")!.getBoundingClientRect().height,
+          };
+        });
+      const before = await field();
+      await page.click(".sbk-select__input");
+      await page.keyboard.type("a");
+      const after = await field();
+      expect(after.chip).toBeCloseTo(height, 1);
+      expect(after.below).toBeCloseTo(0.75, 1);
+      expect(after.control).toBe(before.control);
+    });
+
     // extra/fidelity/multi-users-select/initial-value: a person Slack can't resolve keeps a 178px
     // chip: its 120px name bar keeps 4px after it, as Slack's member name does, so the member's box
     // is 150px and the remove button starts 155px in, past the chip's 1px border and 4px gap.
