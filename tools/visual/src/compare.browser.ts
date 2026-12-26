@@ -38,6 +38,13 @@ const text =
 /** A line down the left of a filled box. */
 const card = (line: string, fill: string) =>
   `<div style="box-sizing: border-box; width: 100px; height: 40px; border-left: 1px solid ${line}; background: ${fill}"></div>`;
+/**
+ * A corner of an axis title, 400 times as large, so that a hair's difference in where it turns shows.
+ * Slack's was 32.1484375px wide on its screen and is frozen half a unit wider, with the middle it had.
+ */
+const title = (middle: string, left = 0) =>
+  `<div style="width: 100px; height: 40px; overflow: hidden"><div style="position: relative; width: 0; height: 0; transform-origin: 0 0; transform: translate(-9980px, -10010px) scale(400)"><span style="position:absolute;left:${left}px;top:0px;width:32.15625px;height:18px;background:#36c;rotate:-90deg;transform-origin:${middle}"></span></div></div>`;
+const FROZEN = "16.0742px 9px";
 const good: Side = (images) => img(images, "good.png");
 const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
   "image/good": { slack: good, ours: good },
@@ -81,6 +88,14 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
       `<div style="height: 40px"><div style="height: 30px; background: #36c"></div></div>`,
     ours: () =>
       `<div style="height: 37.5px"><div style="height: 30px; background: #36c"></div></div>`,
+  },
+  "title/same": { slack: () => title(FROZEN), ours: () => title("50% 50%") },
+  "title/a-pixel-off": { slack: () => title(FROZEN), ours: () => title("50% 50%", 1) },
+  "title/turned-elsewhere": { slack: () => title(FROZEN), ours: () => title("16px 9px") },
+  // A whole unit from what the box's width says, so not a rounding of the snapshot.
+  "title/slack-turned-elsewhere": {
+    slack: () => title("16.0625px 9px"),
+    ours: () => title("50% 50%"),
   },
   "image/differs": { slack: good, ours: (images) => img(images, "other.png") },
   "image/slack-failed": { slack: (images) => img(images, "failed.png"), ours: good },
@@ -364,6 +379,22 @@ describe("compare.ts and a scrolled list over a scrolled dialog", () => {
     const { rows, stderr } = await compare([SCROLLED_LIST], 1);
     expect({ rows, stderr }).toEqual({ rows: [[SCROLLED_LIST, 0]], stderr: "" });
   }, 60_000);
+});
+
+describe("compare.ts and a chart's axis title", () => {
+  it("turns Slack's around the middle of the box it was frozen in", async () => {
+    const { rows, stderr } = await compare(["title/same"], 1);
+    expect({ rows, stderr }).toEqual({ rows: [["title/same", 0]], stderr: "" });
+  }, 60_000);
+
+  it.each(["a-pixel-off", "turned-elsewhere", "slack-turned-elsewhere"])(
+    "still reports a title of ours in another place: %s",
+    async (error) => {
+      const { rows } = await compare([`title/${error}`], 1);
+      expect(Number(rows[0]![1])).toBeGreaterThan(100);
+    },
+    60_000,
+  );
 });
 
 describe("compare.ts and images", () => {
