@@ -943,6 +943,7 @@ const ICONS: Record<string, Shape> = {
           `<path d="M${n(x - flap)} ${n(v.flapTop!)}L${n(x)} ${n(v.flapFoot!)}L${n(x + flap)} ${n(v.flapTop!)}" ${round(v.flap!)}></path>`,
       );
     },
+    note: "The font draws the flap's ends 0.06 lower than flapTop, 0.045px at 15px. On Linux, at one device pixel to a CSS pixel, their grays are then closer to Slack's. build/icon-fonts.py has it as FLAP_LOWER.",
     recordings: [
       {
         reference: "contexts/email_text_input/modal-input",

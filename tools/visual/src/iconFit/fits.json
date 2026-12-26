@@ -1418,6 +1418,7 @@
   },
   "envelope-character": {
     "known": ["its construction", "its numbers"],
+    "note": "The font draws the flap's ends 0.06 lower than flapTop, 0.045px at 15px. On Linux, at one device pixel to a CSS pixel, their grays are then closer to Slack's. build/icon-fonts.py has it as FLAP_LOWER.",
     "numbers": {
       "x": 10,
       "y": 9.67,

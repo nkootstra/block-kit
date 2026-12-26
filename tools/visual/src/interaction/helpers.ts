@@ -145,7 +145,9 @@ export async function middle(field: Locator, scale: number) {
   let [ink, across, down] = [0, 0, 0];
   for (let row = 0; row < png.height; row++)
     for (let column = 0; column < png.width; column++) {
-      const dark = png.data[0]! - png.data[(row * png.width + column) * 4]!;
+      // Green, the middle color of a pixel: Chromium on Linux gives a character colored edges, so its
+      // red is a part of a pixel to one side.
+      const dark = png.data[1]! - png.data[(row * png.width + column) * 4 + 1]!;
       ink += dark;
       across += dark * (column + 0.5);
       down += dark * (row + 0.5);
