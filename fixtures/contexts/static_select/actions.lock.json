@@ -9,6 +9,11 @@
     "reference": "208259c6c1732cf8f1c567b92f44fecdcc8979736e7cf908a536fbe19cc18d8f",
     "captured": "2026-12-18"
   },
+  "@escape-down": {
+    "payload": "dd86d0b860935f5becd1c0b9626931d1e1500ef9c2ef188cd33a850c6048a910",
+    "reference": "440f174aa5171fd2bf2c3c8f084d7d2454a898f049b9b40acb921d848911c5d6",
+    "captured": "2026-12-25"
+  },
   "@focus-field-1": {
     "payload": "dd86d0b860935f5becd1c0b9626931d1e1500ef9c2ef188cd33a850c6048a910",
     "reference": "1b07a3aceccb54b00253f2aad5ea14df5b20ef9bc5686557a95cc2550e086391",
@@ -43,6 +48,11 @@
     "payload": "dd86d0b860935f5becd1c0b9626931d1e1500ef9c2ef188cd33a850c6048a910",
     "reference": "f8b67cc3a5ce7be8987f352379ef146905d37de38537783999b60038d075d2e9",
     "captured": "2026-12-24"
+  },
+  "@typed-escape-down": {
+    "payload": "dd86d0b860935f5becd1c0b9626931d1e1500ef9c2ef188cd33a850c6048a910",
+    "reference": "b7811cb82fca6c7ec8f4432f9ef28f8f165c90fa4ef331504aa93928bf7318fd",
+    "captured": "2026-12-25"
   },
   "@typed-option": {
     "payload": "dd86d0b860935f5becd1c0b9626931d1e1500ef9c2ef188cd33a850c6048a910",

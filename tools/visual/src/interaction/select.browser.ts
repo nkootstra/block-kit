@@ -1543,10 +1543,10 @@ inEachEngine((engine, harness) => {
       });
     });
 
-    /** Opens the list from the keyboard: focus the field, then ArrowDown. */
-    async function openWithKeyboard(page: Page) {
+    /** Focuses the field and presses a key that opens the list: a letter or ArrowDown. */
+    async function openWithKey(page: Page, key: string) {
       await page.focus(".sbk-select__control input");
-      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press(key);
       await settle(page);
     }
 
@@ -1565,9 +1565,9 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
     });
 
-    it("opens on a grey typed highlight with Slack's Enter key 24px from the right, from the keyboard", async () => {
+    it("opens on a grey typed highlight with Slack's Enter key 24px from the right, by typing", async () => {
       const page = await harness.open(select);
-      await openWithKeyboard(page);
+      await openWithKey(page, "a");
       expect(await css(page, TYPED, ["background-color", "color"])).toEqual({
         "background-color": "rgba(29, 28, 29, 0.06)",
         color: TEXT,
@@ -1593,17 +1593,25 @@ inEachEngine((engine, harness) => {
       });
     });
 
-    it("turns the typed highlight into the blue keyboard one, without the key, on an arrow key", async () => {
-      const page = await harness.open(select);
-      await openWithKeyboard(page);
-      await page.keyboard.press("ArrowDown");
-      await settle(page);
-      expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
-      expect(
-        await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
-      ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
-      expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
-    });
+    // The second: contexts/static_select/actions@escape-down.
+    for (const [name, keys] of [
+      [
+        "turns the typed highlight into the blue keyboard one, without the key, on",
+        ["a", "ArrowDown"],
+      ],
+      ["opens on the blue highlight, without the key, with", ["ArrowDown"]],
+    ] as const)
+      it(`${name} an arrow key`, async () => {
+        const page = await harness.open(select);
+        await openWithKey(page, keys[0]);
+        for (const key of keys.slice(1)) await page.keyboard.press(key);
+        await settle(page);
+        expect(await page.locator(".sbk-select__keycap").count()).toBe(0);
+        expect(
+          await css(page, ".sbk-select__option[data-active]", ["background-color", "color"]),
+        ).toEqual({ "background-color": BLUE, color: "rgb(255, 255, 255)" });
+        expect(await page.locator(".sbk-select__option[data-active]").textContent()).toBe("Alpha");
+      });
 
     it("says nothing could be found in a 52px list when nothing matches", async () => {
       const page = await harness.open(select);
