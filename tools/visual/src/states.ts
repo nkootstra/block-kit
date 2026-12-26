@@ -179,6 +179,13 @@ export const STATES: Record<string, State> = {
     (p) => p.getByRole("combobox", { name: /^This sentence is here/ }),
     { option: /channel-one/ },
   ),
+  "extra/fidelity/multi-users-select/initial-value@typed-user": {
+    ours: async (p) => {
+      const field = p.getByRole("combobox", { name: "Label", exact: true });
+      await field.click();
+      await searchUserOne(p, field);
+    },
+  },
   "extra/fidelity/checkboxes/long-content@pick": {
     ours: (p) => p.getByRole("checkbox").first().click(),
   },

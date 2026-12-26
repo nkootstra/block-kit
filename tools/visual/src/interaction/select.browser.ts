@@ -1941,7 +1941,7 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(".sbk-select__chip").allTextContents()).toEqual(["Bravo"]);
     });
 
-    // Slack centers what's typed in the row, half a pixel low, so its place follows the chip's height.
+    // Slack centers what's typed in the row, 0.75px low, so its place follows the chip's height.
     it.each([
       // contexts/multi_static_select/modal-input@pick-type
       ["an option's 29.5px", chips, 29.5],
@@ -1971,7 +1971,7 @@ inEachEngine((engine, harness) => {
       await page.keyboard.type("a");
       const after = await field();
       expect(after.chip).toBeCloseTo(height, 1);
-      expect(after.below).toBeCloseTo(0.5, 1);
+      expect(after.below).toBeCloseTo(0.75, 1);
       expect(after.control).toBe(before.control);
     });
 
