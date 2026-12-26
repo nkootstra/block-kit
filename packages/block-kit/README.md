@@ -73,4 +73,5 @@ options.
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). The fonts and the emoji names come from others; their licenses are in
+[THIRD-PARTY-NOTICES.txt](./THIRD-PARTY-NOTICES.txt).

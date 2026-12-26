@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { defaultEmojiImageUrl, resolveEmoji } from "./lookup";
 import { emojiTable } from "./table";
@@ -22,6 +23,21 @@ const TONES = [
   [5, "1F3FE"],
   [6, "1F3FF"],
 ] as const;
+
+describe("the license notice", () => {
+  // The MIT license asks that the notice goes with every copy of the table.
+  it("has emoji-datasource's copyright and license, word for word", () => {
+    const license = readFileSync(
+      createRequire(import.meta.url).resolve("emoji-datasource/LICENSE"),
+      "utf8",
+    );
+    const notices = readFileSync(
+      join(import.meta.dirname, "../../THIRD-PARTY-NOTICES.txt"),
+      "utf8",
+    );
+    expect(notices).toContain(license.trim());
+  });
+});
 
 const unicode = (unified: string) => ({ kind: "unicode", unified: unified.toLowerCase() });
 

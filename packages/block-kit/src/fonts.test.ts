@@ -357,7 +357,7 @@ describe("the package", () => {
   });
 
   // `npm pack` takes seconds when the other packages' tests run beside it.
-  it("packs the stylesheet, every font file it names and the license", () => {
+  it("packs the stylesheet, every font file it names and the licenses", () => {
     const [{ files = [] } = {}] = JSON.parse(
       execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
         cwd: root,
@@ -367,6 +367,7 @@ describe("the package", () => {
     const packed = files.map(({ path }) => path);
     expect(packed).toContain("fonts/fonts.css");
     expect(packed).toContain("fonts/OFL.txt");
+    expect(packed).toContain("THIRD-PARTY-NOTICES.txt");
     expect(packed.filter((path) => path.endsWith(".woff2")).toSorted()).toEqual(
       faces.map(({ file }) => `fonts/${file}`).toSorted(),
     );
