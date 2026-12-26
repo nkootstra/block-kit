@@ -152,9 +152,14 @@ export function SelectDialog({
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
   const asked = useRef(false);
   const askedAt = useRef(0);
+  const questionTextRef = useRef<HTMLDivElement>(null);
+  /** Whether the question's text scrolls, in a window it doesn't fit: the keyboard has to reach it. */
+  const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     if (asking) {
       askedAt.current = performance.now();
+      const text = questionTextRef.current;
+      setScrolls(!!text && text.scrollHeight > text.clientHeight);
       // Scrolled into view, the button would pull the question up in its frame before it slides in.
       denyRef.current?.focus({ preventScroll: true });
     } else if (asked.current) confirmRef.current?.focus();
@@ -376,7 +381,13 @@ export function SelectDialog({
                       {shortcodeText(asking.confirm.title)}
                     </h3>
                   )}
-                  <div id={questionTextId} className="sbk-select-dialog__question-text">
+                  <div
+                    ref={questionTextRef}
+                    id={questionTextId}
+                    className="sbk-select-dialog__question-text"
+                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region
+                    tabIndex={scrolls ? 0 : undefined}
+                  >
                     {/* Unlike in its other confirm dialogs, Slack draws *bold* here. */}
                     <ConfirmText confirm={asking.confirm} formatting />
                   </div>

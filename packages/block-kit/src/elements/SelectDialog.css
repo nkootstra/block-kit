@@ -204,11 +204,21 @@
   position: absolute;
   inset-inline: 0;
   bottom: 0;
+  display: flex;
+  /* A long question reaches above the dialog, as in Slack (extra/actions/multi-confirm-long@side-asks),
+     but stays 16px inside a small window: the dialog stands in its middle, so there is half of both
+     above the dialog's bottom edge. */
+  max-height: calc(50% + 50vh - 16px);
+  max-height: calc(50% + 50dvh - 16px);
   overflow: hidden;
   border-radius: 0 0 8px 8px;
 }
 
 .sbk-select-dialog__question {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
   padding: 20px 24px;
   border-top: 1px solid var(--sbk-menu-divider);
   background: var(--sbk-bg);
@@ -216,6 +226,7 @@
 }
 
 .sbk-select-dialog__question-title {
+  flex-shrink: 0;
   margin: 0 0 16px;
   font-size: 18px;
   font-weight: 900;
@@ -223,7 +234,14 @@
 }
 
 .sbk-select-dialog__question-text {
+  min-height: 0;
+  overflow-y: auto;
   line-height: 22.5px;
+}
+
+.sbk-select-dialog__question-text:focus-visible {
+  outline: 2px solid var(--sbk-focus-ring);
+  outline-offset: -2px;
 }
 
 .sbk-select-dialog__question-text .sbk-mrkdwn {
@@ -232,6 +250,7 @@
 
 /* The question's own padding is all the room its buttons get. */
 .sbk-select-dialog__question .sbk-confirm__actions {
+  flex-shrink: 0;
   padding: 0;
 }
 

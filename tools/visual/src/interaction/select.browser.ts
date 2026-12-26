@@ -808,7 +808,10 @@ inEachEngine((engine, harness) => {
     describe("asking its confirm", () => {
       const QUESTION = ".sbk-select-dialog__question";
       const FRAME = ".sbk-select-dialog__question-frame";
-      const openDialog = async (reducedMotion: boolean) => {
+      const openDialog = async (
+        reducedMotion: boolean,
+        long?: { viewport: { width: number; height: number } },
+      ) => {
         const page = await harness.open(
           {
             blocks: [
@@ -821,8 +824,12 @@ inEachEngine((engine, harness) => {
                   options: [option("Alpha")],
                   initial_options: [option("Alpha")],
                   confirm: {
-                    title: plain("Change it?"),
-                    text: plain("People will see this."),
+                    title: plain(
+                      long ? "Change the stage of this? ".repeat(4).trim() : "Change it?",
+                    ),
+                    text: plain(
+                      long ? "People see this. ".repeat(18).trim() : "People will see this.",
+                    ),
                     confirm: plain("Yes, change it"),
                     deny: plain("Keep it"),
                   },
@@ -830,7 +837,7 @@ inEachEngine((engine, harness) => {
               },
             ],
           },
-          { reducedMotion },
+          { reducedMotion, viewport: long?.viewport },
         );
         await page.click(".sbk-section__accessory .sbk-select__control");
         await settle(page);
@@ -879,6 +886,47 @@ inEachEngine((engine, harness) => {
           await page.mouse.click(...at);
           await settle(page);
           expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+        });
+      }
+
+      // extra/actions/multi-confirm-long@side-asks: above its dialog, without a limit. The small
+      // window is ours: nothing recorded shows one.
+      for (const [name, viewport, fits] of [
+        ["stands above its dialog where it fits the window", { width: 800, height: 700 }, true],
+        ["scrolls its text in a window it doesn't fit", { width: 320, height: 340 }, false],
+      ] as const) {
+        it(name, async () => {
+          const page = await openDialog(true, { viewport });
+          await page.click(CONFIRM);
+          await settle(page);
+          const seen = await page.evaluate((question) => {
+            const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+            const text = document.querySelector<HTMLElement>(`${question}-text`)!;
+            return {
+              above: rect(question).top < rect(".sbk-select-dialog").top,
+              inside:
+                rect(`${question}-title`).top >= 0 &&
+                rect(`${question} .sbk-confirm__actions`).bottom <= innerHeight,
+              titleWhole: rect(`${question}-title`).bottom <= rect(`${question}-text`).top,
+              textShows: text.clientHeight > 20,
+              scrolls: text.scrollHeight > text.clientHeight,
+            };
+          }, QUESTION);
+          expect(seen).toEqual({
+            above: true,
+            inside: true,
+            titleWhole: true,
+            textShows: true,
+            scrolls: !fits,
+          });
+          if (fits) return;
+          // By keyboard: Shift+Tab goes from the deny button to the text.
+          await page.keyboard.press("Shift+Tab");
+          await page.keyboard.press("End");
+          await becomes(
+            () => page.locator(`${QUESTION}-text`).evaluate((el) => el.scrollTop > 0),
+            true,
+          );
         });
       }
 
