@@ -150,5 +150,9 @@
   "@pick+mobile+dark": {
     "colors": [],
     "sizes": []
+  },
+  "@tab-down": {
+    "colors": [],
+    "sizes": []
   }
 }

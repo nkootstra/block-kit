@@ -188,5 +188,10 @@
     "payload": "8f34643482f609240980b4cb4b7c7b7985e860e41bffdc769b4f1c0a2bb850e2",
     "reference": "85bef42ce24ed77557aff8d9cc1be19949c205fde49d00ebbfe2b907e0a4816b",
     "captured": "2026-12-18"
+  },
+  "@tab-down": {
+    "payload": "8f34643482f609240980b4cb4b7c7b7985e860e41bffdc769b4f1c0a2bb850e2",
+    "reference": "0329a18ec3b092d42e78e4af3100388da6f623b79f31ccb2c991c044de995267",
+    "captured": "2026-12-25"
   }
 }

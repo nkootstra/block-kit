@@ -7,6 +7,10 @@
     "colors": [],
     "sizes": []
   },
+  "@escape-down": {
+    "colors": [],
+    "sizes": []
+  },
   "@focus-field-1": {
     "colors": [],
     "sizes": []
@@ -32,6 +36,10 @@
     "sizes": []
   },
   "@typed-arrow+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@typed-escape-down": {
     "colors": [],
     "sizes": []
   },

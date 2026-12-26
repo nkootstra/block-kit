@@ -85,9 +85,9 @@ export function useCombobox({
   keepQueryOnEscape?: boolean;
   /**
    * Slack's select lists start in a "typed" highlight (`--pseudo-active`: a grey row with an Enter
-   * key) when the keyboard opens them and while you type; the first arrow key turns that same row
-   * into the blue keyboard highlight, and later ones move it. A list opened with a click starts on
-   * the blue highlight instead. `typed` reports which one is showing.
+   * key) while you type; the first arrow key turns that same row into the blue keyboard highlight,
+   * and later ones move it. A list opened with a click or an arrow key starts on the blue highlight
+   * instead. `typed` reports which one is showing.
    */
   typedHighlight?: boolean;
   /**
@@ -101,8 +101,9 @@ export function useCombobox({
    */
   holdFirstArrow?: boolean;
   /**
-   * Whether a list opened by an arrow key starts on the typed highlight. Slack's multi-select in an
-   * input block, and any with a pick already made, opens on a keyboard-highlighted row instead.
+   * Whether a list opened without a click or typing starts on the typed highlight, as in Slack's
+   * selection dialog. Its selects open on a keyboard-highlighted row instead, except a single one that
+   * still holds typed text.
    */
   keyOpenTyped?: boolean;
   /**
