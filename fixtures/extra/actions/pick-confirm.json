@@ -1,0 +1,62 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "stages",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Stages"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "stages",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick stages"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "in_review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    }
+  ]
+}

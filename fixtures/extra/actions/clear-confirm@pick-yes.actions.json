@@ -1,0 +1,127 @@
+{
+  "type": "block_actions",
+  "user": {
+    "id": "U00000000",
+    "username": "user",
+    "name": "user",
+    "team_id": "T00000000"
+  },
+  "api_app_id": "<api_app_id>",
+  "token": "<token>",
+  "container": {
+    "type": "message",
+    "text": "The contents of the original message where the action originated"
+  },
+  "trigger_id": "<trigger_id>",
+  "team": {
+    "id": "T00000000",
+    "domain": "workspace"
+  },
+  "enterprise": null,
+  "is_enterprise_install": false,
+  "state": {
+    "values": {
+      "stages": {
+        "stages": {
+          "type": "multi_static_select",
+          "selected_options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Planning",
+                "emoji": true
+              },
+              "value": "planning"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "In review",
+                "emoji": true
+              },
+              "value": "in_review"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Released",
+                "emoji": true
+              },
+              "value": "released"
+            }
+          ]
+        }
+      },
+      "date": {
+        "date": {
+          "type": "datepicker",
+          "selected_date": "2026-01-15"
+        }
+      },
+      "time": {
+        "time": {
+          "type": "timepicker",
+          "selected_time": "11:00"
+        }
+      }
+    }
+  },
+  "response_url": "<response_url>",
+  "actions": [
+    {
+      "type": "multi_static_select",
+      "block_id": "stages",
+      "action_id": "stages",
+      "selected_options": [
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Planning",
+            "emoji": true
+          },
+          "value": "planning"
+        },
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "In review",
+            "emoji": true
+          },
+          "value": "in_review"
+        },
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Released",
+            "emoji": true
+          },
+          "value": "released"
+        }
+      ],
+      "initial_options": [
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Planning",
+            "emoji": true
+          },
+          "value": "planning"
+        },
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "In review",
+            "emoji": true
+          },
+          "value": "in_review"
+        }
+      ],
+      "placeholder": {
+        "type": "plain_text",
+        "text": "Pick stages",
+        "emoji": true
+      },
+      "action_ts": "<action_ts>"
+    }
+  ]
+}
