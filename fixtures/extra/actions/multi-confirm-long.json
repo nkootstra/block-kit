@@ -1,0 +1,61 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "block_id": "side",
+      "text": {
+        "type": "plain_text",
+        "text": "Stages"
+      },
+      "accessory": {
+        "type": "multi_static_select",
+        "action_id": "side",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick stages"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage of this release for everyone who follows it, in every channel where it was shared n"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "This changes the *release plan* for everyone. Read <https://example.com/plan|the plan> before you answer. People who follow this release get a message about the new stage, and the dates in the plan move along with it. Nobody can undo this from here, so ask the owner of the release first if you are n"
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Yes, change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    }
+  ]
+}

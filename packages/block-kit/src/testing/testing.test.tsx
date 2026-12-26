@@ -357,6 +357,27 @@ describe("renderBlocks", () => {
     ]);
   });
 
+  it("accepts the question in a multi-select's selection dialog, or denies it", async () => {
+    const ui = renderBlocks([
+      {
+        type: "section",
+        text: text("Pick fruit"),
+        accessory: {
+          type: "multi_static_select",
+          action_id: "fruit",
+          options: [option("Apple", "apple"), option("Pear", "pear")],
+          confirm: { title: text("Sure?"), text: text("Orders it."), confirm: text("Yes") },
+        },
+      },
+    ]);
+    expect(await ui.select("fruit", "apple", { confirm: false })).toEqual([]);
+    // Denied, the dialog is gone and so is the pick.
+    expect(document.querySelector(".sbk-select-dialog")).toBeNull();
+    expect(await ui.select("fruit", "pear")).toMatchObject([
+      { actions: [{ selected_options: [{ value: "pear" }] }] },
+    ]);
+  });
+
   it("confirms a multi-select's selection dialog as a section accessory", async () => {
     const ui = renderBlocks([
       {
