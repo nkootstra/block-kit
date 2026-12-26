@@ -152,8 +152,13 @@ and the row is too long by exactly those halves. A table gives a unit back where
 on a half is that much narrower when the reference's own table is laid out without its frozen
 widths, as with an emoji, which Linux draws 14.998px wide at 15px
 (`extra/fidelity/table/typed-emoji`). So does one that is as wide as its longest words, because it
-doesn't fit its place (`extra/fidelity/table/long-content`). A table with widths of Slack's own and a
-row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
+doesn't fit its place (`extra/fidelity/table/long-content`). A table stretched to fill its place, as
+in its full view, shares the extra width by how wide each column's text is, so half a unit of text
+grows to as much as 3/64px (`extra/fidelity/table/rows-30@full-table`). Slack's page does the same: in
+the Builder the second column of that table starts at 416.4375px at two device pixels to a CSS pixel
+and at 416.46875px at one, where ours starts on such a screen too. Those columns get the widths the
+reference's own table has without its frozen ones, if none is further off than that rounding can
+make it. A table with widths of Slack's own and a row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
 in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
 at one width and up at another.
 

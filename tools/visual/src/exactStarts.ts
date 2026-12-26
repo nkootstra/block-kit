@@ -23,9 +23,16 @@
  * as it goes (extra/fidelity/table/long-content); there the last column may be a unit off, as nothing
  * starts after it. One with any other column has widths of Slack's own, and keeps all of them.
  *
+ * A table stretched to fill its place (a table's full view) shares the rest of the width among its
+ * columns by how wide their text is. The half unit a text is wider here grows with that: stretched
+ * from 223px to 1224px, the second column starts 2/64px later, and in Slack's own page as well
+ * (extra/fidelity/table/rows-30@full-table, measured in the Builder at one and at two device
+ * pixels). Its columns get the widths the reference's own table has here, if none is further from
+ * the frozen one than the stretch makes of half a unit, and a unit of rounding on each screen.
+ *
  * Everything else keeps its frozen width: a row with room to spare, a row whose text would break
  * differently, and one with two such boxes, where nothing tells which one was rounded (the columns
- * of catalog/reference/fallback-canary). Returns how many boxes and columns it narrowed.
+ * of catalog/reference/fallback-canary). Returns how many boxes and columns it changed.
  * Runs in the page through `page.evaluate`, so it must stay self-contained.
  */
 export function exactStarts(): number {
@@ -59,6 +66,38 @@ export function exactStarts(): number {
     const width = `${Number(frozen) - units / UNIT}px`;
     el.style.width = width;
     if (el.style.flexBasis.endsWith("px")) el.style.flexBasis = width;
+  };
+
+  /**
+   * Gives the columns of a stretched table the widths they have here, and returns how many changed,
+   * or undefined where the table isn't stretched.
+   */
+  const stretch = (table: HTMLTableElement): number | undefined => {
+    const cells = [...table.rows].flatMap((row) => [...row.cells]);
+    if (!sized(table) || !cells.every((cell) => cell.colSpan === 1 && sized(cell))) return;
+    const parts = [table, ...table.querySelectorAll<HTMLElement>("thead,tbody,tr,th,td")];
+    const styles = parts.map((part) => part.getAttribute("style")!);
+    const restore = () => parts.forEach((part, i) => part.setAttribute("style", styles[i]!));
+    const tall = () => [...table.rows].map((row) => row.getBoundingClientRect().height).join();
+    // As written, not as laid out: cells that are a unit too wide together are squeezed.
+    const frozen = cells.map((cell) => px(cell.style.width));
+    const before = tall();
+    const width = widthOf(table);
+    for (const part of parts) if (part !== table) part.style.width = "auto";
+    const own = cells.map(widthOf);
+    table.style.width = "max-content";
+    const natural = widthOf(table);
+    restore();
+    // Not by rounding alone, up to a unit for each column.
+    if ((width - natural) * UNIT <= table.rows[0]!.cells.length) return;
+    const times = width / natural;
+    const off = own.map((is, i) => Math.abs(is - frozen[i]!) * UNIT);
+    if (off.some((units) => units > times / 2 + 2)) return 0;
+    cells.forEach((cell, i) => (cell.style.width = `${own[i]!}px`));
+    if (tall() === before && cells.every((cell, i) => Math.abs(widthOf(cell) - own[i]!) < 0.001))
+      return new Set(cells.filter((_, i) => off[i]! > 0.5).map((cell) => cell.cellIndex)).size;
+    restore();
+    return 0;
   };
 
   let narrowed = 0;
@@ -96,6 +135,11 @@ export function exactStarts(): number {
   }
 
   for (const table of document.body.querySelectorAll<HTMLTableElement>("table")) {
+    const stretched = stretch(table);
+    if (stretched !== undefined) {
+      narrowed += stretched;
+      continue;
+    }
     const rows = [...table.rows];
     const cells = rows.flatMap((row) => [...row.cells]).filter((cell) => cell.colSpan === 1);
     if (!cells.some(endsOnHalf)) continue;

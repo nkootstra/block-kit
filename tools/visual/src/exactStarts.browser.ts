@@ -189,6 +189,51 @@ describe("exactStarts", () => {
     expect(exact).toEqual(frozen);
   });
 
+  // As a table in its full view (extra/fidelity/table/rows-30@full-table): two device pixels to a
+  // pixel give a label half a unit less, and stretching the columns to the table's width multiplies
+  // that. A row of several columns also comes out too long, as each one is frozen rounded up.
+  const stretched = (count: number, padding = 12) =>
+    LABELS.map((label, i) => {
+      const cells = Array.from({ length: count }, (_, n) => {
+        const text = LABELS[(i + n) % LABELS.length]!;
+        const id = n === 0 ? `b${i}` : `t${i}-${n}`;
+        return `<td id="${id}" style="padding:4px ${n === 0 ? padding : 12}px">${n === 0 ? label : text}</td>`;
+      });
+      return `<div style="width:1224px"><table style="width:100%;border-spacing:0;font:15px/22px sans-serif"><tr>${cells.join("")}</tr></table></div>`;
+    }).join("");
+
+  for (const count of [2, 6]) {
+    it(`starts the ${count} columns of a table that fills a wide place where ours start`, async () => {
+      const { frozen, exact } = await reference(await capture(stretched(count)));
+      const same = await ours(stretched(count));
+      expect(apart(frozen, same, 0.9).length).toBeGreaterThan(0);
+      expect(apart(exact, same, 0.1)).toEqual([]);
+    });
+  }
+
+  it("still shows a column of a stretched table that is a tenth of a pixel wider in ours", async () => {
+    const { exact } = await reference(await capture(stretched(2)));
+    const wide = await ours(stretched(2, 12.1));
+    expect(apart(exact, wide, 6)).toEqual(LABELS.map((_, i) => `t${i}-1`));
+  });
+
+  it("leaves a stretched table whose columns Slack gave widths of its own", async () => {
+    const html = await capture(stretched(2));
+    const own = html
+      .replace(
+        /(<td[^>]*?id="b\d+"[^>]*?[; "]width:\s*)([\d.]+)px/g,
+        (_, before, width) => `${before}${Number(width) - 1}px`,
+      )
+      .replace(
+        /(<td[^>]*?id="t\d+-1"[^>]*?[; "]width:\s*)([\d.]+)px/g,
+        (_, before, width) => `${before}${Number(width) + 1}px`,
+      );
+    expect(own).not.toBe(html);
+    const { frozen, exact, narrowed } = await reference(own);
+    expect(narrowed).toBe(0);
+    expect(exact).toEqual(frozen);
+  });
+
   it("keeps a frozen width that no exact one explains", async () => {
     const html = older(await capture(LABELS.map(LAYOUTS[FULL]).join("")));
     const { frozen, exact, narrowed } = await reference(
