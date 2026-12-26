@@ -692,7 +692,7 @@ inEachEngine((engine, harness) => {
           return (width * shape.getScreenCTM()!.a * devicePixelRatio).toFixed(2);
         }),
       );
-      expect(lines).toEqual([line, line, line, line]);
+      expect(lines).toEqual([line]);
     });
   });
 

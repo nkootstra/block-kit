@@ -122,6 +122,44 @@ const CALENDAR = {
 
 const ICONS: Record<string, Shape> = {
   /**
+   * A plug on the diagonal: two prongs on a straight edge, a body with a round back, and a cord that
+   * ends in a bend. Drawn upright and turned.
+   */
+  plug: {
+    known: ["its construction", "that its numbers were equal or close to Slack's"],
+    units: 20,
+    numbers: {
+      /** The plug's middle line, from the middle of the icon. */
+      middle: [-3, 3],
+      half: [2, 8],
+      edge: [-6, 1],
+      /** Where the sides end and the round back starts, and how far that goes down. */
+      side: [-4, 4],
+      back: [1, 7],
+      prong: [0.5, 5],
+      prongTop: [-10, -3],
+      cord: [4, 12],
+      /** The cord's bend: how round it is, and how far it turns, in radians. */
+      bend: [0.5, 5],
+      turn: [0.5, 3],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const [m, r, turn] = [v.middle!, v.bend!, v.turn!];
+      const prong = (side: 1 | -1) => `M${n(m + side * v.prong!)} ${n(v.prongTop!)}V${n(v.edge!)}`;
+      const back = `A${n(v.half!)} ${n(v.back!)} 0 0 1 ${n(m - v.half!)} ${n(v.side!)}`;
+      const end = `${n(m - r + r * Math.cos(turn))} ${n(v.cord! + r * Math.sin(turn))}`;
+      return outline(
+        `<path d="${prong(-1)}${prong(1)}M${n(m - v.half!)} ${n(v.edge!)}H${n(m + v.half!)}V${n(v.side!)}${back}ZM${n(m)} ${n(v.side! + v.back!)}V${n(v.cord!)}A${n(r)} ${n(r)} 0 0 1 ${end}" transform="translate(10 10) rotate(45)"></path>`,
+        v.line!,
+      );
+    },
+    recordings: [
+      { reference: "extra/home/auth-provider", selector: qa("plug") },
+      { reference: "extra/fidelity/auth-provider/mixed", selector: qa("plug") },
+    ],
+  },
+  /**
    * The arrow of a select, date or time field: a line through three points with round ends and a round
    * corner, the same on the left as on the right.
    */
@@ -751,5 +789,14 @@ export const SHAPES: Record<string, Shape> = {
     // Where the shaft starts in the corner, one pixel is too dark for the comparison's own score.
     numbers: { ...ICONS["new-window"]!.numbers, inset: [0, 2] },
     recordings: inCard("new-window"),
+  },
+  // The card's trash can in a button and in a mention.
+  trash: {
+    ...ICONS["card-trash"]!,
+    recordings: [
+      { reference: "extra/fidelity/icon-button/mixed", selector: qa("trash") },
+      { reference: "catalog/agents/message-feedback", selector: qa("trash") },
+      { reference: "extra/fidelity/rich-text-workflow-mention/default", selector: qa("trash") },
+    ],
   },
 };
