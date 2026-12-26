@@ -1364,5 +1364,32 @@
         "scored": 0
       }
     }
+  },
+  "clock-character": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "x": 9.99,
+      "y": 10.33,
+      "radius": 8.24,
+      "ring": 1.51,
+      "handX": 9.75,
+      "handY": 10.59,
+      "up": 6.08,
+      "right": 13.76,
+      "hand": 1.5
+    },
+    "distance": 8.533,
+    "steps": 47.7,
+    "differ": 0,
+    "searches": [
+      [9.993, 10.333, 8.24, 1.498, 9.745, 10.586, 6.083, 13.755, 1.501],
+      [9.995, 10.333, 8.237, 1.505, 9.751, 10.585, 6.067, 13.745, 1.499],
+      [9.992, 10.333, 8.238, 1.501, 9.746, 10.584, 6.082, 13.754, 1.498]
+    ],
+    "from": [
+      "extra/fidelity/datetimepicker/empty, 15px at 8x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 8x"
+    ],
+    "most": {}
   }
 }

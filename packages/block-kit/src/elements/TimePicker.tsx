@@ -2,11 +2,12 @@ import type { Timepicker } from "@slack/types";
 import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
-import { ChevronDownIcon, ClockIcon } from "../icons";
+import { ChevronDownIcon } from "../icons";
 import { asString } from "../payloadValues";
 import type { ElementProps } from "../types";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { hhmmValue, timeZoneLabel } from "./dateFormat";
+import { FieldClock } from "./FieldClock";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInClearableInput,
@@ -184,7 +185,7 @@ export function TimePicker({ element, blockId }: ElementProps<Timepicker>) {
     <div className={`sbk-timepicker${medium ? " sbk-timepicker--medium" : ""}`} ref={rootRef}>
       {/* A label, so a press on the icons or padding lands in the input as on Slack's field. */}
       <label className="sbk-timepicker__control">
-        <ClockIcon className="sbk-timepicker__icon" />
+        <FieldClock className="sbk-timepicker__icon" />
         <input
           id={fieldId}
           {...input}

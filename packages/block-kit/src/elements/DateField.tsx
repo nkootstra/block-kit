@@ -140,7 +140,7 @@ export function DateField({ field, placeholder, invalid }: DateFieldProps) {
   const disabled = useDisabled();
   return (
     <div className="sbk-datepicker__input_wrap">
-      <span className="sbk-datepicker__icon" aria-hidden="true">
+      <span className="sbk-datepicker__icon sbk-font-icon" aria-hidden="true">
         <CalendarIcon />
       </span>
       <input

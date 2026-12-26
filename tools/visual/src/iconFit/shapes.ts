@@ -894,6 +894,32 @@ const ICONS: Record<string, Shape> = {
       },
     ],
   },
+  /** The clock as the character of our own font that the fields show, by its place in the box too. */
+  "clock-character": {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      x: [9, 11],
+      y: [9, 11],
+      radius: [6, 9.5],
+      ring: [0.5, 3],
+      handX: [8, 11],
+      handY: [9, 12],
+      up: [3, 8],
+      right: [11, 16],
+      hand: [0.5, 3],
+    },
+    draw: (v) =>
+      `<circle cx="${n(v.x!)}" cy="${n(v.y!)}" r="${n(v.radius!)}" stroke="currentColor" stroke-width="${n(v.ring!)}"></circle>` +
+      `<path d="M${n(v.handX!)} ${n(v.up!)}V${n(v.handY!)}H${n(v.right!)}" ${round(v.hand!)}></path>`,
+    recordings: [
+      {
+        reference: "extra/fidelity/datetimepicker/empty",
+        selector: "i.c-icon--clock-o",
+        scale: 8,
+      },
+    ],
+  },
   /** A star of four hollow sides, and two small filled ones. */
   "card-sparkle": {
     known: ["its construction", "that its numbers were equal or close to Slack's"],

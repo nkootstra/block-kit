@@ -59,7 +59,7 @@ describe("fitted icons", () => {
   it("are moved down by the numbers of their record", async () => {
     expect(fits.clock.numbers).toMatchObject(DOWN.clock!);
     // A modal's time field has the 15px clock too.
-    const medium = ".sbk-timepicker--medium .sbk-timepicker__icon";
+    const medium = ".sbk-timepicker--medium .sbk-timepicker__icon svg";
     expect(await downIn("TimePicker.css", medium)).toBe(fits.clock.numbers.down15);
   });
 });
