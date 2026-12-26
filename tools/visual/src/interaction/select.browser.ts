@@ -966,11 +966,41 @@ inEachEngine((engine, harness) => {
         await page.click(CONFIRM);
         await settle(page);
         const stop = () => page.locator(`${QUESTION}-text`).getAttribute("tabindex");
-        expect(await stop()).toBeNull();
+        expect(await stop()).toBe("-1");
         await page.setViewportSize({ width: 320, height: 340 });
         await becomes(stop, "0");
         await page.setViewportSize({ width: 800, height: 700 });
-        await becomes(stop, null);
+        await becomes(stop, "-1");
+      });
+
+      it("keeps the focus on its text when the window grows, so that Escape still closes", async () => {
+        const page = await openDialog(true, { long: true, viewport: { width: 320, height: 340 } });
+        await page.click(CONFIRM);
+        await settle(page);
+        const text = page.locator(`${QUESTION}-text`);
+        const scrolls = () => text.evaluate((el) => el.scrollHeight > el.clientHeight);
+        const focused = () => text.evaluate((el) => el === document.activeElement);
+        await page.keyboard.press("Shift+Tab");
+        expect([await scrolls(), await focused()]).toEqual([true, true]);
+        await page.setViewportSize({ width: 800, height: 700 });
+        await becomes(scrolls, false);
+        await settle(page);
+        expect(await focused()).toBe(true);
+        await page.keyboard.press("Escape");
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+      });
+
+      it("is answered a second after it appears by a click of a series that began before", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await becomes(() => isAsking(page), 1);
+        await page.waitForTimeout(1050);
+        const yes = (await page.getByRole("button", { name: "Yes, change it" }).boundingBox())!;
+        await page.mouse.move(yes.x + yes.width / 2, yes.y + yes.height / 2);
+        // The second click of one series, as someone's long double-click time makes it.
+        await page.mouse.down({ clickCount: 2 });
+        await page.mouse.up({ clickCount: 2 });
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
       });
 
       // The scrolling text clips what stands outside its box.

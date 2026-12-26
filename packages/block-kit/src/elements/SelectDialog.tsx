@@ -25,6 +25,8 @@ import { useOverflows } from "../useOverflows";
 
 /** How long the dialog ignores a press after its question appears or goes: too short to have seen it. */
 const UNSEEN_MS = 300;
+/** How long it ignores a click of a series that began before that, however long the series lasts. */
+const DOUBLE_CLICK_MS = 1000;
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
 
@@ -172,10 +174,12 @@ export function SelectDialog({
   function ignoreUnseen(e: MouseEvent<HTMLDivElement>) {
     const now = performance.now();
     if (e.detail === 1) clicksFrom.current = now;
-    const early = e.isTrusted && e.detail > 0 && now - swappedAt.current < UNSEEN_MS;
+    const since = now - swappedAt.current;
+    const early = e.isTrusted && e.detail > 0 && since < UNSEEN_MS;
     // Chromium also counts taps on one spot as a series, however slow.
     const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
-    const late = !touch && e.detail > 1 && clicksFrom.current < swappedAt.current;
+    const late =
+      !touch && e.detail > 1 && since < DOUBLE_CLICK_MS && clicksFrom.current < swappedAt.current;
     if (!early && !late) return;
     e.preventDefault();
     e.stopPropagation();
@@ -392,8 +396,9 @@ export function SelectDialog({
                     ref={questionTextRef}
                     id={questionTextId}
                     className="sbk-select-dialog__question-text"
+                    // Not a Tab stop where it fits, but it keeps the focus when the window grows.
                     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region
-                    tabIndex={scrolls ? 0 : undefined}
+                    tabIndex={scrolls ? 0 : -1}
                   >
                     {/* Unlike in its other confirm dialogs, Slack draws *bold* here. */}
                     <ConfirmText confirm={asking.confirm} formatting />
