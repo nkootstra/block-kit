@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   CheckboxIcon,
+  CalendarIcon,
   ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
@@ -63,6 +64,7 @@ export const DRAWN: Record<string, Drawn> = {
     ...arrow,
     content: arrow.content.replace(/stroke-width="[^"]*"/, `stroke-width="${smallLine}"`),
   },
+  "calendar-corner": drawn(<CalendarIcon />),
   download: drawn(<DownloadIcon />),
   "checkbox-checked": drawn(<CheckboxIcon checked />),
   copy: drawn(<CopyIcon />),

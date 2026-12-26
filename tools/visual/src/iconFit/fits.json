@@ -988,5 +988,20 @@
         "scored": 0
       }
     }
+  },
+  "calendar-corner": {
+    "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "radius": 1.32
+    },
+    "distance": 7.6058,
+    "steps": 47.3,
+    "differ": 0,
+    "searches": [[1.311], [1.322], [1.323]],
+    "from": [
+      "extra/fidelity/datetimepicker/empty, 15px at 8x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 8x"
+    ],
+    "most": {}
   }
 }
