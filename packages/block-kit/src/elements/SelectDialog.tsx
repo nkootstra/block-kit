@@ -1,8 +1,19 @@
-import type { PlainTextOption } from "@slack/types";
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import type { ConfirmationDialog, PlainTextOption } from "@slack/types";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
+import { ConfirmActions, ConfirmText } from "../confirm/ConfirmDialog";
+import { shortcodeText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
+import { inertProp } from "../inertProp";
 import { TextKeepingEmoji } from "../Text";
 import { isComposing } from "./isComposing";
 import { HiddenBlockContext } from "../openLayers";
@@ -10,6 +21,9 @@ import { useOverlayClose } from "../useOverlayClose";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
 import { useCombobox } from "./useCombobox";
+
+/** How long a question can't be answered by a press after it appears: too short to have read it. */
+const UNREAD_MS = 300;
 
 const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
 
@@ -22,6 +36,10 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
  * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
  * holds before its remove button.
+ *
+ * With a `confirm`, Slack asks in this same dialog, over the picks and under its grayed title
+ * (`extra/actions/multi-confirm@side-asks`). The deny button has the focus then and goes back to the
+ * picks (`@side-no`); Escape closes the dialog and keeps them unsent, as before the question.
  */
 export function SelectDialog({
   options,
@@ -32,6 +50,7 @@ export function SelectDialog({
   addTyped,
   rowLabel,
   chipLabel,
+  confirm,
   onConfirm,
   onCancel,
   onClose,
@@ -50,6 +69,7 @@ export function SelectDialog({
   rowLabel?: (option: PlainTextOption) => ReactNode;
   /** What a chip holds before its remove button: a name, with a person's photo or a channel's icon. */
   chipLabel: (option: PlainTextOption) => ReactNode;
+  confirm?: ConfirmationDialog;
   onConfirm: (selected: PlainTextOption[]) => void;
   /** Cancel: back to the picks the dialog opened with. */
   onCancel: () => void;
@@ -59,7 +79,6 @@ export function SelectDialog({
   onChange?: (selected: PlainTextOption[]) => void;
 }) {
   const { theme } = useBlockKitConfig();
-  const titleId = useId();
   const [draft, setDraft] = useState(initial);
   const [query, setQuery] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -124,12 +143,41 @@ export function SelectDialog({
     dialogRef.current?.focus();
   }, []);
 
+  const questionId = useId();
+  const questionTextId = useId();
+  const denyRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  // The question keeps its texts, and the select it was asked for, when an update puts another one
+  // in its place meanwhile.
+  const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
+  const asked = useRef(false);
+  const askedAt = useRef(0);
+  useEffect(() => {
+    if (asking) {
+      askedAt.current = performance.now();
+      // Scrolled into view, the button would pull the question up in its frame before it slides in.
+      denyRef.current?.focus({ preventScroll: true });
+    } else if (asked.current) confirmRef.current?.focus();
+    asked.current = !!asking;
+  }, [asking]);
+
+  // "Yes" lies where Confirm was. The second click of a double click there mustn't answer a question
+  // nobody has read, nor may a quick press; a script's click is meant.
+  function ignoreUnread(e: MouseEvent<HTMLDivElement>) {
+    const early = e.isTrusted && e.detail > 0 && performance.now() - askedAt.current < UNREAD_MS;
+    if (e.detail < 2 && !early) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   // Tab stays in the dialog, as in Slack's: past Confirm it wraps to the close button, and
   // Shift+Tab from the close button (or from the dialog itself, as it opens) to Confirm.
   function trapTab(e: KeyboardEvent<HTMLDivElement>) {
     const focusable = [
-      ...e.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled), input"),
-    ];
+      ...e.currentTarget.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input, a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((el) => !el.closest("[inert]"));
     const first = focusable[0];
     const last = focusable.at(-1);
     const at = document.activeElement;
@@ -161,7 +209,8 @@ export function SelectDialog({
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-labelledby={titleId}
+          // Not by its title, which is inert while the dialog asks: that names nothing in Chromium.
+          aria-label={placeholder}
           onKeyDown={(e) => {
             if (e.key === "Tab") {
               trapTab(e);
@@ -173,10 +222,8 @@ export function SelectDialog({
             onClose();
           }}
         >
-          <div className="sbk-select-dialog__header">
-            <h2 className="sbk-select-dialog__title" id={titleId}>
-              {placeholder}
-            </h2>
+          <div className="sbk-select-dialog__header" {...inertProp(!!asking)}>
+            <h2 className="sbk-select-dialog__title">{placeholder}</h2>
             <button
               type="button"
               className="sbk-select-dialog__close"
@@ -186,7 +233,7 @@ export function SelectDialog({
               <CloseIcon />
             </button>
           </div>
-          <div className="sbk-select-dialog__body">
+          <div className="sbk-select-dialog__body" {...inertProp(!!asking)}>
             <div className="sbk-select-dialog__field" ref={fieldRef}>
               {draft.map((option) => (
                 <span className="sbk-select__chip" key={optionId(option)}>
@@ -278,7 +325,7 @@ export function SelectDialog({
               </Popover>
             )}
           </div>
-          <div className="sbk-select-dialog__footer">
+          <div className="sbk-select-dialog__footer" {...inertProp(!!asking)}>
             {/* Slack's dialog buttons are its 36px modal buttons, not the 28px message ones. */}
             <button
               type="button"
@@ -288,13 +335,61 @@ export function SelectDialog({
               Cancel
             </button>
             <button
+              ref={confirmRef}
               type="button"
               className="sbk-modal__button sbk-modal__button--primary"
-              onClick={() => onConfirm(draft)}
+              onClick={() => {
+                const send = () => onConfirm(draft);
+                if (confirm) setAsking({ confirm, send });
+                else send();
+              }}
             >
               Confirm
             </button>
           </div>
+          {asking && (
+            <>
+              <div className="sbk-select-dialog__veil" />
+              <div className="sbk-select-dialog__question-frame">
+                <div
+                  className="sbk-select-dialog__question"
+                  role="alertdialog"
+                  aria-labelledby={asking.confirm.title ? questionId : undefined}
+                  aria-label={
+                    asking.confirm.title
+                      ? undefined
+                      : (shortcodeText(asking.confirm.confirm) ?? "Confirm")
+                  }
+                  aria-describedby={questionTextId}
+                  onClickCapture={ignoreUnread}
+                  // Enter still held from Confirm would press the deny button.
+                  onKeyDown={(e) => {
+                    if (e.repeat && e.key === "Enter") e.preventDefault();
+                  }}
+                >
+                  {asking.confirm.title && (
+                    <h3
+                      id={questionId}
+                      className="sbk-select-dialog__question-title"
+                      data-text={typedText(asking.confirm.title)}
+                    >
+                      {shortcodeText(asking.confirm.title)}
+                    </h3>
+                  )}
+                  <div id={questionTextId} className="sbk-select-dialog__question-text">
+                    {/* Unlike in its other confirm dialogs, Slack draws *bold* here. */}
+                    <ConfirmText confirm={asking.confirm} formatting />
+                  </div>
+                  <ConfirmActions
+                    confirm={asking.confirm}
+                    denyRef={denyRef}
+                    onConfirm={asking.send}
+                    onDeny={() => setAsking(undefined)}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </HiddenBlockContext.Provider>,

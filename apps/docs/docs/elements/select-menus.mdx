@@ -321,7 +321,9 @@ it does in the Slack client, but nothing is sent until **Confirm**, which fires 
 every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
 Escape, the close button and a click outside the dialog (once its list is closed) keep the picks
 without sending them, and the dialog opens with them next
-time; **Cancel** goes back to the picks the dialog opened with. Focus moves to the dialog itself
+time; **Cancel** goes back to the picks the dialog opened with. With a `confirm`, **Confirm** asks
+[in the same dialog](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) first; Escape on that question also
+leaves the picks on the button, unsent, so it still reads "1 selected". Focus moves to the dialog itself
 rather than to its field, as it does in Slack, stays in the dialog until it closes, and returns to
 the button when it does.
 
