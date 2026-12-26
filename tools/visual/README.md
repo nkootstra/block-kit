@@ -142,6 +142,13 @@ such as a chart's legend, by a fraction of a pixel. `compare.ts` takes the extra
 those rows (`src/rowAllowance.ts`), and only where the row is wider than its parent by exactly that
 much and its items stay on their lines, so a legend that really is out of place still shows.
 
+A chart's vertical title turns around its own middle. Where its width ended on half a 1/64px, the
+snapshot froze it half a unit wider (the next paragraph says why), while `transform-origin` still
+holds the middle of the exact width. That is 1/256px beside the middle of the box, and it can move
+one letter of the title (`extra/charts/area-twelve-series`). `compare.ts` moves the origin to the
+middle of the box before it loads the reference (`src/titleMiddle.ts`), and only where the exact
+width ends on that half. A title Slack turned around any other point keeps it.
+
 The references were captured on a screen with two device pixels to a CSS pixel, where Chromium lays
 out in 1/128px. A width that ends on half a 1/64px can't be laid out on the comparison's screen, so
 it is frozen rounded up. Where two of them fill a row, the row comes out 1/64px too long and the
@@ -156,12 +163,6 @@ doesn't fit its place (`extra/fidelity/table/long-content`). A table with widths
 row of columns that shrank stay as they were frozen (`catalog/reference/fallback-canary`), as nothing
 in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
 at one width and up at another.
-
-The same rounding leaves a chart's vertical title turning 1/256px beside the middle of its box, as
-`transform-origin` still holds the middle of the exact width. That can move one letter of the title
-(`extra/charts/area-twelve-series`). `compare.ts` moves the origin to the middle of the box before it
-loads the reference (`src/titleMiddle.ts`), and only where the exact width ends on that half. A title
-Slack turned around any other point keeps it.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
