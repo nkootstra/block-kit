@@ -175,7 +175,9 @@ system's font makes it, in whole device pixels: 18.5px for an Arabic one on the 
 come from, and 18px at one device pixel to a CSS pixel, in the Builder as in ours. Linux has another
 font. `compare.ts` lets such a label take the height of the font that draws it
 (`src/labelHeights.ts`). The button keeps its recorded size, and so does any label with a line height
-of its own.
+of its own. So does a label more than 1.5px higher or lower than that font makes it: the recorded
+Arabic and Japanese ones, 18.5px and 19.5px, are 17px and 18px on Linux, and anything further off may
+be a height Slack set. One it sets within 1.5px doesn't show.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the

@@ -41,27 +41,44 @@ const replay = async (html: string) => {
 describe("followLabelFonts", () => {
   // extra/section/rtl-text, extra/section/cjk-text
   for (const label of ["مراجعة", "確認する"]) {
-    it(`gives "${label}" the height of the font that draws it here`, async () => {
-      const html = button(label, 30.5);
-      const own = await ownHeight(html);
-      const { before, released, after } = await replay(html);
-      expect(before.label).toBe(30.5);
-      expect(released).toBe(1);
-      expect(after.label).toBe(own);
-      expect(after.box).toEqual([120, 40]);
-      expect(after.middle).toBeCloseTo(before.middle, 0);
-    });
+    for (const off of [-1.5, 1.5]) {
+      it(`gives "${label}" the height of the font that draws it here, ${off}px off`, async () => {
+        const own = await ownHeight(button(label, 0));
+        const { before, released, after } = await replay(button(label, own + off));
+        expect(before.label).toBe(own + off);
+        expect(released).toBe(1);
+        expect(after.label).toBe(own);
+        expect(after.box).toEqual([120, 40]);
+        expect(after.middle).toBeCloseTo(before.middle, 0);
+      });
+    }
+
+    for (const off of [-2, 2]) {
+      it(`keeps a height of "${label}" that no font explains, ${off}px off`, async () => {
+        const own = await ownHeight(button(label, 0));
+        const { released, after } = await replay(button(label, own + off));
+        expect(released).toBe(0);
+        expect(after.label).toBe(own + off);
+      });
+    }
   }
 
   for (const [what, html] of [
-    ["a label the recorded font draws", button("Approve", 30.5)],
-    ["a label with a line height of its own", button("مراجعة", 30.5, "line-height:20px")],
-    ["text outside a button", `<p>${button("مراجعة", 30.5).replace(/<\/?button[^>]*>/g, "")}</p>`],
+    ["a label the recorded font draws", (height: number) => button("Approve", height)],
+    [
+      "a label with a line height of its own",
+      (height: number) => button("مراجعة", height, "line-height:20px"),
+    ],
+    [
+      "text outside a button",
+      (height: number) => `<p>${button("مراجعة", height).replace(/<\/?button[^>]*>/g, "")}</p>`,
+    ],
   ] as const) {
     it(`keeps the recorded height of ${what}`, async () => {
-      const { released, after } = await replay(html);
+      const own = await ownHeight(html(0));
+      const { released, after } = await replay(html(own + 1));
       expect(released).toBe(0);
-      expect(after.label).toBe(30.5);
+      expect(after.label).toBe(own + 1);
     });
   }
 });
