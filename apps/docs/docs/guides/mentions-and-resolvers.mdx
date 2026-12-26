@@ -332,7 +332,9 @@ const slack = new WebClient(process.env.SLACK_BOT_TOKEN);
 async function resolveAll(ids: string[], name: (id: string) => Promise<string | undefined>) {
   const found = await Promise.allSettled(ids.map(async (id) => [id, await name(id)] as const));
   return Object.fromEntries(
-    found.flatMap((r) => (r.status === "fulfilled" && r.value[1] ? [r.value] : [])),
+    found.flatMap((r) =>
+      r.status === "fulfilled" && r.value[1] ? [[r.value[0], r.value[1]]] : [],
+    ),
   );
 }
 
