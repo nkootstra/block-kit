@@ -28,7 +28,7 @@ import "@nkootstra/block-kit/styles.css";
 
 The stylesheet only styles elements inside the components it ships, and rolls them back to the browser's defaults first. Global styles in your app, such as Tailwind's preflight, don't change how blocks render.
 
-The stylesheet carries the date field's calendar icon and the time field's clock as two small fonts in `data:` URLs. If your app sends a Content Security Policy that limits `font-src`, add `data:` to it to get the icons exactly where Slack draws them. Without it the fields show the same icons as SVGs, about a pixel off at most.
+The stylesheet carries five icons as small fonts in `data:` URLs: the date field's calendar, the time field's clock, the email field's envelope, the URL field's link and the magnifying glass in a data table's filter. If your app sends a Content Security Policy that limits `font-src`, add `data:` to it to get the icons exactly where Slack draws them. Without it you see the same icons as SVGs, about a pixel off at most.
 
 </Step>
 <Step title="Load the fonts">

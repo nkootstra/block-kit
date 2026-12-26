@@ -3,12 +3,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useConfirmEcho } from "../confirm/useConfirm";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import { useBlockKitConfig } from "../context";
-import { ChevronDownIcon } from "../icons";
+import { ChevronDownIcon, ClockIcon } from "../icons";
 import type { ElementProps } from "../types";
 import { CalendarPopover } from "./calendar/CalendarPopover";
 import { DateField, useDateField } from "./DateField";
 import { fromWallClock, ordinal, timeZoneLabel, wallClock } from "./dateFormat";
-import { FieldClock } from "./FieldClock";
+import { FontIcon } from "./FontIcon";
 import { MENU_GAP, Popover } from "./Popover";
 import { formatTime, parseTime, TIMES } from "./TimePicker";
 import {
@@ -244,7 +244,9 @@ export function DateTimePicker({ element, blockId }: ElementProps<DateTimepicker
             ref={timeFieldRef}
             className="sbk-datetimepicker__control sbk-datetimepicker__control--time"
           >
-            <FieldClock className="sbk-datetimepicker__icon" />
+            <FontIcon className="sbk-datetimepicker__icon" icon="clock">
+              <ClockIcon />
+            </FontIcon>
             <input
               {...input}
               {...required}

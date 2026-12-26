@@ -1,7 +1,7 @@
 // Interaction tests, run in every engine: see helpers.ts.
 import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from "bun:test";
-import type { Locator, Page } from "playwright";
-import { ENGINES, type Mount, settle, tabTo } from "./harness";
+import type { Page } from "playwright";
+import { type Mount, settle, tabTo } from "./harness";
 import {
   becomes,
   BLUE,
@@ -9,7 +9,10 @@ import {
   fixture,
   focused,
   inEachEngine,
+  middle,
+  onSharpScreen,
   plain,
+  replaceFont,
   style,
   TEXT,
 } from "./helpers";
@@ -1169,7 +1172,7 @@ inEachEngine((engine, harness) => {
     it("starts the small clock's box 7.5px into the field", async () => {
       const page = await harness.open(inMessage(time));
       const top = await page.evaluate(() => {
-        const icon = document.querySelector(".sbk-timepicker__icon > .sbk-clock")!;
+        const icon = document.querySelector(".sbk-timepicker__icon > .sbk-font-icon")!;
         const field = document.querySelector(".sbk-timepicker__control")!.getBoundingClientRect();
         return icon.getBoundingClientRect().y - field.y;
       });
@@ -1200,7 +1203,7 @@ inEachEngine((engine, harness) => {
         element: time,
         family: "sbk-clock",
         field: ".sbk-timepicker__control",
-        icon: ".sbk-timepicker__icon > .sbk-clock",
+        icon: ".sbk-timepicker__icon > .sbk-font-icon",
         input: ".sbk-timepicker__input",
       },
     };
@@ -1256,23 +1259,6 @@ inEachEngine((engine, harness) => {
       expect(close ? expected : actual).toEqual(expected);
     };
 
-    /** How far down a field the middle of its icon's ink is, on a screen of `scale` pixels to a CSS pixel. */
-    const middle = async (page: Page, field: Locator, scale = 2) => {
-      const { x, y, height } = (await field.boundingBox())!;
-      // The icon alone, without the field's border and its text.
-      const clip = { x: x + 5, y: Math.floor(y) + 3, width: 22, height: Math.floor(height) - 5 };
-      const { PNG } = await import("pngjs");
-      const png = PNG.sync.read(await page.screenshot({ clip, fullPage: true }));
-      let [ink, down] = [0, 0];
-      for (let row = 0; row < png.height; row++)
-        for (let column = 0; column < png.width; column++) {
-          const dark = png.data[0]! - png.data[(row * png.width + column) * 4]!;
-          ink += dark;
-          down += dark * (row + 0.5);
-        }
-      return clip.y + down / ink / scale - y;
-    };
-
     const LOOKS = [
       async () => {},
       (page: Page) => page.evaluate(() => void (document.documentElement.dir = "rtl")),
@@ -1286,31 +1272,6 @@ inEachEngine((engine, harness) => {
           (svg, visibility) => void (svg.style.visibility = visibility),
           shown ? "" : "hidden",
         );
-    // Takes an icon font's rule out of the page, and puts it back with another source if given.
-    const replaceFont = (page: Page, family: string, source: "none" | "same" | "slow") =>
-      page.evaluate(
-        async ([family, source]) => {
-          for (const sheet of document.styleSheets) {
-            const at = [...sheet.cssRules].findIndex(
-              (rule) => rule instanceof CSSFontFaceRule && rule.cssText.includes(family),
-            );
-            if (at < 0) continue;
-            const rule = sheet.cssRules[at]!.cssText;
-            sheet.deleteRule(at);
-            if (source === "same") sheet.insertRule(rule, at);
-            if (source === "slow") {
-              const url = "https://fonts.invalid/icon.woff2";
-              sheet.insertRule(`@font-face { font-family: "${family}"; src: url("${url}"); }`, at);
-            }
-            // Lay the text out, so the browser asks for the font.
-            document.body.getBoundingClientRect();
-            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-            return;
-          }
-          throw new Error(`the page has no ${family} font`);
-        },
-        [family, source] as const,
-      );
     const LOST = [
       [
         "is blocked by the page's policy",
@@ -1496,9 +1457,9 @@ inEachEngine((engine, harness) => {
         for (const scale of [1, 2]) {
           const page = await harness.open(mount(icon.element), { scale });
           const field = page.locator(icon.field).first();
-          const before = await middle(page, field, scale);
+          const before = await middle(field, scale);
           await page.addStyleTag({ content: "* { line-height: 1.5 !important; }" });
-          const moved = Math.abs((await middle(page, field, scale)) - before);
+          const moved = Math.abs((await middle(field, scale)).down - before.down);
           expect(moved).toBeLessThan(1.05);
         }
       });
@@ -1545,33 +1506,11 @@ inEachEngine((engine, harness) => {
       [timeOfBoth, 15, "extra/fidelity/datetimepicker/empty", SLACK.clock[15], 0],
     ] as const) {
       it(`draws ${icon.what} on the same pixels as Slack's on a sharp screen, at ${size}px`, async () => {
-        const ours = await harness.open(await fixture(name));
-        // Only what is drawn.
-        await ours.evaluate(() => document.querySelectorAll("script").forEach((el) => el.remove()));
-        const html = await ours.content();
-        // Chromium only rounds to the screen's own pixels when it is started for such a screen.
-        const real = engine === "chromium";
-        const browser = await ENGINES[engine].launch(
-          real ? { args: ["--force-device-scale-factor=2"] } : {},
-        );
-        try {
-          const page = await browser.newPage(real ? { viewport: null } : { deviceScaleFactor: 2 });
-          await page.route(/^https?:/, (route) => route.fulfill({ status: 404, body: "" }));
-          await page.setContent(html);
-          expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
-          const field = page.locator(icon.field).first();
-          await field.evaluate((el) => {
-            document.body.style.margin = "0";
-            const { x, y } = el.getBoundingClientRect();
-            document.body.style.marginLeft = `${20 - (x % 1)}px`;
-            document.body.style.marginTop = `${20.5 - (y % 1)}px`;
-            return document.fonts.ready.then(() => undefined);
-          });
-          expect((await field.boundingBox())!.y % 1).toBe(0.5);
-          expect(Math.abs((await middle(page, field)) + higher - slack[engine])).toBeLessThan(0.15);
-        } finally {
-          await browser.close();
-        }
+        const page = await harness.open(await fixture(name));
+        await onSharpScreen(engine, page, icon.field, 0.5, async (field) => {
+          const { down } = await middle(field, 2);
+          expect(Math.abs(down + higher - slack[engine])).toBeLessThan(0.15);
+        });
       });
     }
 

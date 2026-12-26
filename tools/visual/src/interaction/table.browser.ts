@@ -2,7 +2,7 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { becomes, fixture, inEachEngine, style } from "./helpers";
+import { becomes, fixture, inEachEngine, replaceFont, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -79,6 +79,8 @@ inEachEngine((engine, harness) => {
         await page.getByRole(role, { name: label }).click();
         await settle(page);
       }
+      // A character of our own font, and an svg on a page without it (fontIcons.browser.ts).
+      if (name === "search small") await replaceFont(page, "sbk-search", "none");
       return page.locator(spot.svg).nth(spot.nth ?? 0);
     };
     /** An icon's shapes, without strokes: their left, top, right and bottom in its 20-unit box. */

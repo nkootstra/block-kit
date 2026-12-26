@@ -2,7 +2,17 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { CONTENT_SEC, CONTENT_TER, fixture, inEachEngine, option, plain, style } from "./helpers";
+import {
+  CONTENT_SEC,
+  CONTENT_TER,
+  fixture,
+  inEachEngine,
+  middle,
+  option,
+  plain,
+  replaceFont,
+  style,
+} from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -965,8 +975,9 @@ inEachEngine((_engine, harness) => {
 
     // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
     // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
-    // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
-    // box, where a snapped SVG paints the pixel rows Slack's glyph does. The link sits in the glyph's
+    // (`contexts/email_text_input/modal-input`). Ours are characters of our own font too, and svgs on
+    // a page without it. The envelope's svg sits 1px and 0.5px lower than Slack's glyph box, where a
+    // snapped svg paints the pixel rows Slack's glyph does. The link sits in the glyph's
     // own box, the fraction of a pixel in its transform. `INK` is the left, top, right and bottom of
     // the drawing's shapes relative to the field, without their strokes: the envelope's as tuned
     // against Slack's pixels, the link's as measured in Slack's glyph. A shape that moves, shrinks,
@@ -996,12 +1007,17 @@ inEachEngine((_engine, harness) => {
     } as const;
     for (const where of ["a message", "a modal"] as const) {
       for (const type of ["email_text_input", "url_text_input"] as const) {
-        it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
+        it(`places a ${type}'s svg where Slack puts its icon, in ${where}`, async () => {
           const box = ICONS[where][type];
           const page = await harness.open(ICONS[where].mount({ type, action_id: "f" }));
+          await replaceFont(
+            page,
+            type === "email_text_input" ? "sbk-envelope" : "sbk-link",
+            "none",
+          );
           const icon = await page.evaluate(() => {
             const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
-            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon svg")!;
             const r = svg.getBoundingClientRect();
             // Each shape's outline (without its stroke, which engines measure differently) taken
             // through its transforms to the screen.
@@ -1055,11 +1071,11 @@ inEachEngine((_engine, harness) => {
 
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
     // frame and flap, and the link's two halves, in Slack's secondary content color.
-    it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
+    it("strokes and rounds the email and URL svgs' parts as tuned, in Slack's icon color", async () => {
       const parts = async (type: string, mount = inModal) => {
         const page = await harness.open(mount({ type, action_id: "f" }));
         return page.evaluate(() => {
-          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon svg")!;
           return {
             color: getComputedStyle(svg).color,
             shapes: [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].map((shape) => [
@@ -1093,42 +1109,70 @@ inEachEngine((_engine, harness) => {
       ]);
     });
 
-    /** The red channel of each screenshot pixel `[x, y]` of the field's icon. */
-    const iconPixels = async (page: Page, points: [number, number][]) => {
-      const { PNG } = await import("pngjs");
-      const png = PNG.sync.read(await page.locator(".sbk-text-input__icon").screenshot());
-      return points.map(([x, y]) => png.data[(y * png.width + x) * 4]!);
-    };
-
-    // The icons are outlines: their strokes paint and the space they enclose shows the field. At
-    // 15px on a modal the icon's screenshot is 16px square and starts a pixel above and left of
-    // its drawing.
-    it("paints the envelope's frame and flap and leaves the rest of it clear, in a modal", async () => {
-      const page = await harness.open(inModal({ type: "email_text_input", action_id: "f" }));
-      // The frame's left side and the flap's point, then inside the frame above and below the flap.
-      const [frame, flap, above, below] = await iconPixels(page, [
-        [1, 6],
-        [7, 8],
-        [3, 9],
-        [7, 10],
-      ]);
-      expect([frame, flap].every((c) => c! < 130)).toBe(true);
-      expect([above, below].every((c) => c! > 250)).toBe(true);
-    });
-
-    it("paints the link's two halves and leaves their middles clear, in a modal", async () => {
-      const page = await harness.open(inModal({ type: "url_text_input", action_id: "f" }));
-      // Each half's outer edge and the end of the upper one, then the middle of each half.
-      const [upper, lower, end, upperHole, lowerHole] = await iconPixels(page, [
-        [13, 4],
-        [2, 10],
-        [6, 8],
-        [10, 4],
-        [4, 10],
-      ]);
-      expect([upper, lower, end].every((c) => c! < 130)).toBe(true);
-      expect([upperHole, lowerHole].every((c) => c! > 250)).toBe(true);
-    });
+    // The icons are outlines: their lines paint and the space they enclose shows the field. The points
+    // are on the middle of a line or well inside such a space, in CSS pixels from the middle of the
+    // icon's ink, on a screen sharp enough that a line fills whole pixels there. Where that middle is
+    // in the field, fontIcons.browser.ts tests for the character, and the tests above for the svg.
+    const PARTS = {
+      email_text_input: {
+        family: "sbk-envelope",
+        // The frame's four sides, then the flap's two halves and its point.
+        painted: [
+          [-6.2, 0],
+          [6.2, 0],
+          [0, -4.2],
+          [0, 5.2],
+          [-3.1, -1],
+          [3.1, -1],
+          [0, 1.2],
+        ],
+        // Above and below the flap, beside it, and outside the frame's rounded corner.
+        clear: [
+          [0, -1.5],
+          [0, 3.5],
+          [-4.5, 1],
+          [4.5, 1],
+          [-6.7, -4.7],
+        ],
+      },
+      url_text_input: {
+        family: "sbk-link",
+        // The upper half's bend, side, long side and end, then the lower half's.
+        painted: [
+          [3, -5],
+          [5.5, -2.5],
+          [0, 2.1],
+          [-1.4, 1.4],
+          [-3, 5.7],
+          [-5.5, 3.2],
+          [0, -1.4],
+          [1.4, -0.7],
+        ],
+        // The middle of each half, and between the two.
+        clear: [
+          [3, -2.8],
+          [-3, 3.5],
+          [0, 0.3],
+        ],
+      },
+    } as const;
+    for (const [type, { family, painted, clear }] of Object.entries(PARTS))
+      for (const as of ["a character", "an svg"])
+        it(`paints a ${type}'s icon and leaves the space in it clear, as ${as}, in a modal`, async () => {
+          const page = await harness.open(inModal({ type, action_id: "f" }), { scale: 4 });
+          if (as === "an svg") await replaceFont(page, family, "none");
+          const field = page.locator(".sbk-text-input__wrap");
+          const { across, down } = await middle(field, 4);
+          const { PNG } = await import("pngjs");
+          const png = PNG.sync.read(await field.screenshot());
+          // Green, as in `middle`.
+          const at = ([x, y]: readonly [number, number]) =>
+            png.data[
+              (Math.floor((down + y) * 4) * png.width + Math.floor((across + x) * 4)) * 4 + 1
+            ]!;
+          expect(painted.filter((point) => at(point) > 100)).toEqual([]);
+          expect(clear.filter((point) => at(point) < 250)).toEqual([]);
+        });
 
     /** How far in from the control's outer right edge the select's text has to stop. */
     const textInset = (page: Page) =>

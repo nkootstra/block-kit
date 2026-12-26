@@ -14,6 +14,7 @@ import type { BlockProps, Json } from "../types";
 import { DataTableBodyCell } from "./DataTableBodyCell";
 import { DataTableColumnHeader, type SortDirection } from "./DataTableColumnHeader";
 import { cellMatch, rowMatches } from "./dataTableFilter";
+import { FontIcon } from "../elements/FontIcon";
 import { isShortcut } from "../elements/isShortcut";
 import { sidewaysKey } from "../elements/sidewaysKey";
 import { inlineStyle } from "../inlineStyle";
@@ -258,7 +259,9 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
         {filtering ? (
           <div className="sbk-data-table__filter-wrap">
             <div className="sbk-data-table__filter">
-              <SearchSmallIcon />
+              <FontIcon className="sbk-data-table__filter-icon" icon="search">
+                <SearchSmallIcon />
+              </FontIcon>
               <input
                 ref={filterRef}
                 className="sbk-data-table__filter-input"

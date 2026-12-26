@@ -702,11 +702,13 @@ Numbers keep their sign at the left: "-2" used to be drawn as "2-" on such a pag
 value in a chart's tooltip that starts with a number has a `<span dir="ltr">` around it for this, on
 any page, which can change a snapshot of the markup.
 
-#### The clock in a time field takes its size from `font-size`
+#### The icons in time, email and URL fields take their size from `font-size`
 
-`.sbk-timepicker__icon` and `.sbk-datetimepicker__icon` were the clock's svg and are now a `<span>` around
-the icon, which is drawn as a character. A `color` on them still works. If you set a `width` and `height`
-to resize the clock, set `font-size` as well.
+`.sbk-timepicker__icon`, `.sbk-datetimepicker__icon` and `.sbk-text-input__icon` were the icon's svg and
+are now a `<span>` around the icon, which is drawn as a character. A `color` on them still works. If you
+set a `width` and `height` to resize the icon, set `font-size` as well. The magnifying glass in a data
+table's filter is a character too, so `.sbk-data-table__filter > svg` no longer matches: use
+`.sbk-data-table__filter-icon`.
 
 ### Your tests
 
