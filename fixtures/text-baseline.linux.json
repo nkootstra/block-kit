@@ -3138,18 +3138,10 @@
   "extra/section/brackets-in-code@dark": [],
   "extra/section/checkboxes-for-others": [],
   "extra/section/checkboxes-for-others@dark": [],
-  "extra/section/cjk-text": [
-    "y|確認する|0"
-  ],
-  "extra/section/cjk-text@dark": [
-    "y|確認する|0"
-  ],
-  "extra/section/cjk-text@mobile": [
-    "y|確認する|0"
-  ],
-  "extra/section/cjk-text@mobile+dark": [
-    "y|確認する|0"
-  ],
+  "extra/section/cjk-text": [],
+  "extra/section/cjk-text@dark": [],
+  "extra/section/cjk-text@mobile": [],
+  "extra/section/cjk-text@mobile+dark": [],
   "extra/section/code-block-links": [],
   "extra/section/code-block-links@dark": [],
   "extra/section/domain-edges": [],
@@ -3166,18 +3158,10 @@
   "extra/section/link-schemes@hover-link-3+dark": [],
   "extra/section/mention-after-address": [],
   "extra/section/mention-after-address@dark": [],
-  "extra/section/rtl-text": [
-    "y|مراجعة|0"
-  ],
-  "extra/section/rtl-text@dark": [
-    "y|مراجعة|0"
-  ],
-  "extra/section/rtl-text@mobile": [
-    "y|مراجعة|0"
-  ],
-  "extra/section/rtl-text@mobile+dark": [
-    "y|مراجعة|0"
-  ],
+  "extra/section/rtl-text": [],
+  "extra/section/rtl-text@dark": [],
+  "extra/section/rtl-text@mobile": [],
+  "extra/section/rtl-text@mobile+dark": [],
   "extra/section/subdomain-edges": [],
   "extra/section/subdomain-edges@dark": [],
   "extra/section/text-and-fields": [],
