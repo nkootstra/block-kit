@@ -73,6 +73,8 @@ If you have ten minutes, check these first:
   `visible_to_user_ids` don't name that user ([more](#buttons-and-confirm-dialogs)).
 - **A users, conversations or channels select with `resolvers.directory`** no longer sends a typed ID that the
   directory doesn't list and that doesn't look like a Slack ID ([more](#selects)).
+- **The `presence` of a user in `resolvers.directory`** can also be `"away"` or `"away_snoozed"`. This matters only
+  to TypeScript code that handles every value.
 - **`<Message>` shows its time in the provider's `timeZone`**, no longer in the viewer's
   ([more](#date-and-time-pickers)).
 - **An `onSubmit` that throws or rejects** is logged with `console.error`. The modal stays open, as before.
