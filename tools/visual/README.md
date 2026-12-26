@@ -157,6 +157,13 @@ row of columns that shrank stay as they were frozen (`catalog/reference/fallback
 in the reference tells which way each one was rounded: Chromium rounds the columns of that row down
 at one width and up at another.
 
+A button's label in Arabic, Japanese or another script Slack-Lato doesn't have is as high as the
+system's font makes it, in whole device pixels: 18.5px for an Arabic one on the Mac the references
+come from, and 18px at one device pixel to a CSS pixel, in the Builder as in ours. Linux has another
+font. `compare.ts` lets such a label take the height of the font that draws it
+(`src/labelHeights.ts`). The button keeps its recorded size, and so does any label with a line height
+of its own.
+
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
 font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in

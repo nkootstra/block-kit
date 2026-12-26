@@ -115,6 +115,7 @@ import { cutFocusedField } from "./focusedField";
 import { measureWithoutHinting } from "./hintedCanvas";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
+import { followLabelFonts } from "./labelHeights";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { giveSizesOwnImages, withoutSize } from "./imageSizes";
@@ -692,6 +693,7 @@ async function compareOne(
   await page.evaluate(cutFocusedField, focused);
   await page.evaluate(undoRowAllowance);
   await page.evaluate(exactStarts);
+  await page.evaluate(followLabelFonts);
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
   await restoreScroll(page, scrolled, options.hinting);
   await restoreScrollDown(page, meta.scrolledDown, options.hinting);
@@ -722,6 +724,7 @@ async function compareOne(
     await refPage.evaluate(cutFocusedField, focused);
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
+    await refPage.evaluate(followLabelFonts);
     if (dialog) {
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
