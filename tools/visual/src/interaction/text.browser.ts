@@ -676,24 +676,30 @@ inEachEngine((engine, harness) => {
     }
 
     // A browser paints a line under one device pixel lighter than its color, so an ordinary screen
-    // needs a thicker one than the drawing's own, and a sharper screen doesn't.
+    // needs a thicker one than the drawing's own, a little lower, and a sharper screen doesn't.
     it.each([
-      [1, "1.00"],
-      [2, "1.80"],
-    ])("draw a message's trash can at %ix with a line of %s device pixels", async (scale, line) => {
-      const page = await harness.open(
-        await fixture("extra/fidelity/rich-text-citation/known-types"),
-        { scale },
-      );
-      await page.locator(".sbk-rich-text__citation").nth(1).hover();
-      const lines = await page.getByRole("img", { name: "Deleted message" }).evaluate((el) =>
-        [...el.querySelectorAll<SVGGeometryElement>("path, rect")].map((shape) => {
-          const width = parseFloat(getComputedStyle(shape).strokeWidth);
-          return (width * shape.getScreenCTM()!.a * devicePixelRatio).toFixed(2);
-        }),
-      );
-      expect(lines).toEqual([line]);
-    });
+      [1, 1, 0.009],
+      [2, 1.8, -0.024],
+    ])(
+      "draw a message's trash can at %ix with a line of %d device pixels",
+      async (scale, line, down) => {
+        const page = await harness.open(
+          await fixture("extra/fidelity/rich-text-citation/known-types"),
+          { scale },
+        );
+        await page.locator(".sbk-rich-text__citation").nth(1).hover();
+        const drawn = await page.getByRole("img", { name: "Deleted message" }).evaluate((svg) => {
+          const shape = svg.querySelector("path")!;
+          const { a, f } = shape.getScreenCTM()!;
+          return {
+            line: parseFloat(getComputedStyle(shape).strokeWidth) * a * devicePixelRatio,
+            down: f - svg.getBoundingClientRect().y,
+          };
+        });
+        expect(drawn.line).toBeCloseTo(line, 2);
+        expect(Math.abs(drawn.down - down)).toBeLessThan(0.01);
+      },
+    );
   });
 
   // extra/rich-text/more-styles, light and dark
