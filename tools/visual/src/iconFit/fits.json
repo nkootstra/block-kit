@@ -1095,6 +1095,7 @@
   },
   "card-star": {
     "known": ["its construction", "its numbers"],
+    "note": "The construction was changed after a first fit and after our old numbers had been seen: the arms are narrower than they are long (narrow).",
     "numbers": {
       "middle": 10.48,
       "tip": 8.39,
@@ -1132,6 +1133,7 @@
   },
   "card-key": {
     "known": ["its construction", "its numbers"],
+    "note": "The construction was changed after a first fit and after our old numbers had been seen: the hole has a middle of its own, and the sides of the shaft are apart from each other.",
     "numbers": {
       "x": 7.14,
       "y": 12.83,
@@ -1184,6 +1186,7 @@
   },
   "clock": {
     "known": ["its construction", "its numbers"],
+    "note": "What may be off in the comparison's own score counts smoothed edges here. Six pictures in which a popup covers a part of the clock, in dark, have one more pixel that differs.",
     "numbers": {
       "x": 9.97,
       "radius": 8.3,

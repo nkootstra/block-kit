@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { PNG } from "pngjs";
 import { DOWN, DRAWN } from "./drawn";
-import { limitsFor } from "./fit";
+import { inPicture, limitsFor } from "./fit";
 import fits from "./fits.json";
 import { SHAPES } from "./shapes";
 
@@ -20,6 +20,26 @@ describe("limitsFor", () => {
       // Pixels are only counted on an ordinary screen.
       { differ: 0, scored: 0 },
     ]);
+  });
+});
+
+describe("inPicture", () => {
+  // Black on the left, white on the right, and one smoothed pixel on the edge between them.
+  const edge = (gray: number) => {
+    const picture = new PNG({ width: 7, height: 7 });
+    for (let i = 0; i < 49; i++) {
+      const [x, y] = [i % 7, Math.floor(i / 7)];
+      const value = x === 3 && y === 3 ? gray : x < 3 || (x === 3 && y < 3) ? 0 : 255;
+      picture.data.set([value, value, value, 255], i * 4);
+    }
+    return picture;
+  };
+
+  it.each([
+    [undefined, 0],
+    [true, 1],
+  ])("with edges %p counts %i smoothed pixel in the comparison's own score", (edges, scored) => {
+    expect(inPicture({ picture: edge(90), edges }, edge(200), 0, 0)).toEqual({ differ: 1, scored });
   });
 });
 

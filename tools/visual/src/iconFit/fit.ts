@@ -154,7 +154,12 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
 }
 
 /** What is off in the drawing at `left`, `top` of a screenshot. */
-function inPicture(sample: Sample, drawings: PNG, left: number, top: number): InPicture {
+export function inPicture(
+  sample: Pick<Sample, "picture" | "edges">,
+  drawings: PNG,
+  left: number,
+  top: number,
+): InPicture {
   const { width, height, data } = sample.picture;
   const drawing = new PNG({ width, height });
   PNG.bitblt(drawings, drawing, left, top, width, height, 0, 0);

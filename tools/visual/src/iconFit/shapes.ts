@@ -698,6 +698,7 @@ const ICONS: Record<string, Shape> = {
   /** One arm of a star, from notch to notch around a round tip, turned to all five and made narrower. */
   "card-star": {
     known: ["its construction", "its numbers"],
+    note: "The construction was changed after a first fit and after our old numbers had been seen: the arms are narrower than they are long (narrow).",
     units: 20,
     numbers: {
       middle: [8, 13],
@@ -737,6 +738,7 @@ const ICONS: Record<string, Shape> = {
    */
   "card-key": {
     known: ["its construction", "its numbers"],
+    note: "The construction was changed after a first fit and after our old numbers had been seen: the hole has a middle of its own, and the sides of the shaft are apart from each other.",
     units: 20,
     numbers: {
       x: [5, 10],
@@ -820,6 +822,7 @@ const ICONS: Record<string, Shape> = {
   /** A ring with two hands: a line through three points. */
   clock: {
     known: ["its construction", "its numbers"],
+    note: "What may be off in the comparison's own score counts smoothed edges here. Six pictures in which a popup covers a part of the clock, in dark, have one more pixel that differs.",
     units: 20,
     numbers: {
       x: [9, 11],
