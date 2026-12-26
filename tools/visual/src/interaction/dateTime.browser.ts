@@ -1163,12 +1163,12 @@ inEachEngine((_engine, harness) => {
       expect([f.height, f.font]).toEqual([36, "15px"]);
     });
 
-    // The clock is our own drawing, tuned against Slack's glyph at 13px in a message's field
+    // The clock is our own drawing, fitted to Slack's glyph at 13px in a message's field
     // (`catalog/actions/timepicker`) and 15px in a modal's (`contexts/timepicker/modal-input`,
     // `contexts/datetimepicker/modal-input`). The ring's and the hand's left, top, right and bottom,
     // without their strokes, in pixels from the field's top left corner.
-    const small = { ring: [9.08, 8.52, 19.89, 19.34], hand: [14.31, 10.78, 17.23, 14.11] };
-    const medium = { ring: [13.25, 12.02, 25.73, 24.5], hand: [19.28, 14.63, 22.65, 18.47] };
+    const small = { ring: [9.09, 8.56, 19.88, 19.35], hand: [14.33, 11.19, 16.94, 14.13] };
+    const medium = { ring: [13.25, 12.05, 25.7, 24.5], hand: [19.31, 15.09, 22.31, 18.47] };
     const both = { type: "datetimepicker", action_id: "dt" };
     for (const [where, mount, control, clock] of [
       ["a message", inMessage(time), ".sbk-timepicker__control", small],
@@ -1195,7 +1195,7 @@ inEachEngine((_engine, harness) => {
             strokes: [ring!, hand!].map((shape) => getComputedStyle(shape).strokeWidth),
           };
         }, control);
-        expect(drawn.strokes).toEqual(["1.64px", "1.5px"]);
+        expect(drawn.strokes).toEqual(["1.57px", "1.53px"]);
         for (const shape of ["ring", "hand"] as const) {
           drawn[shape].forEach((v, i) => expect(Math.abs(v - clock[shape][i]!)).toBeLessThan(0.02));
         }

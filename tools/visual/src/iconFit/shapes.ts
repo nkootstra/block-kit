@@ -18,6 +18,11 @@ export interface Recording {
   scale?: number;
   /** The number that says how far down our CSS moves the icon from Slack's box, in CSS pixels. */
   down?: string;
+  /**
+   * Counts smoothed edges in the comparison's own score too. It skips them by the pixels around them,
+   * so an edge counts where a popup covers a part of the icon.
+   */
+  edges?: boolean;
 }
 
 type Known = "its construction" | "its numbers" | "that its numbers were equal or close to Slack's";
@@ -838,8 +843,14 @@ const ICONS: Record<string, Shape> = {
         reference: "extra/fidelity/datetimepicker/empty",
         selector: "i.c-icon--clock-o",
         down: "down15",
+        edges: true,
       },
-      { reference: "catalog/actions/timepicker", selector: "i.c-icon--clock-o", down: "down13" },
+      {
+        reference: "catalog/actions/timepicker",
+        selector: "i.c-icon--clock-o",
+        down: "down13",
+        edges: true,
+      },
     ],
   },
   /** A star of four hollow sides, and two small filled ones. */

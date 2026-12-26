@@ -65,12 +65,12 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
 export function ClockIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
-      <circle cx="9.99" cy="10" r="8.28" stroke="currentColor" strokeWidth="1.56" />
+      <circle cx="9.97" cy="10" r="8.3" stroke="currentColor" strokeWidth="1.57" />
       <path
-        d="M9.74 5.75V10.27H13.72"
+        d="M9.74 5.76V10.27H13.75"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.53"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

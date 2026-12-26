@@ -62,6 +62,8 @@ export interface Sample {
   picture: PNG;
   /** The number that says how far down our CSS moves the icon. */
   down?: string;
+  /** Whether smoothed edges count in the comparison's own score. */
+  edges?: boolean;
 }
 
 /**
@@ -142,6 +144,7 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
           pixels,
           picture: png,
           down: one.down,
+          edges: one.edges,
         });
       }
     }
@@ -151,14 +154,17 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
 }
 
 /** What is off in the drawing at `left`, `top` of a screenshot. */
-function inPicture(picture: PNG, drawings: PNG, left: number, top: number): InPicture {
-  const { width, height, data } = picture;
+function inPicture(sample: Sample, drawings: PNG, left: number, top: number): InPicture {
+  const { width, height, data } = sample.picture;
   const drawing = new PNG({ width, height });
   PNG.bitblt(drawings, drawing, left, top, width, height, 0, 0);
   let differ = 0;
   for (let i = 0; i < data.length; i += 4)
     if ([0, 1, 2].some((c) => Math.abs(data[i + c]! - drawing.data[i + c]!) > SAME)) differ++;
-  const scored = pixelmatch(data, drawing.data, undefined, width, height, { threshold: 0.1 });
+  const scored = pixelmatch(data, drawing.data, undefined, width, height, {
+    threshold: 0.1,
+    includeAA: sample.edges,
+  });
   return { differ, scored };
 }
 
@@ -198,7 +204,7 @@ export async function compare(
       off: off.map((v) => v / contrast),
       distance: off.reduce((sum, v) => sum + (v / contrast) ** 2, 0),
       steps: Math.max(...steps),
-      ...(scale === 1 ? inPicture(sample.picture, png, x, y) : { differ: 0, scored: 0 }),
+      ...(scale === 1 ? inPicture(sample, png, x, y) : { differ: 0, scored: 0 }),
     };
   });
 }

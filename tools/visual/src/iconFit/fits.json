@@ -1093,57 +1093,6 @@
       }
     }
   },
-  "clock": {
-    "known": ["its construction", "its numbers"],
-    "numbers": {
-      "x": 9.99,
-      "radius": 8.28,
-      "ring": 1.56,
-      "handX": 9.74,
-      "handY": 10.27,
-      "up": 5.75,
-      "right": 13.72,
-      "hand": 1.5,
-      "down15": 0.25,
-      "down13": -0.02
-    },
-    "distance": 5.8723,
-    "steps": 44.7,
-    "differ": 240,
-    "searches": [
-      [9.984, 8.261, 1.539, 9.75, 10.241, 5.781, 13.767, 1.519, 0.27, -0.006],
-      [9.988, 8.261, 1.539, 9.748, 10.236, 5.788, 13.766, 1.516, 0.27, -0.006],
-      [9.984, 8.262, 1.539, 9.75, 10.238, 5.788, 13.768, 1.519, 0.27, -0.006]
-    ],
-    "from": [
-      "extra/fidelity/datetimepicker/empty, 15px at 1x",
-      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x",
-      "catalog/actions/timepicker, 13px at 1x",
-      "catalog/actions/timepicker@dark, 13px at 1x",
-      "extra/fidelity/datetimepicker/empty, 15px at 2x",
-      "extra/fidelity/datetimepicker/empty@dark, 15px at 2x",
-      "catalog/actions/timepicker, 13px at 2x",
-      "catalog/actions/timepicker@dark, 13px at 2x"
-    ],
-    "most": {
-      "extra/fidelity/datetimepicker/empty, 15px at 1x": {
-        "differ": 57,
-        "scored": 0
-      },
-      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x": {
-        "differ": 68,
-        "scored": 0
-      },
-      "catalog/actions/timepicker, 13px at 1x": {
-        "differ": 72,
-        "scored": 2
-      },
-      "catalog/actions/timepicker@dark, 13px at 1x": {
-        "differ": 64,
-        "scored": 2
-      }
-    }
-  },
   "card-star": {
     "known": ["its construction", "its numbers"],
     "numbers": {
@@ -1230,6 +1179,57 @@
       "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
         "differ": 126,
         "scored": 5
+      }
+    }
+  },
+  "clock": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "x": 9.97,
+      "radius": 8.3,
+      "ring": 1.57,
+      "handX": 9.74,
+      "handY": 10.27,
+      "up": 5.76,
+      "right": 13.75,
+      "hand": 1.53,
+      "down15": 0.27,
+      "down13": -0.05
+    },
+    "distance": 11.3126,
+    "steps": 72.3,
+    "differ": 246,
+    "searches": [
+      [9.984, 8.261, 1.539, 9.75, 10.241, 5.781, 13.767, 1.519, 0.27, -0.006],
+      [9.988, 8.261, 1.539, 9.748, 10.236, 5.788, 13.766, 1.516, 0.27, -0.006],
+      [9.984, 8.262, 1.539, 9.75, 10.238, 5.788, 13.768, 1.519, 0.27, -0.006]
+    ],
+    "from": [
+      "extra/fidelity/datetimepicker/empty, 15px at 1x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x",
+      "catalog/actions/timepicker, 13px at 1x",
+      "catalog/actions/timepicker@dark, 13px at 1x",
+      "extra/fidelity/datetimepicker/empty, 15px at 2x",
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 2x",
+      "catalog/actions/timepicker, 13px at 2x",
+      "catalog/actions/timepicker@dark, 13px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/datetimepicker/empty, 15px at 1x": {
+        "differ": 57,
+        "scored": 2
+      },
+      "extra/fidelity/datetimepicker/empty@dark, 15px at 1x": {
+        "differ": 68,
+        "scored": 2
+      },
+      "catalog/actions/timepicker, 13px at 1x": {
+        "differ": 72,
+        "scored": 3
+      },
+      "catalog/actions/timepicker@dark, 13px at 1x": {
+        "differ": 64,
+        "scored": 2
       }
     }
   }
