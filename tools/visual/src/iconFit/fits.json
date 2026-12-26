@@ -436,6 +436,7 @@
   },
   "card-info": {
     "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "note": "In the pictures of the comparison one more pixel differs than with the icon we had: it is 4 steps off instead of 2, at the edge of the dot. The icon as a whole is closer.",
     "numbers": {
       "radius": 8.25,
       "dot": 6,
@@ -787,6 +788,7 @@
   },
   "card-refresh": {
     "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    "note": "The construction was changed after our old numbers had been seen: the part of a circle no longer ends in the arrow's corner.",
     "numbers": {
       "startX": 2.91,
       "startY": 6.89,
@@ -826,6 +828,7 @@
   },
   "card-bot": {
     "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    "note": "The construction was changed after our old numbers had been seen: the mouth became half an ellipse.",
     "numbers": {
       "half": 6.75,
       "top": 5.76,
@@ -868,6 +871,7 @@
   },
   "card-help": {
     "known": ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    "note": "The construction was changed after our old numbers had been seen: the question mark's bend goes on smoothly from the circle, and the circle may start and stand elsewhere.",
     "numbers": {
       "radius": 8.25,
       "hookX": 10.1,

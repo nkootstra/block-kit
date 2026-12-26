@@ -467,6 +467,7 @@ const ICONS: Record<string, Shape> = {
   /** A circle around a dot and a line. */
   "card-info": {
     known: ["its construction", "that its numbers were equal or close to Slack's"],
+    note: "In the pictures of the comparison one more pixel differs than with the icon we had: it is 4 steps off instead of 2, at the edge of the dot. The icon as a whole is closer.",
     units: 20,
     numbers: {
       radius: [5, 10],
@@ -583,6 +584,7 @@ const ICONS: Record<string, Shape> = {
   /** A part of a circle that ends near the corner of an arrow, and the same one turned half around. */
   "card-refresh": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the part of a circle no longer ends in the arrow's corner.",
     units: 20,
     numbers: {
       startX: [0, 6],
@@ -608,6 +610,7 @@ const ICONS: Record<string, Shape> = {
   /** A box with round corners and an antenna, with two dots and half an ellipse for its face. */
   "card-bot": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the mouth became half an ellipse.",
     units: 20,
     numbers: {
       half: [4, 10],
@@ -642,6 +645,7 @@ const ICONS: Record<string, Shape> = {
   /** A circle around a question mark: a part of a circle, a bend that goes on from its end, a stem and a dot. */
   "card-help": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the question mark's bend goes on smoothly from the circle, and the circle may start and stand elsewhere.",
     units: 20,
     numbers: {
       radius: [5, 10],
