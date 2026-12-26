@@ -198,7 +198,8 @@ device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the re
 
 `extra/fidelity/text-object/emoji-in-blocks` differs by 5 pixels in light and 21 in dark, all of them
 in its emoji: Slack's emoji files are 44px wide and ours 64px, so the two are scaled down to a line
-of text differently. Its photo is equal, now that ours has exactly the size Slack gives an image.
+of text differently. That stays, on purpose: the package uses the public 64px images and gets no 44px
+set of its own. The photo is equal, now that ours has exactly the size Slack gives an image.
 
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
