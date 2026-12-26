@@ -1256,8 +1256,8 @@ inEachEngine((engine, harness) => {
       expect(close ? expected : actual).toEqual(expected);
     };
 
-    /** How far down a field the middle of its icon's ink is, on a screen of two pixels to a CSS pixel. */
-    const middle = async (page: Page, field: Locator) => {
+    /** How far down a field the middle of its icon's ink is, on a screen of `scale` pixels to a CSS pixel. */
+    const middle = async (page: Page, field: Locator, scale = 2) => {
       const { x, y, height } = (await field.boundingBox())!;
       // The icon alone, without the field's border and its text.
       const clip = { x: x + 5, y: Math.floor(y) + 3, width: 22, height: Math.floor(height) - 5 };
@@ -1270,7 +1270,7 @@ inEachEngine((engine, harness) => {
           ink += dark;
           down += dark * (row + 0.5);
         }
-      return clip.y + down / ink / 2 - y;
+      return clip.y + down / ink / scale - y;
     };
 
     const LOOKS = [
@@ -1489,6 +1489,18 @@ inEachEngine((engine, harness) => {
         await iconDrawn(page, FONT);
         await replaceFont(page, icon.family, "none");
         await iconDrawn(page, SVG);
+      });
+
+      // Tools for readers do this. The browser rounds the taller line to a whole pixel, but no further.
+      it(`keeps ${icon.what} within a pixel when the page forces a taller line, in ${where}`, async () => {
+        for (const scale of [1, 2]) {
+          const page = await harness.open(mount(icon.element), { scale });
+          const field = page.locator(icon.field).first();
+          const before = await middle(page, field, scale);
+          await page.addStyleTag({ content: "* { line-height: 1.5 !important; }" });
+          const moved = Math.abs((await middle(page, field, scale)) - before);
+          expect(moved).toBeLessThan(1.05);
+        }
       });
 
       // The time field itself is laid out differently there.
