@@ -60,11 +60,21 @@ If you have ten minutes, check these first:
   can be submitted, and so can a modal that stays open after `errors` or a rejection.
 - **A promise that never settles** keeps its button from sending, so make sure yours always settles, for
   example with a timeout on the request.
-- **`onStateChange` is called before your own `useEffect`s**, because an input that starts with a value
-  reports it before the page is painted. Set up what your handler uses in the render or in a
-  `useLayoutEffect`. A custom element that reports a first value should do so in a `useLayoutEffect` too
+- **`onStateChange` is called before the `useEffect`s and `useLayoutEffect`s** of the component that renders the
+  provider, because an input that starts with a value reports it before the page is painted. Set up what your
+  handler uses in the render. A custom element that reports a first value should do so in a `useLayoutEffect`
   ([Custom blocks](/reference/custom-blocks#add-an-element)); React 18 warns about that hook when it renders
   on a server, and the same page shows how to avoid it.
+- **Escape closes a modal** opened with `views.open` or `views.push`. If your app closes modals on Escape itself,
+  remove that ([more](#modals-and-the-home-tab)).
+- **An empty or invalid input inside a `container`, `callout`, `condition` or `fallback` stops Submit**, where such
+  a modal was submitted ([more](#modals-and-the-home-tab)).
+- **Buttons and checkboxes for someone else are left out:** with a `user` in the provider's `identity`, those whose
+  `visible_to_user_ids` don't name that user ([more](#buttons-and-confirm-dialogs)).
+- **A users, conversations or channels select with `resolvers.directory`** no longer sends a typed ID that the
+  directory doesn't list and that doesn't look like a Slack ID ([more](#selects)).
+- **`<Message>` shows its time in the provider's `timeZone`**, no longer in the viewer's
+  ([more](#date-and-time-pickers)).
 - **An `onSubmit` that throws or rejects** is logged with `console.error`. The modal stays open, as before.
 - **`linkComponent`** also gets `tel:` URLs, such as `tel:+15550100`. They are followed in every block now,
   where such a link had no `href` and a button with one opened nothing.
@@ -112,17 +122,20 @@ only if you took one from the stylesheet:
 These parts take their color from another property than before. If you set the old one to color them, set the
 new one as well:
 
-| Part                                                                                                       | Property now                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| The edge of a modal and a confirm dialog (was `--sbk-border`)                                              | `--sbk-dialog-ring`                                                                                         |
-| The line under a Home tab's tabs (was `--sbk-border`)                                                      | `--sbk-outline-ter`                                                                                         |
-| The line above a modal's buttons (was `--sbk-border`)                                                      | `--sbk-menu-divider`                                                                                        |
-| The border of a card, lighter in dark                                                                      | `--sbk-outline-ter`                                                                                         |
-| The edge of an open select or time list, and the line between groups of options (was `--sbk-menu-divider`) | `--sbk-outline-ter`                                                                                         |
-| "Clear Sort" in a data table (was `--sbk-code-text`)                                                       | `--sbk-menu-danger-text`, and `--sbk-danger` for its highlight                                              |
-| The time field of a date-time picker                                                                       | `--sbk-select-border`                                                                                       |
-| The button of a multi-select beside a section                                                              | `--sbk-button-border`, and `--sbk-button-hover-bg` on hover                                                 |
-| The current page's button in a data table                                                                  | `--sbk-primary-hover-tint` under the pointer and with the focus, `--sbk-primary-pressed-tint` while pressed |
+| Part                                                                                                                                              | Property now                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The edge of a modal and a confirm dialog (was `--sbk-border`)                                                                                     | `--sbk-dialog-ring`                                                                                         |
+| The line under a Home tab's tabs (was `--sbk-border`)                                                                                             | `--sbk-outline-ter`                                                                                         |
+| The line above a modal's buttons (was `--sbk-border`)                                                                                             | `--sbk-menu-divider`                                                                                        |
+| The border of a card, lighter in dark                                                                                                             | `--sbk-outline-ter`                                                                                         |
+| The edge of an open select or time list, and the line between groups of options (was `--sbk-menu-divider`)                                        | `--sbk-outline-ter`                                                                                         |
+| "Clear Sort" in a data table (was `--sbk-code-text`)                                                                                              | `--sbk-menu-danger-text`, and `--sbk-danger` for its highlight                                              |
+| The text of the highlighted row in an overflow menu, a data table's Sort menu and a chart's "More actions" menu (was `--sbk-menu-highlight-text`) | `--sbk-on-highlight`                                                                                        |
+| The error icon of a task (was `--sbk-code-text`)                                                                                                  | `--sbk-content-sec`                                                                                         |
+| The close button of a selection dialog (was `--sbk-muted`)                                                                                        | `--sbk-content-sec`                                                                                         |
+| The time field of a date-time picker                                                                                                              | `--sbk-select-border`                                                                                       |
+| The button of a multi-select beside a section                                                                                                     | `--sbk-button-border`, and `--sbk-button-hover-bg` on hover                                                 |
+| The current page's button in a data table                                                                                                         | `--sbk-primary-hover-tint` under the pointer and with the focus, `--sbk-primary-pressed-tint` while pressed |
 
 - Inline code and code blocks without a language have a background of their own, `#f8f8f8`, or `#1a1d21` in
   dark, where it was a faint tint over what lay behind it. If you set `--sbk-bg` or draw messages on a color of
@@ -152,7 +165,7 @@ new one as well:
 - `sbk-carousel__scroller`, `sbk-carousel__arrow--left`, `sbk-carousel__arrow--right` and
   `sbk-carousel__arrow--hidden` are gone. If your CSS makes a carousel's cards wider than 340px, set `max-width`
   on `.sbk-carousel` too.
-- `sbk-image--file`, `sbk-hover-actions-host--fit`, `sbk-rich-list--bordered`, `sbk-timepicker__menu--input` and
+- `sbk-image--file`, `sbk-hover-actions-host--fit`, `sbk-timepicker__menu--input` and
   `sbk-timepicker__menu--wide` are gone too, and nothing takes their place.
 - The lists in a `rich_text_input` no longer have the `sbk-rich-list` classes. Lists of one style in a row are one
   `<ul>` or `<ol>`, and the level is on each `<li>`, in `data-level`.
@@ -328,7 +341,8 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
 **Code**
 
 - Links, dates and mentions such as `<!here>` are drawn in inline code and in code blocks, without their
-  brackets, and a bare URL there is a link. To show such text as typed, escape its bracket:
+  brackets, and a bare URL there is a link. To show such text as typed, in code or outside it, escape
+  its bracket:
   `&lt;https://example.com/a&gt;` or `&lt;!here>`.
 - Inline code ends on the line it starts on. With a line break between its two backticks, the text and the
   backticks show as typed. Put code of more than one line between two ` ``` `.
@@ -381,8 +395,8 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
 - A block of HTML and tags within text show as text, except for comments; they were left out. An `<img>` is
   a link to the image, and the `<summary>` of `<details>` is bold text. If your app sends HTML that people
   shouldn't see, take it out of the text first.
-- Footnotes show as typed, as Slack has none. Only a note of a single word disappears when there is no `/` in
-  the message, and its `[^1]` then reads "^1".
+- Footnotes show as typed, as Slack has none. Only a note of a single word disappears, and
+  its `[^1]` then reads "^1": a link when there is a `/` anywhere in the message, and else only text.
 
 **Space and length**
 
@@ -412,7 +426,7 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   `--sbk-tag-text` still set the colors of a blue tag, and each other color has
   [properties of its own](/guides/theming).
 - Resting the pointer on a citation shows a card with its `details.title`, the host of its `url` and its
-  `details.snippet`. A citation that lacks either a title or a snippet has no card. One whose
+  `details.snippet`. A citation of a web page that lacks either a title or a snippet has no card. One whose
   `details.citation_type` is `external`, `message` or `memory` no longer looks like a web page:
   [Types of citation](/blocks/rich-text#types-of-citation) lists what each shows.
 - An `attachment_mention` with an `icon_url` is a blue pill with that icon; it was an underlined link. A
@@ -586,14 +600,15 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
 - A `rich_text` cell shows emoji, channels, user groups, `@here` and dates, which were left out. In a data table
   they also count when you sort, copy or download, and for the width of a column. Emoji are in a cell's text
   and a downloaded CSV as shortcodes.
-- A bold, italic, struck-through or code link in a cell shows that style. Links in a `table` are underlined,
-  underlined text is underlined,
-  and inline code has the color of code. Code also keeps its spaces and line breaks, so it can make the row taller.
+- A bold, italic, struck-through or code link in a cell shows that style. Links in a `table` and underlined
+  text are underlined. Inline code has the color of code, and keeps its spaces and line breaks, so it can make
+  the row taller.
   Resting the pointer on a link opens Slack's card with the address.
 
 **`data_table` blocks**
 
-- A [`data_table`](/blocks/data-table) shows `page_size` rows per page, where it always showed 5.
+- A [`data_table`](/blocks/data-table) shows `page_size` rows per page, from 1 to 100, where it always showed 5. Any
+  other value still gives 5.
 - The search box no longer finds a user in a `rich_text` cell by name, or a channel. It does find dates, `@here`,
   user groups and emoji, but doesn't highlight a date. If your readers search for a person or a channel, put the
   name in a `raw_text` cell.
