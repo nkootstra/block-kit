@@ -11,7 +11,7 @@
 // package.json's scripts run every *.browser.ts here.
 import { afterAll, afterEach, beforeAll, describe, expect } from "bun:test";
 import { join } from "node:path";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { FIXTURES } from "../paths";
 import { createHarness, ENGINES, type Engine, type Harness, type Mount } from "./harness";
 
@@ -104,6 +104,91 @@ export async function greenExtent(page: Page, selector: string) {
 const engines = (process.env.SBK_ENGINES?.split(",") ?? Object.keys(ENGINES)) as Engine[];
 for (const engine of engines) {
   if (!(engine in ENGINES)) throw new Error(`SBK_ENGINES: no engine "${engine}"`);
+}
+
+/** Takes an icon font's rule out of the page, and puts it back with another source if given. */
+export const replaceFont = (page: Page, family: string, source: "none" | "same" | "slow") =>
+  page.evaluate(
+    async ([family, source]) => {
+      for (const sheet of document.styleSheets) {
+        const at = [...sheet.cssRules].findIndex(
+          (rule) => rule instanceof CSSFontFaceRule && rule.cssText.includes(family),
+        );
+        if (at < 0) continue;
+        const rule = sheet.cssRules[at]!.cssText;
+        sheet.deleteRule(at);
+        if (source === "same") sheet.insertRule(rule, at);
+        if (source === "slow") {
+          const url = "https://fonts.invalid/icon.woff2";
+          sheet.insertRule(`@font-face { font-family: "${family}"; src: url("${url}"); }`, at);
+        }
+        // Lay the text out, so the browser asks for the font.
+        document.body.getBoundingClientRect();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return;
+      }
+      throw new Error(`the page has no ${family} font`);
+    },
+    [family, source] as const,
+  );
+
+/**
+ * Where the middle of the ink of a field's icon is, from the field's upper left corner, on a screen of
+ * `scale` pixels to a CSS pixel.
+ */
+export async function middle(field: Locator, scale: number) {
+  const { x, y, height } = (await field.boundingBox())!;
+  // The icon alone, without the field's border and its text.
+  const clip = { x: x + 5, y: Math.floor(y) + 3, width: 22, height: Math.floor(height) - 5 };
+  const { PNG } = await import("pngjs");
+  const png = PNG.sync.read(await field.page().screenshot({ clip, fullPage: true }));
+  let [ink, across, down] = [0, 0, 0];
+  for (let row = 0; row < png.height; row++)
+    for (let column = 0; column < png.width; column++) {
+      const dark = png.data[0]! - png.data[(row * png.width + column) * 4]!;
+      ink += dark;
+      across += dark * (column + 0.5);
+      down += dark * (row + 0.5);
+    }
+  return { across: clip.x + across / ink / scale - x, down: clip.y + down / ink / scale - y };
+}
+
+/**
+ * Draws what a page shows again on a screen of two pixels to a CSS pixel, with the field `part` of a
+ * pixel down it. Chromium only rounds to the screen's own pixels when it is started for such a screen.
+ */
+export async function onSharpScreen(
+  engine: Engine,
+  shown: Page,
+  selector: string,
+  part: 0 | 0.5,
+  look: (field: Locator) => Promise<void>,
+) {
+  // Only what is drawn.
+  await shown.evaluate(() => document.querySelectorAll("script").forEach((el) => el.remove()));
+  const html = await shown.content();
+  const real = engine === "chromium";
+  const browser = await ENGINES[engine].launch(
+    real ? { args: ["--force-device-scale-factor=2"] } : {},
+  );
+  try {
+    const page = await browser.newPage(real ? { viewport: null } : { deviceScaleFactor: 2 });
+    await page.route(/^https?:/, (route) => route.fulfill({ status: 404, body: "" }));
+    await page.setContent(html);
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
+    const field = page.locator(selector).first();
+    await field.evaluate((el, part) => {
+      document.body.style.margin = "0";
+      const { x, y } = el.getBoundingClientRect();
+      document.body.style.marginLeft = `${20 - (x % 1)}px`;
+      document.body.style.marginTop = `${20 + part - (y % 1)}px`;
+      return document.fonts.ready.then(() => undefined);
+    }, part);
+    expect((await field.boundingBox())!.y % 1).toBe(part);
+    await look(field);
+  } finally {
+    await browser.close();
+  }
 }
 
 /** Declares the tests once per engine, with a browser that opens for them and closes after. */

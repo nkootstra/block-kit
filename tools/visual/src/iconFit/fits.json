@@ -1391,5 +1391,84 @@
       "extra/fidelity/datetimepicker/empty@dark, 15px at 8x"
     ],
     "most": {}
+  },
+  "search-character": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "x": 9.74,
+      "y": 9.75,
+      "radius": 3.5,
+      "ring": 1.5,
+      "handle": 2.52,
+      "line": 1.51
+    },
+    "distance": 7.0145,
+    "steps": 75,
+    "differ": 0,
+    "searches": [
+      [9.742, 9.748, 3.503, 1.497, 2.523, 1.513],
+      [9.744, 9.753, 3.504, 1.496, 2.513, 1.5],
+      [9.742, 9.748, 3.505, 1.5, 2.514, 1.509]
+    ],
+    "from": [
+      "catalog/table/basic-data-table@filter-match, 20px at 8x",
+      "catalog/table/basic-data-table@filter-match+dark, 20px at 8x"
+    ],
+    "most": {}
+  },
+  "envelope-character": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "x": 10,
+      "y": 9.67,
+      "width": 16.5,
+      "height": 12.51,
+      "corner": 1.98,
+      "frame": 1.5,
+      "flapWidth": 9.55,
+      "flapTop": 6.89,
+      "flapFoot": 10.96,
+      "flap": 1.48
+    },
+    "distance": 2.0903,
+    "steps": 46.7,
+    "differ": 0,
+    "searches": [
+      [10, 9.673, 16.498, 12.515, 1.98, 1.497, 9.55, 6.905, 10.968, 1.467],
+      [10.001, 9.66, 16.502, 12.505, 1.986, 1.497, 9.533, 6.899, 10.965, 1.471],
+      [9.999, 9.663, 16.5, 12.502, 1.984, 1.493, 9.548, 6.901, 10.965, 1.473]
+    ],
+    "from": [
+      "contexts/email_text_input/modal-input, 24px at 8x",
+      "contexts/email_text_input/modal-input@dark, 24px at 8x"
+    ],
+    "most": {}
+  },
+  "link-character": {
+    "known": ["its construction", "its numbers"],
+    "numbers": {
+      "x": 10,
+      "y": 9.67,
+      "beside": 0,
+      "radius": 3.25,
+      "far": 5.67,
+      "near": 1.01,
+      "start": 4.1,
+      "turn": 99.78,
+      "stroke": 1.51
+    },
+    "distance": 6.6573,
+    "steps": 48.7,
+    "differ": 0,
+    "searches": [
+      [10, 9.67, -0.002, 3.251, 5.662, 1.007, 4.095, 99.835, 1.509],
+      [10, 9.673, -0.001, 3.252, 5.656, 1.01, 4.1, 99.845, 1.511],
+      [9.999, 9.678, -0.002, 3.251, 5.659, 1.005, 4.098, 99.319, 1.515]
+    ],
+    "from": [
+      "contexts/url_text_input/modal-input, 24px at 8x",
+      "contexts/url_text_input/modal-input@dark, 24px at 8x"
+    ],
+    "most": {}
   }
 }

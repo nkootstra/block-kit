@@ -475,7 +475,8 @@ docker run --rm -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.1-no
 - `clock-character` is the clock as a character of our own font, which the fields show, and `clock` the
   svg in its place on a page without the font. The browser puts the character on the same whole pixel as
   Slack's, so the search only needs it at eight device pixels to a CSS pixel. `build/icon-fonts.py` in
-  the package has its numbers.
+  the package has its numbers. `envelope-character`, `link-character` and `search-character` are the
+  same for an email field, a URL field and a data table's filter.
 - `chevron-down-13px` is only the line of the arrow at 13px, on the points of `chevron-down`. Run it
   again after that one.
 

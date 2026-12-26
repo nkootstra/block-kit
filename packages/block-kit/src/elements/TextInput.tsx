@@ -5,6 +5,7 @@ import { EmailIcon, LinkGlyphIcon } from "../icons";
 import { shortcodeText } from "../emoji/EmojiText";
 import { asString } from "../payloadValues";
 import type { ElementProps, Json } from "../types";
+import { FontIcon } from "./FontIcon";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import { useClientLayoutEffect } from "../useClientLayoutEffect";
 import {
@@ -256,9 +257,13 @@ export function TextInput({ element, blockId }: ElementProps<TextInputElement>) 
   const iconClass = `sbk-text-input__icon${medium ? " sbk-text-input__icon--medium" : ""}`;
   const leadingIcon =
     element.type === "email_text_input" ? (
-      <EmailIcon className={iconClass} />
+      <FontIcon className={iconClass} icon="envelope">
+        <EmailIcon />
+      </FontIcon>
     ) : element.type === "url_text_input" ? (
-      <LinkGlyphIcon className={`${iconClass} sbk-text-input__icon--link`} />
+      <FontIcon className={`${iconClass} sbk-text-input__icon--link`} icon="link">
+        <LinkGlyphIcon />
+      </FontIcon>
     ) : null;
 
   if (element.multiline) {

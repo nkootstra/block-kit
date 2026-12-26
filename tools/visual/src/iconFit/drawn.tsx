@@ -78,13 +78,19 @@ export const DOWN: Record<string, Record<string, number>> = {
 const fontScript = await Bun.file(
   join(import.meta.dir, "../../../../packages/block-kit/build/icon-fonts.py"),
 ).text();
-/** The numbers the script draws our font's clock with, by their names in `shapes.ts`. */
-const inFont = Object.fromEntries(
-  ["X, Y, RADIUS, RING", "HAND_X, HAND_Y, HAND_UP, HAND_RIGHT, HAND"].flatMap((names) => {
-    const values = fontScript.split(`\n${names} = `)[1]!.split("\n")[0]!.split(", ");
-    return names.split(", ").map((name, i) => [name, Number(values[i])]);
+/** The numbers in the script, by their names there. */
+const inScript = Object.fromEntries(
+  [...fontScript.matchAll(/^([A-Z][A-Z\d_, ]*) = ([-\d., ]+)$/gm)].flatMap(([, names, values]) => {
+    const numbers = values!.split(", ").map(Number);
+    return names!.split(", ").map((name, i) => [name, numbers[i]!]);
   }),
 );
+/** A character of our own font: our construction with the script's numbers, by their names in `shapes.ts`. */
+function character(name: string, numbers: Record<string, string>): Drawn {
+  const { units, draw } = SHAPES[name]!;
+  const values = Object.entries(numbers).map(([key, constant]) => [key, inScript[constant]!]);
+  return { units, content: draw(Object.fromEntries(values)) };
+}
 
 const arrow = drawn(<ChevronDownIcon />);
 
@@ -131,19 +137,47 @@ export const DRAWN: Record<string, Drawn> = {
   "card-key": inCard("key"),
   "card-eye-open": inCard("eye-open"),
   clock: drawn(<ClockIcon />),
-  "clock-character": {
-    units: 20,
-    content: SHAPES["clock-character"]!.draw({
-      x: inFont.X!,
-      y: inFont.Y!,
-      radius: inFont.RADIUS!,
-      ring: inFont.RING!,
-      handX: inFont.HAND_X!,
-      handY: inFont.HAND_Y!,
-      up: inFont.HAND_UP!,
-      right: inFont.HAND_RIGHT!,
-      hand: inFont.HAND!,
-    }),
-  },
+  "clock-character": character("clock-character", {
+    x: "X",
+    y: "Y",
+    radius: "RADIUS",
+    ring: "RING",
+    handX: "HAND_X",
+    handY: "HAND_Y",
+    up: "HAND_UP",
+    right: "HAND_RIGHT",
+    hand: "HAND",
+  }),
+  "envelope-character": character("envelope-character", {
+    x: "ENVELOPE_X",
+    y: "ENVELOPE_Y",
+    width: "WIDTH",
+    height: "HEIGHT",
+    corner: "CORNER",
+    frame: "FRAME",
+    flapWidth: "FLAP_WIDTH",
+    flapTop: "FLAP_TOP",
+    flapFoot: "FLAP_FOOT",
+    flap: "FLAP",
+  }),
+  "link-character": character("link-character", {
+    x: "LINK_X",
+    y: "LINK_Y",
+    beside: "BESIDE",
+    radius: "LINK_RADIUS",
+    far: "FAR",
+    near: "NEAR",
+    start: "START",
+    turn: "TURN",
+    stroke: "LINK",
+  }),
+  "search-character": character("search-character", {
+    x: "SEARCH_X",
+    y: "SEARCH_Y",
+    radius: "GLASS",
+    ring: "RIM",
+    handle: "HANDLE",
+    line: "SEARCH",
+  }),
   connected: drawn(<ConnectedIcon />),
 };

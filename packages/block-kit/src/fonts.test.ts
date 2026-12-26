@@ -319,7 +319,7 @@ describe("the font files", () => {
   });
 });
 
-describe("the date and time fields' icon fonts", () => {
+describe("the icon fonts", () => {
   const source = readFileSync(join(root, "src/elements/IconFonts.css"), "utf8");
   const fonts = [
     ...source.matchAll(/font-family: "([^"]+)";\s*src: url\("[^,]*base64,([\w+/=]+)"/g),
@@ -336,6 +336,9 @@ describe("the date and time fields' icon fonts", () => {
     expect(programs).toEqual([
       ["sbk-calendar", true],
       ["sbk-clock", true],
+      ["sbk-envelope", true],
+      ["sbk-link", true],
+      ["sbk-search", true],
     ]);
   });
 

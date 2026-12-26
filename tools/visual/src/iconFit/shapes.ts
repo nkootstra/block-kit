@@ -920,6 +920,106 @@ const ICONS: Record<string, Shape> = {
       },
     ],
   },
+  /** An envelope as a character of our own font: a rounded frame with a flap, on the same middle. */
+  "envelope-character": {
+    known: ["its construction", "its numbers"],
+    units: 32,
+    numbers: {
+      x: [8, 12],
+      y: [8, 12],
+      width: [12, 20],
+      height: [8, 18],
+      corner: [0.5, 5],
+      frame: [0.5, 3],
+      flapWidth: [6, 14],
+      flapTop: [4, 10],
+      flapFoot: [8, 14],
+      flap: [0.5, 3],
+    },
+    draw: (v) => {
+      const [x, y, width, height, flap] = [v.x!, v.y!, v.width!, v.height!, v.flapWidth! / 2];
+      return inField(
+        `<rect x="${n(x - width / 2)}" y="${n(y - height / 2)}" width="${n(width)}" height="${n(height)}" rx="${n(v.corner!)}" stroke="currentColor" stroke-width="${n(v.frame!)}"></rect>` +
+          `<path d="M${n(x - flap)} ${n(v.flapTop!)}L${n(x)} ${n(v.flapFoot!)}L${n(x + flap)} ${n(v.flapTop!)}" ${round(v.flap!)}></path>`,
+      );
+    },
+    recordings: [
+      {
+        reference: "contexts/email_text_input/modal-input",
+        selector: "i.c-icon--envelope-o",
+        scale: 8,
+      },
+    ],
+  },
+  /**
+   * A chain link as a character of our own font: two open links on a diagonal, the second the first
+   * turned half around. A link is a long loop around a line beside that diagonal: a short side, a half
+   * circle, the long side and a part of a circle. `far`, `near` and `start` are how far along the
+   * diagonal the two circles are and the short side starts, from the middle of the icon.
+   */
+  "link-character": {
+    known: ["its construction", "its numbers"],
+    units: 32,
+    numbers: {
+      x: [8, 12],
+      y: [8, 12],
+      beside: [-3, 3],
+      radius: [1.5, 5],
+      far: [2, 9],
+      near: [-3, 4],
+      start: [0, 6],
+      turn: [10, 120],
+      stroke: [0.5, 3],
+    },
+    draw: (v) => {
+      const at = (along: number, across: number) => {
+        const [x, y] = [
+          v.x! + (along + across) * Math.SQRT1_2,
+          v.y! + (across - along) * Math.SQRT1_2,
+        ];
+        return `${n(x)} ${n(y)}`;
+      };
+      const [r, side, turn] = [v.radius!, v.beside!, (v.turn! * Math.PI) / 180];
+      const arc = `A${n(r)} ${n(r)} 0 0 1 `;
+      const link =
+        `M${at(v.start!, side - r)}L${at(v.far!, side - r)}${arc}${at(v.far!, side + r)}` +
+        `L${at(v.near!, side + r)}${arc}${at(v.near! - r * Math.sin(turn), side + r * Math.cos(turn))}`;
+      return inField(
+        `<g ${round(v.stroke!)}><path d="${link}"></path><path d="${link}" transform="rotate(180 ${n(v.x!)} ${n(v.y!)})"></path></g>`,
+      );
+    },
+    recordings: [
+      { reference: "contexts/url_text_input/modal-input", selector: "i.c-icon--link", scale: 8 },
+    ],
+  },
+  /** A magnifying glass as a character of our own font: a ring, and a line from it on a diagonal. */
+  "search-character": {
+    known: ["its construction", "its numbers"],
+    units: 20,
+    numbers: {
+      x: [7, 13],
+      y: [7, 13],
+      radius: [2, 6],
+      ring: [0.5, 3],
+      handle: [2, 10],
+      line: [0.5, 3],
+    },
+    draw: (v) => {
+      const at = (along: number) =>
+        `${n(v.x! + along * Math.SQRT1_2)} ${n(v.y! + along * Math.SQRT1_2)}`;
+      return (
+        `<circle cx="${n(v.x!)}" cy="${n(v.y!)}" r="${n(v.radius!)}" stroke="currentColor" stroke-width="${n(v.ring!)}"></circle>` +
+        `<path d="M${at(v.radius!)}L${at(v.radius! + v.handle!)}" ${round(v.line!)}></path>`
+      );
+    },
+    recordings: [
+      {
+        reference: "catalog/table/basic-data-table@filter-match",
+        selector: "i.c-icon--search-small",
+        scale: 8,
+      },
+    ],
+  },
   /** A star of four hollow sides, and two small filled ones. */
   "card-sparkle": {
     known: ["its construction", "that its numbers were equal or close to Slack's"],
@@ -977,6 +1077,9 @@ const ICONS: Record<string, Shape> = {
     recordings: inCard("sparkles"),
   },
 };
+
+/** Slack's icon in a text field has a 24px box around its 15px character, which has 20 units here. */
+const inField = (icon: string) => `<g transform="translate(6 6)">${icon}</g>`;
 
 export const SHAPES: Record<string, Shape> = {
   ...ICONS,

@@ -19,7 +19,10 @@ export function SearchIcon() {
   );
 }
 
-/** The smaller, heavier magnifying glass inside a data table's filter box: Slack's `search-small`. */
+/**
+ * The smaller, heavier magnifying glass inside a data table's filter box: Slack's `search-small`. The
+ * filter shows this one on a page without the glass's font (`FontIcon.tsx`).
+ */
 export function SearchSmallIcon() {
   return (
     <StrokeGlyph size={20}>

@@ -70,54 +70,62 @@
 /* Slack centers its envelope and link icons in a 24px box 4px into the field, in its secondary
    content color, darker than a placeholder: 13px in a message's 28px field
    (`extra/input/text-inputs`), 15px in a modal's 36px one (`contexts/email_text_input/modal-input`),
-   its box at (9.5, 7.5) and (8.5, 10.5). Slack's icons are font glyphs, which settle on the pixel
-   row below; an SVG at the same box snaps to the row above. Our box sits 1px and 0.5px lower, so
-   the drawing lands on the pixels Slack's covers. */
+   its box at (9.5, 7.5) and (8.5, 10.5). Both icons are characters, Slack's of its icon font and ours
+   of our own (FontIcon.css), so the browser puts them on the same pixels from there. */
 .sbk-text-input__icon {
   position: absolute;
   /* Pinned to the start of the line, left or right: the margin takes the rest. */
   right: 9.5px;
   left: 9.5px;
   margin-inline-end: auto;
-  top: 8.5px;
+  top: 7.5px;
   width: 13px;
   height: 13px;
+  font-size: 13px;
   color: var(--sbk-content-sec);
   pointer-events: none;
-  /* Slack's envelope is a little flatter than our drawing at both sizes, and a fraction of a pixel
-     off the box: set where it covers Slack's pixels best at one and at two device pixels per pixel. */
-  transform: translateY(-0.2px) scaleY(0.97);
 }
 
 .sbk-text-input__icon--medium {
   right: 8.5px;
   left: 8.5px;
-  top: 11px;
+  top: 10.5px;
   width: 15px;
   height: 15px;
+  font-size: 15px;
+}
+
+/* The svgs for a page without the font. Slack's character settles on the pixel row below, and an svg
+   at the same box on the row above, so the envelope's sits 1px and 0.5px lower. Slack's envelope is a
+   little flatter than our drawing too, and a fraction of a pixel off the box: set where it covers
+   Slack's pixels best at one and at two device pixels per pixel. */
+.sbk-text-input__icon svg {
+  top: 1px;
+  transform: translateY(-0.2px) scaleY(0.97);
+}
+
+.sbk-text-input__icon--medium svg {
+  top: 0.5px;
   transform: translateY(0.22px) scaleY(0.98);
 }
 
-/* The link is drawn in the glyph's own box. That snaps to whole pixels from 7.5px and 10.5px down
+/* The link's sits in the character's own box. That snaps to whole pixels from 7.5px and 10.5px down
    and is painted a fraction of a pixel from there, which goes in a transform, as that isn't
    snapped (TimePicker.css has the same). */
-.sbk-text-input__icon--link {
-  right: 10px;
-  left: 10px;
-  top: 7.5px;
+.sbk-text-input__icon--link svg {
+  top: 0;
+  right: 0.5px;
+  left: 0.5px;
   transform: translate(-0.4px, -0.05px);
 }
 
 /* The drawing's own 1.5 is 0.975px on the screen at 13px, and a browser paints a line under 1px much
    lighter. Slack's is as dark as one of 1px. */
-.sbk-text-input__icon--link:not(.sbk-text-input__icon--medium) > g {
+.sbk-text-input__icon--link:not(.sbk-text-input__icon--medium) g {
   stroke-width: 1.55;
 }
 
-.sbk-text-input__icon--link.sbk-text-input__icon--medium {
-  right: 9px;
-  left: 9px;
-  top: 10.5px;
+.sbk-text-input__icon--link.sbk-text-input__icon--medium svg {
   transform: translate(-0.5px, 0.25px);
 }
 

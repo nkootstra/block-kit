@@ -2,7 +2,16 @@
 import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, settle, tabTo } from "./harness";
-import { CONTENT_SEC, CONTENT_TER, fixture, inEachEngine, option, plain, style } from "./helpers";
+import {
+  CONTENT_SEC,
+  CONTENT_TER,
+  fixture,
+  inEachEngine,
+  option,
+  plain,
+  replaceFont,
+  style,
+} from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
@@ -965,8 +974,9 @@ inEachEngine((_engine, harness) => {
 
     // Slack centers its envelope and link icons in a 24px box 4px into the field: 13px in a
     // message's 28px field (`extra/input/text-inputs`), 15px in a modal's 36px one
-    // (`contexts/email_text_input/modal-input`). Ours sits 1px and 0.5px lower than Slack's glyph
-    // box, where a snapped SVG paints the pixel rows Slack's glyph does. The link sits in the glyph's
+    // (`contexts/email_text_input/modal-input`). Ours are characters of our own font too, and svgs on
+    // a page without it. The envelope's svg sits 1px and 0.5px lower than Slack's glyph box, where a
+    // snapped svg paints the pixel rows Slack's glyph does. The link sits in the glyph's
     // own box, the fraction of a pixel in its transform. `INK` is the left, top, right and bottom of
     // the drawing's shapes relative to the field, without their strokes: the envelope's as tuned
     // against Slack's pixels, the link's as measured in Slack's glyph. A shape that moves, shrinks,
@@ -996,12 +1006,17 @@ inEachEngine((_engine, harness) => {
     } as const;
     for (const where of ["a message", "a modal"] as const) {
       for (const type of ["email_text_input", "url_text_input"] as const) {
-        it(`places a ${type}'s icon where Slack puts it, in ${where}`, async () => {
+        it(`places a ${type}'s svg where Slack puts its icon, in ${where}`, async () => {
           const box = ICONS[where][type];
           const page = await harness.open(ICONS[where].mount({ type, action_id: "f" }));
+          await replaceFont(
+            page,
+            type === "email_text_input" ? "sbk-envelope" : "sbk-link",
+            "none",
+          );
           const icon = await page.evaluate(() => {
             const field = document.querySelector(".sbk-text-input")!.getBoundingClientRect();
-            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+            const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon svg")!;
             const r = svg.getBoundingClientRect();
             // Each shape's outline (without its stroke, which engines measure differently) taken
             // through its transforms to the screen.
@@ -1055,11 +1070,11 @@ inEachEngine((_engine, harness) => {
 
     // The parts' strokes, corners and color, which the extents above don't see: the envelope's
     // frame and flap, and the link's two halves, in Slack's secondary content color.
-    it("strokes and rounds the email and URL icons' parts as tuned, in Slack's icon color", async () => {
+    it("strokes and rounds the email and URL svgs' parts as tuned, in Slack's icon color", async () => {
       const parts = async (type: string, mount = inModal) => {
         const page = await harness.open(mount({ type, action_id: "f" }));
         return page.evaluate(() => {
-          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon")!;
+          const svg = document.querySelector<SVGSVGElement>(".sbk-text-input__icon svg")!;
           return {
             color: getComputedStyle(svg).color,
             shapes: [...svg.querySelectorAll<SVGGraphicsElement>("rect, path")].map((shape) => [

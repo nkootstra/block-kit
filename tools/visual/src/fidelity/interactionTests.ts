@@ -543,6 +543,13 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "date and time fields by surface": [
     { components: ["datepicker", "timepicker"], states: ["default"], facts: ["styles"] },
   ],
+  "icons that are characters": [
+    {
+      components: ["email_text_input", "url_text_input", "data_table"],
+      states: ["default"],
+      facts: ["styles"],
+    },
+  ],
   "primary and danger button tints": [
     { components: ["button"], states: ["hover", "pressed"], facts: ["styles"], themes: BOTH },
   ],
