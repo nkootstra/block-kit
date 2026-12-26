@@ -272,11 +272,11 @@ describe("<DataVisualization>", () => {
   });
 
   // `extra/fidelity/data-visualization/many-items`: 20 categories don't fit side by side, so Slack
-  // turns their labels 45°; five do.
+  // turns their labels 45°, by a matrix of three decimals; five do.
   it.each([
-    [20, true],
-    [5, false],
-  ])("with %i categories, turns the labels: %s", (count, turned) => {
+    [20, true, /^matrix\(0\.707 -0\.707 0\.707 0\.707 [\d.]+ [\d.]+\)$/],
+    [5, false, /^translate\([\d.]+ [\d.]+\)$/],
+  ])("with %i categories, turns the labels: %s", (count, turned, transform) => {
     const data = Array.from({ length: count }, (_, i) => ({ label: `D${i + 1}`, value: i }));
     const block = {
       type: "data_visualization",
@@ -286,7 +286,7 @@ describe("<DataVisualization>", () => {
       <DataVisualization block={asDataVizBlock(block)} blockId="b1" index={0} />,
     );
     const label = screen.getByText("D1", { selector: "text" });
-    expect(label.getAttribute("transform")?.includes("rotate(-45)")).toBe(turned);
+    expect(label.getAttribute("transform")).toMatch(transform);
     expect(container.querySelector(".sbk-chart--rotated") !== null).toBe(turned);
   });
 });
