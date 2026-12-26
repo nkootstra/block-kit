@@ -13,8 +13,7 @@ can change how your app behaves, newest first, and what to do about each. While 
 ## 0.13
 
 Most apps need only the first two groups: [what breaks code or tests](#breaks-code-or-tests) and
-[payloads and state](#payloads-and-state). The rest is by subject, to look up what you use. Most changes
-follow what Slack does; a note says so where one doesn't.
+[payloads and state](#payloads-and-state). The rest is by subject, to look up what you use. Most changes to how blocks look and behave follow what Slack does.
 
 If you have ten minutes, check these first:
 
@@ -165,26 +164,26 @@ new one as well:
 
 #### Tests that find an element
 
-| What you look for                                                                                              | What changed                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A typed emoji, `getByRole("button", { name: "🎉 Celebrate" })`                                                 | `{ name: "tada emoji Celebrate" }`                                                                                                                                |
-| An emoji image, `getByRole("img", { name: ":tada:" })`                                                         | `{ name: "tada emoji" }`. `getByAltText(":tada:")` works as before                                                                                                |
-| A select, confirm dialog or container with an emoji in its placeholder or title, `{ name: "Pick a stage 🌱" }` | `{ name: "Pick a stage :seedling:" }`                                                                                                                             |
-| `getByRole("dialog")` for a confirm or selection dialog                                                        | May also find a modal opened with `views.open`. Look for it by name                                                                                               |
-| `getByRole("button", { name: "Close" })` in a modal without `close`                                            | Finds the X and a new button in the footer                                                                                                                        |
-| `getByRole("textbox")` for a number input                                                                      | `spinbutton`                                                                                                                                                      |
-| Radio buttons by `name` attribute                                                                              | Find them by role and label                                                                                                                                       |
-| `getByLabelText` for a date, or a select's placeholder while its list is open                                  | Can also find the group or the list. Use `getByRole("textbox", { name: "Date" })` or `getByRole("combobox", { name: "Pick one" })`                                |
-| A group by role alone                                                                                          | A [container](/blocks/container) with a title, and the element around checkboxes, radio buttons, file inputs and date pickers, are named groups now. Look by name |
-| `getByRole("status")`                                                                                          | A multi-select in an `input` block has a hidden one, which tells a screen reader which chip is marked and which was removed                                       |
-| `getByText("Save")`, `getByText("10:00 AM")`                                                                   | Can return a new `<span>` inside the element. Use `getByRole("button", { name: "Save" })` or `getByRole("option", { name: "10:00 AM" })`                          |
-| The exact text of a hint                                                                                       | It ends in a period, unless it ended in `.`, `?`, `!` or `。`                                                                                                     |
-| An address in a `markdown` block, or a `rich_text` link with `truncated: true`                                 | A chip with a short label. Look at the link's `href`                                                                                                              |
-| Struck text in a `markdown` block                                                                              | Several `<s>` elements when it holds a bare address, inline code, bold or italic text                                                                             |
-| `document.body` having the focus after a press on a button                                                     | The button keeps the focus. From 0.10 on, the press took it away                                                                                                  |
-| An image's tooltip or `title`                                                                                  | An [image block](/blocks/image) shows its `alt_text` in a tooltip, and an [image element](/elements/image-element) has it as its `title`                          |
-| A field in a collapsed container of a modal or the Home tab                                                    | It is on the page, hidden. Check that it isn't visible                                                                                                            |
-| Row 11 or later of a `table`, block 6 or later of an attachment, or the end of a long text there or in a task  | Press **Open full table** or **Show more** first. A test that reads the page's text may find the start of a cut text twice                                        |
+| What you look for                                                                                              | What changed                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A typed emoji, `getByRole("button", { name: "🎉 Celebrate" })`                                                 | `{ name: "tada emoji Celebrate" }`                                                                                                                                                                                                                                                                        |
+| An emoji image, `getByRole("img", { name: ":tada:" })`                                                         | `{ name: "tada emoji" }`. `getByAltText(":tada:")` works as before                                                                                                                                                                                                                                        |
+| A select, confirm dialog or container with an emoji in its placeholder or title, `{ name: "Pick a stage 🌱" }` | `{ name: "Pick a stage :seedling:" }`                                                                                                                                                                                                                                                                     |
+| `getByRole("dialog")` for a confirm or selection dialog                                                        | May also find a modal opened with `views.open`. Look for it by name                                                                                                                                                                                                                                       |
+| `getByRole("button", { name: "Close" })` in a modal without `close`                                            | Finds the X and a new button in the footer                                                                                                                                                                                                                                                                |
+| `getByRole("textbox")` for a number input                                                                      | `spinbutton`                                                                                                                                                                                                                                                                                              |
+| Radio buttons by `name` attribute                                                                              | Find them by role and label                                                                                                                                                                                                                                                                               |
+| `getByLabelText` for a date, or a select's placeholder while its list is open                                  | Can also find the group or the list. Use `getByRole("textbox", { name: "Date" })` or `getByRole("combobox", { name: "Pick one" })`                                                                                                                                                                        |
+| A group by role alone                                                                                          | A [container](/blocks/container) with a title, and the element around checkboxes, radio buttons, file inputs and date pickers, are named groups now. Look by name: in an `input` block that is the block's label, and outside one a date picker's group is "Date" and a datetime picker's "Date and time" |
+| `getByRole("status")`                                                                                          | A multi-select in an `input` block has a hidden one, which tells a screen reader which chip is marked and which was removed                                                                                                                                                                               |
+| `getByText("Save")`, `getByText("10:00 AM")`                                                                   | Can return a new `<span>` inside the element. Use `getByRole("button", { name: "Save" })` or `getByRole("option", { name: "10:00 AM" })`                                                                                                                                                                  |
+| The exact text of a hint                                                                                       | It ends in a period, unless it ended in `.`, `?`, `!` or `。`                                                                                                                                                                                                                                             |
+| An address in a `markdown` block, or a `rich_text` link with `truncated: true`                                 | A chip with a short label. Look at the link's `href`                                                                                                                                                                                                                                                      |
+| Struck text in a `markdown` block                                                                              | Several `<s>` elements when it holds a bare address, inline code, bold or italic text                                                                                                                                                                                                                     |
+| `document.body` having the focus after a press on a button                                                     | The button keeps the focus. From 0.10 on, the press took it away                                                                                                                                                                                                                                          |
+| An image's tooltip or `title`                                                                                  | An [image block](/blocks/image) shows its `alt_text` in a tooltip, and an [image element](/elements/image-element) has it as its `title`                                                                                                                                                                  |
+| A field in a collapsed container of a modal or the Home tab                                                    | It is on the page, hidden. Check that it isn't visible                                                                                                                                                                                                                                                    |
+| Row 11 or later of a `table`, block 6 or later of an attachment, or the end of a long text there or in a task  | Press **Open full table** or **Show more** first. A test that reads the page's text may find the start of a cut text twice                                                                                                                                                                                |
 
 Snapshots of the markup and screenshots change in many places: update them.
 
@@ -249,11 +248,14 @@ In [`@nkootstra/block-kit/testing`](/guides/testing):
   removed: the blocks you keep hold what was entered in them, and one without a `block_id` starts empty
   with an ID of its own.
 - **A `plain_text_input` without a `dispatch_action_config`** has Slack's default there in those payloads.
+  This and the `block_id`s matter to a test that compares the whole payload, or the `view` of the
+  [testing helpers](/guides/testing).
 - **More actions send their `confirm` back:** those of checkboxes, selects, multi-selects, radio buttons, overflow
   menus and date, time and date-time pickers, as buttons did. A multi static or multi external select also
-  sends its `initial_options`. We recorded this in Slack for most of them, and inferred it for multi external,
-  external, users and channels selects and multi-selects other than static ones. In an `input` block with
-  `dispatch_action`, an action never has the `confirm`.
+  sends its `initial_options`. We recorded this in Slack for static and
+  conversations selects, multi static selects, radio buttons, overflow menus and date, time and date-time
+  pickers, and inferred it for the others. In an `input` block with `dispatch_action`, an action never has the
+  `confirm`; we recorded that for a static select, a multi static select, a date picker and a date-time picker.
 - **First values are there from the start.** An input reports its first value as soon as it is on the page, so
   a very quick Submit or action has it too.
 - **A value typed into an external select is sent.** Without `onOptions`, an `external_select` or
@@ -585,7 +587,8 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   they also count when you sort, copy or download, and for the width of a column. Emoji are in a cell's text
   and a downloaded CSV as shortcodes.
 - A bold, italic, struck-through or code link in a cell shows that style. Links in a `table` are underlined,
-  and inline code has the color of code, and keeps its spaces and line breaks, so it can make the row taller.
+  underlined text is underlined,
+  and inline code has the color of code. Code also keeps its spaces and line breaks, so it can make the row taller.
   Resting the pointer on a link opens Slack's card with the address.
 
 **`data_table` blocks**
