@@ -1235,5 +1235,134 @@
         "scored": 2
       }
     }
+  },
+  "plug": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "middle": 1.08,
+      "half": 4.26,
+      "edge": -3.94,
+      "side": -0.81,
+      "back": 3.91,
+      "prong": 2.11,
+      "prongTop": -7.79,
+      "cord": 7.55,
+      "bend": 1.98,
+      "turn": 1.95,
+      "line": 1.46
+    },
+    "distance": 8.1388,
+    "steps": 97,
+    "differ": 204,
+    "searches": [
+      [1.115, 4.25, -3.901, -0.814, 3.906, 2.125, -7.801, 7.526, 1.975, 1.941, 1.488],
+      [1.108, 4.246, -3.904, -0.802, 3.908, 2.12, -7.801, 7.526, 1.975, 1.946, 1.472],
+      [1.106, 4.248, -3.904, -0.789, 3.898, 2.122, -7.8, 7.527, 1.974, 1.944, 1.472]
+    ],
+    "from": [
+      "extra/home/auth-provider, 15px at 1x",
+      "extra/home/auth-provider@dark, 15px at 1x",
+      "extra/fidelity/auth-provider/mixed, 15px at 1x",
+      "extra/fidelity/auth-provider/mixed@dark, 15px at 1x",
+      "extra/home/auth-provider, 15px at 2x",
+      "extra/home/auth-provider@dark, 15px at 2x",
+      "extra/fidelity/auth-provider/mixed, 15px at 2x",
+      "extra/fidelity/auth-provider/mixed@dark, 15px at 2x"
+    ],
+    "most": {
+      "extra/home/auth-provider, 15px at 1x": {
+        "differ": 56,
+        "scored": 2
+      },
+      "extra/home/auth-provider@dark, 15px at 1x": {
+        "differ": 59,
+        "scored": 3
+      },
+      "extra/fidelity/auth-provider/mixed, 15px at 1x": {
+        "differ": 56,
+        "scored": 2
+      },
+      "extra/fidelity/auth-provider/mixed@dark, 15px at 1x": {
+        "differ": 59,
+        "scored": 3
+      }
+    }
+  },
+  "trash": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "note": "The numbers found for the card's trash can had been seen before this was written.",
+    "numbers": {
+      "handleHalf": 2.75,
+      "handle": 1.76,
+      "handleRadius": 1.5,
+      "lidHalf": 7.25,
+      "lid": 4.27,
+      "lidBottom": 7.29,
+      "lidRadius": 1.5,
+      "half": 5.75,
+      "bottom": 17.79,
+      "radius": 1.5,
+      "bars": 1.75,
+      "barTop": 10.31,
+      "barBottom": 14.76,
+      "line": 1.5
+    },
+    "distance": 0.0005,
+    "steps": 1.7,
+    "differ": 0,
+    "searches": [
+      [
+        2.751, 1.763, 1.513, 7.251, 4.267, 7.277, 1.515, 5.751, 17.786, 1.507, 1.75, 10.294, 14.776,
+        1.503
+      ],
+      [
+        2.748, 1.754, 1.513, 7.251, 4.26, 7.284, 1.51, 5.75, 17.786, 1.511, 1.752, 10.29, 14.787,
+        1.5
+      ],
+      [
+        2.754, 1.764, 1.51, 7.249, 4.257, 7.283, 1.52, 5.75, 17.794, 1.51, 1.751, 10.312, 14.788,
+        1.501
+      ]
+    ],
+    "from": [
+      "extra/fidelity/icon-button/mixed, 20px at 1x",
+      "extra/fidelity/icon-button/mixed@dark, 20px at 1x",
+      "catalog/agents/message-feedback, 20px at 1x",
+      "catalog/agents/message-feedback@dark, 20px at 1x",
+      "extra/fidelity/rich-text-workflow-mention/default, 15px at 1x",
+      "extra/fidelity/rich-text-workflow-mention/default@dark, 15px at 1x",
+      "extra/fidelity/icon-button/mixed, 20px at 2x",
+      "extra/fidelity/icon-button/mixed@dark, 20px at 2x",
+      "catalog/agents/message-feedback, 20px at 2x",
+      "catalog/agents/message-feedback@dark, 20px at 2x",
+      "extra/fidelity/rich-text-workflow-mention/default, 15px at 2x",
+      "extra/fidelity/rich-text-workflow-mention/default@dark, 15px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/icon-button/mixed, 20px at 1x": {
+        "differ": 32,
+        "scored": 0
+      },
+      "extra/fidelity/icon-button/mixed@dark, 20px at 1x": {
+        "differ": 32,
+        "scored": 0
+      },
+      "catalog/agents/message-feedback, 20px at 1x": {
+        "differ": 32,
+        "scored": 0
+      },
+      "catalog/agents/message-feedback@dark, 20px at 1x": {
+        "differ": 32,
+        "scored": 0
+      },
+      "extra/fidelity/rich-text-workflow-mention/default, 15px at 1x": {
+        "differ": 21,
+        "scored": 0
+      },
+      "extra/fidelity/rich-text-workflow-mention/default@dark, 15px at 1x": {
+        "differ": 23,
+        "scored": 0
+      }
+    }
   }
 }

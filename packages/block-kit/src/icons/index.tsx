@@ -87,15 +87,15 @@ export function SearchIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
-/** A trash can: a handle, a lid and a body with two slats. Our own drawing, tuned against Slack's. */
+/**
+ * A trash can: a handle, a lid and a body with two slats. Our own drawing, fitted to Slack's pixels
+ * (`tools/visual/src/iconFit`), as is the one in a card (`slackIcons.tsx`), which has numbers of its own.
+ */
 export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-        <path d="M7.57 4.04V1.86H12.43V4.04" />
-        <rect x="2.79" y="4.37" width="14.42" height="3" rx="0.87" />
-        <path d="M4.25 7.37V16.35A1.45 1.45 0 0 0 5.7 17.8H14.3A1.45 1.45 0 0 0 15.75 16.35V7.37" />
-        <path d="M8.25 10.33V14.8M11.75 10.33V14.8" strokeLinecap="round" />
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7.25 4.27V3.26A1.5 1.5 0 0 1 8.75 1.76H11.25A1.5 1.5 0 0 1 12.75 3.26V4.27M2.75 7.29V5.77A1.5 1.5 0 0 1 4.25 4.27H15.75A1.5 1.5 0 0 1 17.25 5.77V7.29ZM4.25 7.29V16.29A1.5 1.5 0 0 0 5.75 17.79H14.25A1.5 1.5 0 0 0 15.75 16.29V7.29M8.25 10.31V14.76M11.75 10.31V14.76" />
       </g>
     </svg>
   );
@@ -605,15 +605,15 @@ export function WarningIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * A plug on the diagonal, on the button that disconnects an account: two prongs, a round-backed body
- * and a cord. Our own drawing, tuned against Slack's.
+ * and a cord. Our own drawing, fitted to Slack's pixels (`tools/visual/src/iconFit`).
  */
 export function PlugIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <g stroke="currentColor" strokeWidth="1.46" strokeLinecap="round" strokeLinejoin="round">
         <path
-          d="M-2.1 0V-3.9M2.1 0V-3.9M-4.25 0H4.25V2.75A4.25 4.25 0 0 1-4.25 2.75ZM0 7V11.3A2.2 2.2 0 0 1-2.2 13.5H-2.4"
-          transform="translate(13.5 8) rotate(45)"
+          d="M-1.03 -7.79V-3.94M3.19 -7.79V-3.94M-3.18 -3.94H5.34V-0.81A4.26 3.91 0 0 1 -3.18 -0.81ZM1.08 3.1V7.55A1.98 1.98 0 0 1 -1.633 9.3893"
+          transform="translate(10 10) rotate(45)"
         />
       </g>
     </svg>
