@@ -86,8 +86,3 @@ export const DRAWN: Record<string, Drawn> = {
   "card-help": inCard("help"),
   "card-sparkle": inCard("sparkle"),
 };
-
-/** The card's own drawing of some of them, which its recordings are compared with. */
-export const IN_CARD: Record<string, Drawn> = {
-  copy: inCard("copy"),
-};

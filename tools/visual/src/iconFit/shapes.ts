@@ -98,6 +98,9 @@ const caret = ({ ends, point, half, line }: Record<string, number>) =>
     line!,
   );
 
+const download = ({ middle, top, point, half, arms, base, baseHalf }: Record<string, number>) =>
+  `M${n(middle!)} ${n(top!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}M${n(middle! - baseHalf!)} ${n(base!)}H${n(middle! + baseHalf!)}`;
+
 const ICONS: Record<string, Shape> = {
   /**
    * The arrow of a select, date or time field: a line through three points with round ends and a round
@@ -161,8 +164,7 @@ const ICONS: Record<string, Shape> = {
       baseHalf: [1, 8],
       line: [0.5, 3],
     },
-    draw: ({ middle, top, point, half, arms, base, baseHalf, line }) =>
-      `<path d="M${n(middle!)} ${n(top!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}M${n(middle! - baseHalf!)} ${n(base!)}H${n(middle! + baseHalf!)}" ${round(line!)}></path>`,
+    draw: (numbers) => `<path d="${download(numbers)}" ${round(numbers.line!)}></path>`,
     recordings: [
       { reference: "catalog/data-visualization/area-multi-series@menu", selector: qa("download") },
       { reference: "catalog/table/basic-data-table@menu+mobile", selector: qa("download") },
@@ -291,10 +293,10 @@ const ICONS: Record<string, Shape> = {
       // The diagonal swaps right and up.
       const [right, bottom, openY] = [cx + cy - y, cx + cy - x, cx + cy - v.open!];
       const arc = `A${n(r)} ${n(r)} 0 0 0`;
-      return (
-        `<g stroke="currentColor" stroke-width="${n(v.line!)}" stroke-linejoin="round" stroke-linecap="round">` +
+      return outline(
         `<path d="M${n(v.open!)} ${n(y)}H${n(x + r)}${arc} ${n(x)} ${n(y + r)}V${n(bottom - r)}${arc} ${n(x + r)} ${n(bottom)}H${n(right - r)}${arc} ${n(right)} ${n(bottom - r)}V${n(openY)}"></path>` +
-        `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx)} ${n(cy)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path></g>`
+          `<path d="M${n(cx - v.arm!)} ${n(cy)}H${n(cx)}V${n(cy + v.arm!)}M${n(cx)} ${n(cy)}L${n(cx - v.shaft!)} ${n(cy + v.shaft!)}"></path>`,
+        v.line!,
       );
     },
     recordings: [
@@ -663,7 +665,12 @@ const ICONS: Record<string, Shape> = {
 
 export const SHAPES: Record<string, Shape> = {
   ...ICONS,
-  // The card's 24px ones: with the numbers of the others, more pixels differ or sharp screens are off.
-  "card-download": { ...ICONS.download!, recordings: inCard("download") },
+  // The card's 24px ones have numbers of their own. With those of the others, the edges of the download
+  // icon are off on sharp screens, and more pixels of the new-window icon differ.
+  "card-download": {
+    ...ICONS.download!,
+    draw: (numbers) => outline(`<path d="${download(numbers)}"></path>`, numbers.line!),
+    recordings: inCard("download"),
+  },
   "card-new-window": { ...ICONS["new-window"]!, recordings: inCard("new-window") },
 };

@@ -353,15 +353,19 @@ export function DownloadIcon(props: SVGProps<SVGSVGElement>) {
 }
 /**
  * Two stacked rounded squares: the front one whole, the back one showing its left and bottom
- * edges. Our own drawing, fitted to Slack's pixels (`tools/visual/src/iconFit`).
+ * edges. Our own drawing, fitted to Slack's pixels (`tools/visual/src/iconFit`). A card's `copy` and
+ * `clipboard` icons are the same one.
  */
+export const COPY_SHEETS = (
+  <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+    <rect x="6.25" y="2.26" width="11.5" height="11.5" rx="1.5" />
+    <path d="M4 6.16A1.75 1.75 0 0 0 2.25 7.91V16.3A1.46 1.46 0 0 0 3.71 17.76H12.1A1.75 1.75 0 0 0 13.85 16.01" />
+  </g>
+);
 export function CopyIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-        <rect x="6.25" y="2.26" width="11.5" height="11.5" rx="1.5" />
-        <path d="M4 6.16A1.75 1.75 0 0 0 2.25 7.91V16.3A1.46 1.46 0 0 0 3.71 17.76H12.1A1.75 1.75 0 0 0 13.85 16.01" />
-      </g>
+      {COPY_SHEETS}
     </svg>
   );
 }
@@ -454,7 +458,7 @@ export function CheckboxIcon({ checked }: { checked: boolean }) {
 export function NewWindowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true" {...props}>
-      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M8.25 4.76H5.75A3 3 0 0 0 2.75 7.76V14.26A3 3 0 0 0 5.75 17.26H12.25A3 3 0 0 0 15.25 14.26V11.76" />
         <path d="M12.75 2.76H17.25V7.26M17.25 2.76L8.74 11.27" />
       </g>
