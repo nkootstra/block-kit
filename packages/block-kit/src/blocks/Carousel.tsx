@@ -1,16 +1,10 @@
-import { useState, version } from "react";
-import type { CSSProperties, HTMLAttributes } from "react";
+import { type CSSProperties, useState } from "react";
 import { CaretIcon } from "../data/icons";
 import { asString, objectsIn } from "../payloadValues";
 import type { BlockProps, Json } from "../types";
 import { Card } from "./Card";
+import { inertProp } from "../inertProp";
 import { inlineStyle } from "../inlineStyle";
-
-/**
- * `inert` as the installed React takes it: a boolean from 19, which treats an empty string as off,
- * and the empty string before it, which warns about a boolean on an attribute it doesn't know.
- */
-const INERT = (Number.parseInt(version, 10) >= 19 ? true : "") as unknown as undefined;
 
 /**
  * Slack's carousel: one card at a time, with a Previous and a Next slide button either side of it.
@@ -58,7 +52,7 @@ export function Carousel({ block }: BlockProps) {
                   aria-roledescription="slide"
                   aria-label={`${i + 1} of ${elements.length}`}
                   data-offset={offset === 0 ? undefined : offset}
-                  {...(offset !== 0 ? ({ inert: INERT } as HTMLAttributes<HTMLDivElement>) : {})}
+                  {...inertProp(offset !== 0)}
                   {...inlineStyle({ "--sbk-slide-offset": offset } as CSSProperties)}
                 >
                   <Card

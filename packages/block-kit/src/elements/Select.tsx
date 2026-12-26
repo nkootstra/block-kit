@@ -935,15 +935,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               setItems(openedWith.current);
               closeDialog();
             }}
-            onConfirm={async (selected) => {
+            confirm={element.confirm}
+            onConfirm={(selected) => {
               closeDialog();
-              // Slack starts this one on the deny button (`extra/actions/multi-confirm@side-yes`), and
-              // a confirm dialog that opens from anywhere else on the dialog itself.
-              if (!(await ask({ focusDeny: true }))) {
-                setItems(openedWith.current);
-                return;
-              }
-              await commit(selected.map(toItem));
+              void commit(selected.map(toItem));
             }}
           />
         )}
@@ -1053,6 +1048,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 {...disabled}
                 className="sbk-select__input"
                 onKeyDown={(e) => {
+                  // On its closed list Slack's ArrowUp does nothing, where a single select's opens it
+                  // (contexts/multi_static_select/modal-input@arrow-up).
+                  if (e.key === "ArrowUp" && !open) return;
                   if (!chipKey(e)) combo.onKeyDown(e);
                 }}
                 onChange={(e) => {
