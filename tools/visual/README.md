@@ -174,12 +174,9 @@ that no such character stands beside. A local run on a Mac gets no rule and draw
 device pixel to a CSS pixel Apple's emoji is 3 to 4 px wider at 15px than the references have it, so
 `extra/fidelity/data-table/typed-emoji` and `extra/fidelity/text-object/emoji-false` differ there.
 
-The photo in `extra/fidelity/text-object/emoji-in-blocks` differs by about 2,500 pixels on desktop,
-because our box for it is 1/64px taller. Slack reserves a photo's height with a percentage padding,
-which Chromium lays out as 287.984px for this one; ours takes its height from the image, 288px. The
-photo starts on half a pixel there, so its bottom edge rounds to another pixel and the whole photo is
-scaled to a height one pixel different. With Slack's height every pixel of the photo is equal. We
-leave it: matching it takes an extra layout after every image loads, for a difference nobody can see.
+`extra/fidelity/text-object/emoji-in-blocks` differs by 5 pixels in light and 21 in dark, all of them
+in its emoji: Slack's emoji files are 44px wide and ours 64px, so the two are scaled down to a line
+of text differently. Its photo is equal, now that ours has exactly the size Slack gives an image.
 
 CI keeps `fixtures/visual-baseline.linux.json` itself (`.github/workflows/visual.yml` says how).
 `visual-baseline.darwin.json` is for local runs only; keep it current with
