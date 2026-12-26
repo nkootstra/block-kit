@@ -433,5 +433,440 @@
         "scored": 0
       }
     }
+  },
+  "card-info": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "radius": 8.25,
+      "dot": 6,
+      "dotRadius": 0.98,
+      "top": 9.25,
+      "bottom": 14.22,
+      "line": 1.5
+    },
+    "distance": 0.6013,
+    "steps": 33.7,
+    "differ": 43,
+    "searches": [
+      [8.242, 6.004, 0.982, 9.277, 14.266, 1.493],
+      [8.241, 6.028, 0.98, 9.33, 14.239, 1.495],
+      [8.241, 6.023, 0.971, 9.335, 14.244, 1.494]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 19,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 24,
+        "scored": 0
+      }
+    }
+  },
+  "card-email": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "half": 7.75,
+      "top": 3.24,
+      "bottom": 16.74,
+      "radius": 2.02,
+      "flapHalf": 4.75,
+      "flap": 6.78,
+      "point": 11.25,
+      "line": 1.5
+    },
+    "distance": 0.492,
+    "steps": 36.3,
+    "differ": 35,
+    "searches": [
+      [7.752, 3.246, 16.748, 2.014, 4.744, 6.779, 11.256, 1.506],
+      [7.753, 3.234, 16.76, 2.024, 4.737, 6.753, 11.234, 1.499],
+      [7.751, 3.233, 16.75, 2.023, 4.751, 6.768, 11.255, 1.504]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 19,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 20,
+        "scored": 0
+      }
+    }
+  },
+  "card-refine": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "first": 6.25,
+      "firstHalf": 6.25,
+      "second": 10.24,
+      "secondHalf": 4.25,
+      "third": 14.24,
+      "thirdHalf": 2.25,
+      "line": 1.5
+    },
+    "distance": 0.0007,
+    "steps": 3,
+    "differ": 0,
+    "searches": [
+      [6.249, 6.25, 10.251, 4.251, 14.262, 2.251, 1.498],
+      [6.251, 6.249, 10.251, 4.249, 14.263, 2.247, 1.503],
+      [6.26, 6.253, 10.251, 4.252, 14.263, 2.254, 1.493]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 0,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 0,
+        "scored": 0
+      }
+    }
+  },
+  "card-caret-left": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "ends": 11.51,
+      "point": 7.74,
+      "half": 3.75,
+      "line": 1.49
+    },
+    "distance": 0.0677,
+    "steps": 22,
+    "differ": 16,
+    "searches": [
+      [11.509, 7.748, 3.75, 1.499],
+      [11.512, 7.744, 3.757, 1.492],
+      [11.508, 7.746, 3.748, 1.499]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 10,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 10,
+        "scored": 0
+      }
+    }
+  },
+  "card-caret-right": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "ends": 8.25,
+      "point": 12,
+      "half": 3.75,
+      "line": 1.5
+    },
+    "distance": 0.0712,
+    "steps": 20.7,
+    "differ": 22,
+    "searches": [
+      [8.252, 12, 3.746, 1.52],
+      [8.251, 12.006, 3.757, 1.506],
+      [8.249, 12.001, 3.754, 1.5]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 9,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 13,
+        "scored": 0
+      }
+    }
+  },
+  "card-screen": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "half": 7.75,
+      "top": 3.01,
+      "bottom": 13.47,
+      "radius": 1,
+      "foot": 17,
+      "footHalf": 5,
+      "line": 1.5
+    },
+    "distance": 0.1854,
+    "steps": 38,
+    "differ": 9,
+    "searches": [
+      [7.75, 3.032, 13.489, 1.01, 16.985, 5.002, 1.494],
+      [7.75, 3.039, 13.487, 0.986, 17.002, 5.001, 1.497],
+      [7.751, 3.045, 13.494, 1.003, 16.993, 5.001, 1.496]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 6,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 7,
+        "scored": 0
+      }
+    }
+  },
+  "card-refresh": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "startX": 2.92,
+      "startY": 6.74,
+      "radius": 8.41,
+      "cornerX": 17.75,
+      "cornerY": 6.72,
+      "armX": 4.51,
+      "armY": 4.51,
+      "line": 1.49
+    },
+    "distance": 70.0811,
+    "steps": 218.3,
+    "differ": 195,
+    "searches": [
+      [2.793, 6.75, 8.465, 17.658, 6.776, 4.382, 4.52, 1.548],
+      [2.792, 6.75, 8.465, 17.657, 6.777, 4.373, 4.502, 1.548],
+      [2.797, 6.746, 8.461, 17.656, 6.776, 4.375, 4.509, 1.543]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 97,
+        "scored": 1
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 98,
+        "scored": 0
+      }
+    }
+  },
+  "card-trash": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "handleHalf": 2.75,
+      "handle": 1.75,
+      "handleRadius": 1.5,
+      "lidHalf": 7.25,
+      "lid": 4.24,
+      "lidBottom": 7.26,
+      "lidRadius": 1.51,
+      "half": 5.75,
+      "bottom": 17.77,
+      "radius": 1.52,
+      "bars": 1.75,
+      "barTop": 10.24,
+      "barBottom": 14.76,
+      "line": 1.5
+    },
+    "distance": 0.0944,
+    "steps": 29.3,
+    "differ": 2,
+    "searches": [
+      [
+        2.749, 1.772, 1.486, 7.251, 4.261, 7.252, 1.502, 5.749, 17.75, 1.493, 1.751, 10.249, 14.753,
+        1.497
+      ],
+      [
+        2.75, 1.752, 1.496, 7.25, 4.265, 7.251, 1.495, 5.748, 17.758, 1.484, 1.751, 10.242, 14.763,
+        1.499
+      ],
+      [
+        2.75, 1.762, 1.484, 7.25, 4.286, 7.248, 1.493, 5.749, 17.75, 1.497, 1.751, 10.249, 14.757,
+        1.498
+      ]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 13,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 15,
+        "scored": 0
+      }
+    }
+  },
+  "card-help": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "radius": 8.25,
+      "middle": 10.05,
+      "hook": 8.52,
+      "hookRadius": 2.38,
+      "turn": 0.77,
+      "bend": 10.43,
+      "stem": 10.58,
+      "stemEnd": 12.01,
+      "dot": 13.98,
+      "dotRadius": 1.01,
+      "line": 1.5
+    },
+    "distance": 6.3709,
+    "steps": 181.3,
+    "differ": 94,
+    "searches": [
+      [8.249, 10.073, 8.482, 2.353, 0.918, 10.35, 10.636, 12.021, 13.981, 0.975, 1.474],
+      [8.25, 10.073, 8.482, 2.353, 0.918, 10.345, 10.615, 12.005, 13.981, 0.975, 1.473],
+      [8.244, 10.081, 8.475, 2.34, 0.885, 10.4, 10.57, 12.013, 13.984, 0.985, 1.487]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons-more, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons-more, 24px at 2x",
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons-more, 24px at 1x": {
+        "differ": 46,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons-more@dark, 24px at 1x": {
+        "differ": 49,
+        "scored": 0
+      }
+    }
+  },
+  "card-bot": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "half": 6.75,
+      "top": 5.74,
+      "bottom": 17.78,
+      "radius": 2.01,
+      "tip": 2.55,
+      "tipRadius": 1.42,
+      "eyes": 1.99,
+      "eye": 9.99,
+      "eyeRadius": 1,
+      "mouthHalf": 3.08,
+      "mouth": 12.48,
+      "mouthCorner": 0,
+      "line": 1.51
+    },
+    "distance": 2.8639,
+    "steps": 64.3,
+    "differ": 78,
+    "searches": [
+      [6.748, 5.723, 17.763, 2.026, 2.55, 1.454, 2.004, 10.003, 0.997, 2.997, 12.451, 0.219, 1.502],
+      [6.749, 5.726, 17.766, 2.025, 2.549, 1.453, 2.002, 9.999, 1, 2.997, 12.451, 0.22, 1.503],
+      [6.749, 5.726, 17.764, 2.027, 2.548, 1.453, 2.002, 9.997, 0.999, 2.997, 12.451, 0.22, 1.503]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 45,
+        "scored": 0
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 48,
+        "scored": 0
+      }
+    }
+  },
+  "card-sparkle": {
+    "known": ["its construction", "that its numbers were equal or close to Slack's"],
+    "numbers": {
+      "x": 13,
+      "y": 10,
+      "tall": 7.79,
+      "wide": 5.26,
+      "nearTip": 0.51,
+      "downTip": 2.96,
+      "nearSide": 1.46,
+      "inSide": 4.67,
+      "firstX": 4,
+      "firstY": 5.48,
+      "secondX": 6.5,
+      "secondY": 15.49,
+      "small": 1.97,
+      "waist": 0.17,
+      "smallLine": 1.04,
+      "line": 1.54
+    },
+    "distance": 3.7689,
+    "steps": 55.3,
+    "differ": 163,
+    "searches": [
+      [
+        12.998, 10.02, 7.814, 5.22, 0.526, 2.935, 1.486, 4.644, 4.001, 5.507, 6.497, 15.506, 1.932,
+        0.202, 1.114, 1.493
+      ],
+      [
+        12.997, 10.022, 7.814, 5.218, 0.525, 2.941, 1.478, 4.644, 4.002, 5.503, 6.507, 15.505, 1.93,
+        0.21, 1.105, 1.493
+      ],
+      [
+        12.998, 10.019, 7.816, 5.22, 0.526, 2.935, 1.481, 4.647, 3.999, 5.502, 6.5, 15.504, 1.932,
+        0.205, 1.107, 1.495
+      ]
+    ],
+    "from": [
+      "extra/fidelity/card/slack-icons, 24px at 1x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x",
+      "extra/fidelity/card/slack-icons, 24px at 2x",
+      "extra/fidelity/card/slack-icons@dark, 24px at 2x"
+    ],
+    "most": {
+      "extra/fidelity/card/slack-icons, 24px at 1x": {
+        "differ": 110,
+        "scored": 1
+      },
+      "extra/fidelity/card/slack-icons@dark, 24px at 1x": {
+        "differ": 109,
+        "scored": 2
+      }
+    }
   }
 }
