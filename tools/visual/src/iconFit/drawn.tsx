@@ -9,6 +9,8 @@ import {
   CopyIcon,
   DownloadIcon,
   NewWindowIcon,
+  PlugIcon,
+  TrashIcon,
   WarningIcon,
 } from "../../../../packages/block-kit/src/icons";
 
@@ -76,6 +78,8 @@ export const DRAWN: Record<string, Drawn> = {
   "expand-diagonal": drawn(<ExpandDiagonalIcon />),
   "card-download": inCard("download"),
   "card-new-window": inCard("new-window"),
+  plug: drawn(<PlugIcon />),
+  trash: drawn(<TrashIcon />),
   "card-email": inCard("email"),
   "card-info": inCard("info"),
   "card-refine": inCard("refine"),

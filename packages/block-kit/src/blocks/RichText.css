@@ -466,12 +466,14 @@
 }
 
 /* On an ordinary screen the trash can's own line of 1.5 would be 0.9px here, and a browser paints a
-   line under one device pixel too light. This is 1px. On a sharper screen the line is thick enough,
-   and a thicker one would close the gap in the lid
+   line under one device pixel too light. This is 1px, moved down so that the lid's upper line covers
+   one row of pixels, as Slack's does. On a sharper screen the line is thick enough, and a thicker one
+   would close the gap in the lid
    (extra/fidelity/rich-text-citation/known-types@hover-link-2). */
 @media (max-resolution: 1dppx) {
   .sbk-rich-text__citation-contents--message > svg > g {
     stroke-width: 1.67;
+    transform: translateY(0.055px);
   }
 }
 
