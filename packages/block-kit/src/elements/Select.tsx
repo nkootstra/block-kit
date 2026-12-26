@@ -1048,6 +1048,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 {...disabled}
                 className="sbk-select__input"
                 onKeyDown={(e) => {
+                  // On its closed list Slack's ArrowUp does nothing, where a single select's opens it
+                  // (contexts/multi_static_select/modal-input@arrow-up).
+                  if (e.key === "ArrowUp" && !open) return;
                   if (!chipKey(e)) combo.onKeyDown(e);
                 }}
                 onChange={(e) => {
