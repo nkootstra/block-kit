@@ -808,7 +808,15 @@ inEachEngine((engine, harness) => {
     describe("asking its confirm", () => {
       const QUESTION = ".sbk-select-dialog__question";
       const FRAME = ".sbk-select-dialog__question-frame";
-      const openDialog = async (reducedMotion: boolean) => {
+      type Size = { width: number; height: number };
+      const openDialog = async (
+        reducedMotion: boolean,
+        {
+          long = false,
+          text,
+          ...options
+        }: { long?: boolean; text?: object; viewport?: Size; touch?: boolean } = {},
+      ) => {
         const page = await harness.open(
           {
             blocks: [
@@ -821,8 +829,12 @@ inEachEngine((engine, harness) => {
                   options: [option("Alpha")],
                   initial_options: [option("Alpha")],
                   confirm: {
-                    title: plain("Change it?"),
-                    text: plain("People will see this."),
+                    title: plain(
+                      long ? "Change the stage of this? ".repeat(4).trim() : "Change it?",
+                    ),
+                    text:
+                      text ??
+                      plain(long ? "People see this. ".repeat(18).trim() : "People will see this."),
                     confirm: plain("Yes, change it"),
                     deny: plain("Keep it"),
                   },
@@ -830,7 +842,7 @@ inEachEngine((engine, harness) => {
               },
             ],
           },
-          { reducedMotion },
+          { reducedMotion, ...options },
         );
         await page.click(".sbk-section__accessory .sbk-select__control");
         await settle(page);
@@ -881,6 +893,154 @@ inEachEngine((engine, harness) => {
           expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
         });
       }
+
+      it("keeps the picks after a double click on the deny button, which lies over Cancel", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await page.waitForTimeout(400);
+        const box = (await page.locator(`${QUESTION} .sbk-confirm__button--deny`).boundingBox())!;
+        await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2, { delay: 30 });
+        await settle(page);
+        expect(await isAsking(page)).toBe(0);
+        expect(await page.locator(".sbk-select-dialog .sbk-select__chip").count()).toBe(1);
+        // A later press counts.
+        await page.waitForTimeout(400);
+        await page.click(".sbk-select-dialog__footer .sbk-modal__button--secondary");
+        expect(await page.locator(".sbk-select-dialog").count()).toBe(0);
+      });
+
+      it("takes a tap after its first moments, also as one of a series on the same spot", async () => {
+        const page = await openDialog(true, { touch: true });
+        const box = (await page.locator(CONFIRM).boundingBox())!;
+        const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+        await page.touchscreen.tap(...at);
+        await becomes(() => isAsking(page), 1);
+        await page.waitForTimeout(320);
+        await page.touchscreen.tap(...at);
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+      });
+
+      // extra/actions/multi-confirm-long@side-asks: above its dialog, without a limit. The small
+      // window is ours: nothing recorded shows one.
+      for (const [name, viewport, fits] of [
+        ["stands above its dialog where it fits the window", { width: 800, height: 700 }, true],
+        ["scrolls its text in a window it doesn't fit", { width: 320, height: 340 }, false],
+      ] as const) {
+        it(name, async () => {
+          const page = await openDialog(true, { long: true, viewport });
+          await page.click(CONFIRM);
+          await settle(page);
+          const seen = await page.evaluate((question) => {
+            const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+            const text = document.querySelector<HTMLElement>(`${question}-text`)!;
+            return {
+              above: rect(question).top < rect(".sbk-select-dialog").top,
+              inside:
+                rect(`${question}-title`).top >= 0 &&
+                rect(`${question} .sbk-confirm__actions`).bottom <= innerHeight,
+              titleWhole: rect(`${question}-title`).bottom <= rect(`${question}-text`).top,
+              textShows: text.clientHeight > 20,
+              scrolls: text.scrollHeight > text.clientHeight,
+            };
+          }, QUESTION);
+          expect(seen).toEqual({
+            above: true,
+            inside: true,
+            titleWhole: true,
+            textShows: true,
+            scrolls: !fits,
+          });
+          if (fits) return;
+          // By keyboard: Shift+Tab goes from the deny button to the text.
+          await page.keyboard.press("Shift+Tab");
+          await page.keyboard.press("End");
+          await becomes(
+            () => page.locator(`${QUESTION}-text`).evaluate((el) => el.scrollTop > 0),
+            true,
+          );
+        });
+      }
+
+      it("lets the keyboard reach its text while the window is too small for it", async () => {
+        const page = await openDialog(true, { long: true, viewport: { width: 800, height: 700 } });
+        await page.click(CONFIRM);
+        await settle(page);
+        const stop = () => page.locator(`${QUESTION}-text`).getAttribute("tabindex");
+        expect(await stop()).toBe("-1");
+        await page.setViewportSize({ width: 320, height: 340 });
+        await becomes(stop, "0");
+        await page.setViewportSize({ width: 800, height: 700 });
+        await becomes(stop, "-1");
+      });
+
+      it("keeps the focus on its text when the window grows, so that Escape still closes", async () => {
+        const page = await openDialog(true, { long: true, viewport: { width: 320, height: 340 } });
+        await page.click(CONFIRM);
+        await settle(page);
+        const text = page.locator(`${QUESTION}-text`);
+        const scrolls = () => text.evaluate((el) => el.scrollHeight > el.clientHeight);
+        const focused = () => text.evaluate((el) => el === document.activeElement);
+        await page.keyboard.press("Shift+Tab");
+        expect([await scrolls(), await focused()]).toEqual([true, true]);
+        await page.setViewportSize({ width: 800, height: 700 });
+        await becomes(scrolls, false);
+        await settle(page);
+        expect(await focused()).toBe(true);
+        await page.keyboard.press("Escape");
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+      });
+
+      it("is answered a second after it appears by a click of a series that began before", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await becomes(() => isAsking(page), 1);
+        await page.waitForTimeout(1050);
+        const yes = (await page.getByRole("button", { name: "Yes, change it" }).boundingBox())!;
+        await page.mouse.move(yes.x + yes.width / 2, yes.y + yes.height / 2);
+        // The second click of one series, as someone's long double-click time makes it.
+        await page.mouse.down({ clickCount: 2 });
+        await page.mouse.up({ clickCount: 2 });
+        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+      });
+
+      // The scrolling text clips what stands outside its box.
+      it("leaves room for the focus ring of a link at the edge of its text", async () => {
+        const page = await openDialog(true, {
+          text: { type: "mrkdwn", text: "<https://example.com|Read this> first." },
+        });
+        await page.click(CONFIRM);
+        await settle(page);
+        const room = await page.evaluate((question) => {
+          const text = document.querySelector(`${question}-text`)!.getBoundingClientRect();
+          const link = document.querySelector(`${question}-text a`)!.getBoundingClientRect();
+          return Math.min(link.left - text.left, link.top - text.top, text.bottom - link.bottom);
+        }, QUESTION);
+        // --sbk-focus-shadow reaches 5px out.
+        expect(room).toBeGreaterThanOrEqual(5);
+      });
+
+      it("counts both clicks of a double click that begins after it went", async () => {
+        const page = await openDialog(true);
+        await page.click(CONFIRM);
+        await page.waitForTimeout(400);
+        await page.click(`${QUESTION} .sbk-confirm__button--deny`);
+        await page.waitForTimeout(400);
+        const clicks = await page.evaluate((title) => {
+          const seen: number[] = [];
+          document.querySelector(title)!.addEventListener("click", (e) => {
+            seen.push((e as MouseEvent).detail);
+          });
+          Object.assign(window, { seen });
+          return seen.length;
+        }, ".sbk-select-dialog__footer");
+        expect(clicks).toBe(0);
+        // Beside the buttons, so that nothing closes.
+        const footer = (await page.locator(".sbk-select-dialog__footer").boundingBox())!;
+        await page.mouse.dblclick(footer.x + 6, footer.y + footer.height / 2);
+        expect(await page.evaluate(() => (window as unknown as { seen: number[] }).seen)).toEqual([
+          1, 2,
+        ]);
+      });
 
       it("isn't answered by a click in its first moments that counts as a new one", async () => {
         const page = await openDialog(true);
