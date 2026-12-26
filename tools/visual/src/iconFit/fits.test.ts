@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { PNG } from "pngjs";
-import { DOWN, DRAWN } from "./drawn";
+import { DOWN, downIn, DRAWN } from "./drawn";
 import { inPicture, limitsFor } from "./fit";
 import fits from "./fits.json";
 import { SHAPES } from "./shapes";
@@ -56,7 +56,10 @@ describe("fitted icons", () => {
     expect(DRAWN[name]).toEqual({ units, content });
   });
 
-  it("are moved down by the numbers of their record", () => {
+  it("are moved down by the numbers of their record", async () => {
     expect(fits.clock.numbers).toMatchObject(DOWN.clock!);
+    // A modal's time field has the 15px clock too.
+    const medium = ".sbk-timepicker--medium .sbk-timepicker__icon";
+    expect(await downIn("TimePicker.css", medium)).toBe(fits.clock.numbers.down15);
   });
 });

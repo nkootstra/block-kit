@@ -57,7 +57,7 @@ const [, smallLine] = /\.sbk-select__chevron > path \{\s*stroke-width: ([\d.]+);
   selectStyles,
 )!;
 /** How far down a stylesheet moves an icon. */
-async function downIn(css: string, selector: string) {
+export async function downIn(css: string, selector: string) {
   const styles = await Bun.file(
     join(import.meta.dir, "../../../../packages/block-kit/src/elements", css),
   ).text();

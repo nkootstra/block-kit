@@ -20,7 +20,7 @@ export interface Recording {
   down?: string;
   /**
    * Counts smoothed edges in the comparison's own score too. It skips them by the pixels around them,
-   * so an edge counts where a popup covers a part of the icon.
+   * so an edge counts where a popup's shadow makes those uneven.
    */
   edges?: boolean;
 }
@@ -736,7 +736,7 @@ const ICONS: Record<string, Shape> = {
   /** One arm of a star, from notch to notch around a round tip, turned to all five and made narrower. */
   "card-star": {
     known: ["its construction", "its numbers"],
-    note: "The construction was changed after a first fit and after our old numbers had been seen: the arms are narrower than they are long (narrow).",
+    note: "The construction was changed after a first fit and after our old numbers had been seen: the arms are narrower than they are long (narrow). The three searches end at different sides for the arm, because Slack's star isn't quite regular and this is one arm turned five times.",
     units: 20,
     numbers: {
       middle: [8, 13],
@@ -860,7 +860,7 @@ const ICONS: Record<string, Shape> = {
   /** A ring with two hands: a line through three points. */
   clock: {
     known: ["its construction", "its numbers"],
-    note: "What may be off in the comparison's own score counts smoothed edges here. Six pictures in which a popup covers a part of the clock, in dark, have one more pixel that differs.",
+    note: "What may be off in the comparison's own score counts smoothed edges here. Six pictures in which a popup's shadow falls on the clock, in dark, have one more pixel that differs.",
     units: 20,
     numbers: {
       x: [9, 11],
