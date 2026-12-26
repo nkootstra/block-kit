@@ -110,19 +110,6 @@
   transform: translateY(-0.05px);
 }
 
-.sbk-timepicker__value,
-.sbk-timepicker__placeholder {
-  flex: 1;
-  text-align: start;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.sbk-timepicker__placeholder {
-  color: var(--sbk-content-ter);
-}
-
 .sbk-timepicker__chevron {
   flex: 0 0 auto;
   width: 20px;
