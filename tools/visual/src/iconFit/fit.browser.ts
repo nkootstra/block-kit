@@ -55,6 +55,23 @@ describe("search", () => {
   });
 });
 
+describe("search, with numbers our icon doesn't take over", () => {
+  // Without a place of its own, the dot isn't drawn at all.
+  it("finds those as well", async () => {
+    const { radius, ...aside } = DOT.numbers;
+    const picture = await pictureOf(DOT.draw({ x: 7, y: 12, radius: 4 }), 2);
+    const { numbers } = await search(
+      browser,
+      { ...DOT, numbers: { radius: radius! }, aside },
+      [picture],
+      1,
+    );
+    expect(Math.abs(numbers.x! - 7)).toBeLessThan(0.02);
+    expect(Math.abs(numbers.y! - 12)).toBeLessThan(0.02);
+    expect(Math.abs(numbers.radius! - 4)).toBeLessThan(0.02);
+  });
+});
+
 describe("round", () => {
   it("ends at two decimals whose picture is the same", async () => {
     const picture = await pictureOf(DOT.draw({ x: 9.37, y: 11.24, radius: 4.15 }));
@@ -110,5 +127,16 @@ describe("record", () => {
       ["extra/fidelity/static-select/no-search@dark", 2, 13, "rgb(248, 248, 248)"],
     ]);
     expect(samples.map(({ pixels }) => pixels.length)).toEqual([26 * 26, 26 * 26]);
+  });
+
+  // The calendar is a character in a line of 36px. Its box alone starts 10.5px too high.
+  it("takes a character from the middle of its line, on the screen asked for", async () => {
+    const [light] = await record(browser, SHAPES["calendar-corner"]!.recordings);
+    const { scale, size, pixels } = light!;
+    expect([scale, size, pixels.length]).toEqual([8, 15, 120 * 120]);
+    const dark = pixels.flatMap((gray, i) => (gray < 128 ? [Math.floor(i / 120)] : []));
+    // The frame's upper and lower edge, in CSS pixels.
+    expect(Math.min(...dark) / 8).toBeCloseTo(1, 0);
+    expect(Math.max(...dark) / 8).toBeCloseTo(14, 0);
   });
 });

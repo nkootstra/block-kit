@@ -14,6 +14,8 @@ export interface Recording {
   leastScale?: number;
   /** Leaves out screens with more. */
   mostScale?: number;
+  /** Uses this many device pixels to a CSS pixel instead of those of our screens. */
+  scale?: number;
 }
 
 type Known = "its construction" | "its numbers" | "that its numbers were equal or close to Slack's";
@@ -30,6 +32,8 @@ export interface Shape {
   units: number;
   /** Each open number, with the lowest and highest value the search may start from and reach. */
   numbers: Record<string, [low: number, high: number]>;
+  /** Numbers the search needs to match the pictures, but that our icon doesn't take over. */
+  aside?: Record<string, [low: number, high: number]>;
   /** The drawing with these numbers, as the svg's content in `currentColor`. */
   draw(numbers: Record<string, number>): string;
   recordings: Recording[];
@@ -101,6 +105,21 @@ const caret = ({ ends, point, half, line }: Record<string, number>) =>
 const download = ({ middle, top, point, half, arms, base, baseHalf }: Record<string, number>) =>
   `M${n(middle!)} ${n(top!)}V${n(point!)}M${n(middle! - half!)} ${n(arms!)}L${n(middle!)} ${n(point!)}L${n(middle! + half!)} ${n(arms!)}M${n(middle! - baseHalf!)} ${n(base!)}H${n(middle! + baseHalf!)}`;
 
+/** The calendar's numbers that aren't fitted. */
+const CALENDAR = {
+  half: 6.18,
+  top: 1.43,
+  bottom: 13.73,
+  line: 1.11,
+  bar: 3.81,
+  barLine: 1.11,
+  column: 3,
+  firstRow: 6.89,
+  secondRow: 9.2,
+  thirdRow: 11.35,
+  dot: 0.72,
+};
+
 const ICONS: Record<string, Shape> = {
   /**
    * The arrow of a select, date or time field: a line through three points with round ends and a round
@@ -147,6 +166,55 @@ const ICONS: Record<string, Shape> = {
         reference: "extra/fidelity/static-select/no-search",
         selector: 'svg[data-qa="caret-down"]',
         mostScale: 1,
+      },
+    ],
+  },
+  /**
+   * Only the corners of the calendar's frame; the rest of it stays as it was. Slack's is a character of
+   * its icon font, which the browser puts on a whole pixel, so its place and the rest of the frame are
+   * searched for too, on a screen on which a corner has many pixels.
+   */
+  "calendar-corner": {
+    known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    units: 15,
+    numbers: { radius: [0, 5] },
+    aside: {
+      half: [4, 7.4],
+      top: [0, 4],
+      bottom: [11, 15],
+      line: [0.5, 2.5],
+      bar: [2, 7],
+      barLine: [0.4, 2.5],
+      column: [1.5, 5],
+      firstRow: [6, 8.2],
+      secondRow: [8.2, 10.4],
+      thirdRow: [10.4, 12.5],
+      dot: [0.3, 1.5],
+    },
+    draw: (numbers) => {
+      const v: typeof CALENDAR & { radius?: number } = { ...CALENDAR, ...numbers };
+      const [left, width] = [7.5 - v.half, 2 * v.half];
+      const rows = [v.firstRow, v.secondRow, v.thirdRow];
+      return (
+        `<rect x="${n(left)}" y="${n(v.top)}" width="${n(width)}" height="${n(v.bottom - v.top)}" rx="${n(v.radius!)}" stroke="currentColor" stroke-width="${n(v.line)}"></rect>` +
+        `<rect x="${n(left)}" y="${n(v.bar)}" width="${n(width)}" height="${n(v.barLine)}" fill="currentColor"></rect>` +
+        rows
+          .flatMap((y, row) =>
+            [-1, 0, 1]
+              .slice(row ? 0 : 1)
+              .map(
+                (column) =>
+                  `<circle cx="${n(7.5 + column * v.column)}" cy="${n(y)}" r="${n(v.dot)}" fill="currentColor"></circle>`,
+              ),
+          )
+          .join("")
+      );
+    },
+    recordings: [
+      {
+        reference: "extra/fidelity/datetimepicker/empty",
+        selector: "i.c-icon--calendar",
+        scale: 8,
       },
     ],
   },
@@ -399,6 +467,7 @@ const ICONS: Record<string, Shape> = {
   /** A circle around a dot and a line. */
   "card-info": {
     known: ["its construction", "that its numbers were equal or close to Slack's"],
+    note: "In the pictures of the comparison one more pixel differs than with the icon we had: it is 4 steps off instead of 2, at the edge of the dot. The icon as a whole is closer.",
     units: 20,
     numbers: {
       radius: [5, 10],
@@ -515,6 +584,7 @@ const ICONS: Record<string, Shape> = {
   /** A part of a circle that ends near the corner of an arrow, and the same one turned half around. */
   "card-refresh": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the part of a circle no longer ends in the arrow's corner.",
     units: 20,
     numbers: {
       startX: [0, 6],
@@ -540,6 +610,7 @@ const ICONS: Record<string, Shape> = {
   /** A box with round corners and an antenna, with two dots and half an ellipse for its face. */
   "card-bot": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the mouth became half an ellipse.",
     units: 20,
     numbers: {
       half: [4, 10],
@@ -574,6 +645,7 @@ const ICONS: Record<string, Shape> = {
   /** A circle around a question mark: a part of a circle, a bend that goes on from its end, a stem and a dot. */
   "card-help": {
     known: ["its construction", "its numbers", "that its numbers were equal or close to Slack's"],
+    note: "The construction was changed after our old numbers had been seen: the question mark's bend goes on smoothly from the circle, and the circle may start and stand elsewhere.",
     units: 20,
     numbers: {
       radius: [5, 10],

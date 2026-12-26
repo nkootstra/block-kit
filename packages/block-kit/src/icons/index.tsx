@@ -46,7 +46,7 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
         y="1.43"
         width="12.36"
         height="12.3"
-        rx="1.12"
+        rx="1.32"
         stroke="currentColor"
         strokeWidth="1.11"
       />

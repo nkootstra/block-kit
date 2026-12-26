@@ -103,12 +103,14 @@ const cellOf = ({ size, left, top }: Pick<Sample, "size" | "left" | "top">) =>
 /** The icon as a recording shows it, in both themes and on both screens. */
 export async function record(browser: Browser, recordings: Recording[]): Promise<Sample[]> {
   const samples: Sample[] = [];
-  for (const scale of SCALES) {
+  const scales = new Set([...SCALES, ...recordings.flatMap((one) => one.scale ?? [])]);
+  for (const scale of scales) {
     const page = await browser.newPage({
       deviceScaleFactor: scale,
       viewport: { width: 1280, height: 900 },
     });
-    for (const { reference, selector, leastScale = 1, mostScale = 2 } of recordings) {
+    for (const one of recordings) {
+      const { reference, selector, leastScale = one.scale ?? 1, mostScale = one.scale ?? 2 } = one;
       if (scale < leastScale || scale > mostScale) continue;
       for (const name of [reference, `${reference}${reference.includes("@") ? "+" : "@"}dark`]) {
         // Not every state is recorded in dark.
@@ -119,7 +121,9 @@ export async function record(browser: Browser, recordings: Recording[]): Promise
         const icon = page.locator(selector).first();
         const { x, y, size, color } = await icon.evaluate((el) => {
           const box = el.getBoundingClientRect();
-          return { x: box.x, y: box.y, size: box.width, color: getComputedStyle(el).color };
+          // A character of Slack's icon font sits in the middle of a taller line.
+          const y = box.y + (box.height - box.width) / 2;
+          return { x: box.x, y, size: box.width, color: getComputedStyle(el).color };
         });
         const box = { size, left: x - Math.floor(x), top: y - Math.floor(y) };
         const cell = cellOf(box);
@@ -298,17 +302,18 @@ export async function search(
   seed: number,
 ): Promise<Fit> {
   const random = randomFrom(seed);
-  const names = Object.keys(shape.numbers);
+  const ranges = { ...shape.numbers, ...shape.aside };
+  const names = Object.keys(ranges);
   const { score, close } = await scorer(browser, shape, samples);
   const inside = (name: string, value: number) => {
-    const [low, high] = shape.numbers[name]!;
+    const [low, high] = ranges[name]!;
     return Math.min(high, Math.max(low, value));
   };
   let all = await score(
     Array.from({ length: Math.max(100, DRAWINGS_PER_NUMBER * names.length) }, () =>
       Object.fromEntries(
         names.map((name) => {
-          const [low, high] = shape.numbers[name]!;
+          const [low, high] = ranges[name]!;
           return [name, low + random() * (high - low)];
         }),
       ),
@@ -485,16 +490,15 @@ if (import.meta.main) {
     const { numbers, distance, steps, differ } = rounded.toSorted(
       (a, b) => badness(a, limits) - badness(b, limits),
     )[0]!;
+    const names = Object.keys(shape.numbers);
     const record = {
       known: shape.known,
       note: shape.note,
-      numbers,
+      numbers: Object.fromEntries(names.map((name) => [name, numbers[name]!])),
       distance: Number(distance.toFixed(4)),
       steps: Number(steps.toFixed(1)),
       differ,
-      searches: fits.map((fit) =>
-        Object.values(fit.numbers).map((value) => Number(value.toFixed(3))),
-      ),
+      searches: fits.map((fit) => names.map((name) => Number(fit.numbers[name]!.toFixed(3)))),
       from: samples.map(nameOf),
       most: Object.fromEntries(
         samples.flatMap((s, i) => (s.scale === 1 ? [[nameOf(s), limits[i]!]] : [])),
