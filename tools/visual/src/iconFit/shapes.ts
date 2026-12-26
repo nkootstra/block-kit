@@ -321,7 +321,7 @@ export const SHAPES: Record<string, Shape> = {
   /** An arrow to the upper right corner, and the same one turned to the other corners. */
   expand: {
     known: ["its construction", "that its numbers were equal or close to Slack's"],
-    note: "In dark, one more pixel differs than with the icon we had: it is 4 steps off instead of 3. No fit without it was found, and the comparison's own score is the same.",
+    note: "In dark, 4 pixels differ instead of 3: two new ones, 4 and 5 steps off, and one fewer of the old ones. No fit without it was found, and the comparison's own score is the same.",
     units: 20,
     numbers: { corner: [13, 20], arm: [1, 7], inset: [0, 2], shaft: [2, 9], line: [0.5, 3] },
     draw: (numbers) => turned(numbers, [0, 90, 180, 270]),

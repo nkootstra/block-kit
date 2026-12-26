@@ -436,7 +436,7 @@
   },
   "expand": {
     "known": ["its construction", "that its numbers were equal or close to Slack's"],
-    "note": "In dark, one more pixel differs than with the icon we had: it is 4 steps off instead of 3. No fit without it was found, and the comparison's own score is the same.",
+    "note": "In dark, 4 pixels differ instead of 3: two new ones, 4 and 5 steps off, and one fewer of the old ones. No fit without it was found, and the comparison's own score is the same.",
     "numbers": {
       "corner": 17.76,
       "arm": 5.01,
