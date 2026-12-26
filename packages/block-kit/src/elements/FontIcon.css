@@ -2,7 +2,15 @@
 
 /* An icon that is a character of our own font, in the date and time fields, where Slack's is one of its
    icon font: a browser places both the same way, on a whole pixel of the screen.
-   A hair space: as wide as the text is tall in our font, blank and narrower in any other: a pixel or
+   As tall as the character. A page can force a taller line on it with `* { line-height: 1.5 !important }`,
+   as tools for readers do; that then sticks out as far above as below, with the character in place. */
+.sbk-font-icon {
+  display: flex;
+  align-items: center;
+  height: 1em;
+}
+
+/* A hair space: as wide as the text is tall in our font, blank and narrower in any other: a pixel or
    two in most, 0.6em in monospaced ones such as Menlo. The icon's box is as wide as this character. */
 .sbk-font-icon::before {
   content: "\200A";
@@ -23,7 +31,6 @@
 /* The time field's clock, as large as the text of the box it's in. */
 .sbk-clock {
   position: relative;
-  display: block;
   width: fit-content;
   font: 1em / 1 "sbk-clock";
   letter-spacing: 0;

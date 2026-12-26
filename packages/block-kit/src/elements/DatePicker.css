@@ -24,7 +24,6 @@
   width: fit-content;
   margin-inline-end: auto;
   top: 7.5px;
-  height: 13px;
   font: 13px / 1 "sbk-calendar";
   letter-spacing: 0;
   text-indent: 0;
@@ -121,7 +120,6 @@
   right: 12px;
   left: 12px;
   top: 10.5px;
-  height: 15px;
   font-size: 15px;
 }
 
