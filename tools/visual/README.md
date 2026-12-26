@@ -703,6 +703,9 @@ to the preview):
   `contexts/multi_static_select/accessory@open-pick-option-1`). snapshot.js records the window with
   any dialog (`meta.window`), and compare.ts draws ours in one that size (`layout.ts` `windowFor`);
   a reference captured before has none, and ours is drawn in the shared window.
+  In the snapshot the modal a question asks about stands above it instead of behind it, so its
+  shadow would darken the question's rounded corners; compare.ts leaves that shadow out. The question
+  keeps its own, and a corner of ours that differs is still reported.
 
 ## Capture automatically
 

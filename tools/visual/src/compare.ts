@@ -246,6 +246,12 @@ const OUR_DIALOGS = ".sbk-confirm, .sbk-select-dialog, .sbk-chart-table";
 const UNDIMMED_DIALOGS =
   ".sbk-select-dialog__overlay{background:none!important}.sbk-confirm__overlay::before,.sbk-chart-table-layer::before{content:none!important}";
 
+/** The modal a question asks about stands above it on that plain page, a few pixels away, so its shadow
+ * falls over the question and shows in the question's rounded corners, darker than Slack's own
+ * (extra/modal/input-confirm@pick-asks). In the Builder the question lies over the modal and has only
+ * its own shadow, which stays. */
+const SHADOWLESS_MODAL = "#sbk-reference > .p-bkb_preview_modal{box-shadow:none!important}";
+
 const names = options.select(
   (await referenceNames(REFERENCES)).filter(
     (name) => prefixes.length === 0 || prefixes.some((p) => name.startsWith(p)),
@@ -697,7 +703,10 @@ async function compareOne(
   const scrolled = [...(meta.scrollers ?? []), ...(meta.hiddenScrollers ?? [])];
   await restoreScroll(page, scrolled, options.hinting);
   await restoreScrollDown(page, meta.scrolledDown, options.hinting);
-  if (dialog) await snapDialog(page);
+  if (dialog) {
+    await page.addStyleTag({ content: SHADOWLESS_MODAL });
+    await snapDialog(page);
+  }
   if (parsed.interaction && !state)
     console.warn(`  no STATES entry for ${name}; comparing its initial state`);
   if (state?.reference) await state.reference(page);
@@ -726,6 +735,7 @@ async function compareOne(
     await refPage.evaluate(exactStarts);
     await refPage.evaluate(followLabelFonts);
     if (dialog) {
+      await refPage.addStyleTag({ content: SHADOWLESS_MODAL });
       await snapDialog(refPage);
       await layOverDialog(refPage, layers);
     }
