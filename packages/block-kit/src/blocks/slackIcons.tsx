@@ -1,21 +1,14 @@
 import type { ReactNode } from "react";
+import { COPY_SHEETS } from "../icons";
 
-/** Shapes drawn as Slack's outlined icons are: a 1.5 unit line with round ends and corners. */
-function Outline({ children }: { children: ReactNode }) {
+/** Shapes drawn as Slack's outlined icons are: a line of about 1.5 units with round ends and corners. */
+function Outline({ line = 1.5, children }: { line?: number; children: ReactNode }) {
   return (
-    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <g stroke="currentColor" strokeWidth={line} strokeLinecap="round" strokeLinejoin="round">
       {children}
     </g>
   );
 }
-
-/** Two sheets, the front one whole. Slack draws `clipboard` and `copy` the same. */
-const SHEETS = (
-  <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-    <rect x="6.25" y="2.25" width="11.5" height="11.5" rx="1.5" />
-    <path d="M4 6.25A1.75 1.75 0 0 0 2.25 8V16A1.75 1.75 0 0 0 4 17.75H12A1.75 1.75 0 0 0 13.75 16" />
-  </g>
-);
 
 /** A hand with its thumb down; turned over, it's the thumb up. */
 const THUMB_DOWN = (
@@ -28,7 +21,8 @@ const THUMB_DOWN = (
  * Icons for the `slack_icon` names Slack's card can show, in a 20-unit box. Our own drawings, built
  * from simple shapes and tuned by comparing their pixels with Slack's in the reference snapshots
  * (`extra/fidelity/slack-icon/mixed`, `extra/fidelity/card/slack-icons`,
- * `extra/fidelity/card/slack-icons-more`); none copies Slack's.
+ * `extra/fidelity/card/slack-icons-more`); none copies Slack's. The ones in `tools/visual/src/iconFit`
+ * have their numbers from there.
  */
 export const SLACK_ICONS: Record<string, ReactNode> = {
   calendar: (
@@ -132,12 +126,12 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   bot: (
     <Outline>
-      <rect x="3.25" y="5.75" width="13.5" height="12" rx="2" />
-      <path d="M10 5.5V3" />
-      <circle cx="10" cy="2.5" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="8" cy="10" r="1" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="10" r="1" fill="currentColor" stroke="none" />
-      <path d="M7.4 12.95H12.6A2.6 2.1 0 0 1 7.4 12.95Z" fill="currentColor" strokeWidth="0.9" />
+      <rect x="3.25" y="5.76" width="13.5" height="11.99" rx="2.01" />
+      <path d="M10 5.76V2.55" />
+      <circle cx="10" cy="2.55" r="1.44" fill="currentColor" stroke="none" />
+      <circle cx="8" cy="10" r="0.99" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="10" r="0.99" fill="currentColor" stroke="none" />
+      <path d="M6.92 12.53H13.08A3.08 2.98 0 0 1 6.92 12.53Z" fill="currentColor" stroke="none" />
     </Outline>
   ),
   check: (
@@ -145,7 +139,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
       <path d="M3.25 10.35L7.05 15.75L16.75 4.25" />
     </Outline>
   ),
-  clipboard: SHEETS,
+  // Slack draws `clipboard` and `copy` the same.
+  clipboard: COPY_SHEETS,
   code: (
     <Outline>
       <path d="M4.95 6.75L1.75 10L4.95 13.25M15.05 6.75L18.25 10L15.05 13.25M11.85 3.9L8.15 16.1" />
@@ -153,8 +148,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   email: (
     <Outline>
-      <rect x="2.25" y="3.25" width="15.5" height="13.5" rx="2" />
-      <path d="M5.25 6.75L10 11.25L14.75 6.75" />
+      <rect x="2.25" y="3.24" width="15.5" height="13.5" rx="2.02" />
+      <path d="M5.25 6.78L10 11.25L14.75 6.78" />
     </Outline>
   ),
   file: (
@@ -192,8 +187,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   info: (
     <Outline>
       <circle cx="10" cy="10" r="8.25" />
-      <circle cx="10" cy="6" r="1" fill="currentColor" stroke="none" />
-      <path d="M10 9.25V14.25" />
+      <circle cx="10" cy="6" r="0.98" fill="currentColor" stroke="none" />
+      <path d="M10 9.25V14.22" />
     </Outline>
   ),
   key: (
@@ -231,20 +226,20 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   refresh: (
     <Outline>
-      <path d="M2.91 6.83A7.74 7.74 0 0 1 16.59 6M17.75 2.25V6.75H13.25" />
+      <path d="M2.91 6.89A7.75 7.75 0 0 1 16.36 5.6M17.75 2.24V6.76H13.25" />
       <path
-        d="M2.91 6.83A7.74 7.74 0 0 1 16.59 6M17.75 2.25V6.75H13.25"
+        d="M2.91 6.89A7.75 7.75 0 0 1 16.36 5.6M17.75 2.24V6.76H13.25"
         transform="rotate(180 10 10)"
       />
     </Outline>
   ),
   sparkle: (
-    <Outline>
-      <path d="M13.00 2.20C13.80 7.10 14.80 9.20 18.25 10.00C14.80 10.80 13.80 12.90 13.00 17.80C12.20 12.90 11.20 10.80 7.75 10.00C11.20 9.20 12.20 7.10 13.00 2.20Z" />
+    <Outline line={1.54}>
+      <path d="M13 2.21C13.51 5.17 13.59 8.54 18.26 10C13.59 11.46 13.51 14.83 13 17.79C12.49 14.83 12.41 11.46 7.74 10C12.41 8.54 12.49 5.17 13 2.21Z" />
       <path
-        d="M4 3.5Q4.40 5.10 6 5.5Q4.40 5.90 4 7.5Q3.60 5.90 2 5.5Q3.60 5.10 4 3.5ZM6.5 13.5Q6.90 15.10 8.5 15.5Q6.90 15.90 6.5 17.5Q6.10 15.90 4.5 15.5Q6.10 15.10 6.5 13.5Z"
+        d="M4 3.51Q4.17 5.31 5.97 5.48Q4.17 5.65 4 7.45Q3.83 5.65 2.03 5.48Q3.83 5.31 4 3.51ZM6.5 13.52Q6.67 15.32 8.47 15.49Q6.67 15.66 6.5 17.46Q6.33 15.66 4.53 15.49Q6.33 15.32 6.5 13.52Z"
         fill="currentColor"
-        strokeWidth="1"
+        strokeWidth="1.04"
       />
     </Outline>
   ),
@@ -262,7 +257,7 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   trash: (
     <Outline>
-      <path d="M7.3 4.25V3.25A1.5 1.5 0 0 1 8.8 1.75H11.2A1.5 1.5 0 0 1 12.7 3.25V4.25M2.75 7.25V5.75A1.5 1.5 0 0 1 4.25 4.25H15.75A1.5 1.5 0 0 1 17.25 5.75V7.25ZM4.25 7.25V16.25A1.5 1.5 0 0 0 5.75 17.75H14.25A1.5 1.5 0 0 0 15.75 16.25V7.25M8.25 10.25V14.75M11.75 10.25V14.75" />
+      <path d="M7.25 4.24V3.25A1.5 1.5 0 0 1 8.75 1.75H11.25A1.5 1.5 0 0 1 12.75 3.25V4.24M2.75 7.26V5.75A1.51 1.51 0 0 1 4.26 4.24H15.74A1.51 1.51 0 0 1 17.25 5.75V7.26ZM4.25 7.26V16.25A1.52 1.52 0 0 0 5.77 17.77H14.23A1.52 1.52 0 0 0 15.75 16.25V7.26M8.25 10.24V14.76M11.75 10.24V14.76" />
     </Outline>
   ),
   bookmark: (
@@ -276,8 +271,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
     </Outline>
   ),
   "caret-left": (
-    <Outline>
-      <path d="M11.5 6.25L7.75 10L11.5 13.75" />
+    <Outline line={1.49}>
+      <path d="M11.51 6.25L7.74 10L11.51 13.75" />
     </Outline>
   ),
   "caret-right": (
@@ -301,7 +296,7 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
       <circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none" />
     </Outline>
   ),
-  copy: SHEETS,
+  copy: COPY_SHEETS,
   cube: (
     <Outline>
       <path
@@ -312,8 +307,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
     </Outline>
   ),
   download: (
-    <Outline>
-      <path d="M10 4V13M6 9L10 13L14 9M6 16H14" />
+    <Outline line={1.49}>
+      <path d="M10 3.98V12.96M5.99 9L10 12.96L14.01 9M6 15.99H14" />
     </Outline>
   ),
   edit: (
@@ -335,9 +330,9 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   help: (
     <Outline>
       <circle cx="10" cy="10" r="8.25" />
-      <path d="M7.75 8.25C7.75 7 8.7 6.25 10 6.25S12.5 7.1 12.5 8.5C12.5 9.9 11.4 10.4 10.4 10.45Q10 10.5 10 10.9V11.25" />
-      <path d="M10 11V12" strokeLinecap="butt" />
-      <circle cx="10" cy="14" r="1" fill="currentColor" stroke="none" />
+      <path d="M7.7289 8.1885A2.41 2.41 0 0 1 12.507 8.7404C12.392 11.0376 10 10.12 10 10.81" />
+      <path d="M10 10.81V12" strokeLinecap="butt" />
+      <circle cx="10" cy="13.97" r="0.98" fill="currentColor" stroke="none" />
     </Outline>
   ),
   image: (
@@ -360,12 +355,13 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   "new-window": (
     <Outline>
-      <path d="M8.25 4.75H5.75A3 3 0 0 0 2.75 7.75V14.25A3 3 0 0 0 5.75 17.25H12.25A3 3 0 0 0 15.25 14.25V11.75M8.75 11.25L17.25 2.75M12.75 2.75H17.25V7.2" />
+      <path d="M8.25 4.75H5.75A3 3 0 0 0 2.75 7.75V14.25A3 3 0 0 0 5.75 17.25H12.25A3 3 0 0 0 15.25 14.25V11.75" />
+      <path d="M12.74 2.75H17.25V7.26M16.17 3.83L8.75 11.25" />
     </Outline>
   ),
   refine: (
     <Outline>
-      <path d="M3.75 6.25H16.25M5.75 10.25H14.25M7.75 14.25H12.25" />
+      <path d="M3.75 6.25H16.25M5.75 10.24H14.25M7.75 14.24H12.25" />
     </Outline>
   ),
   save: (
@@ -375,8 +371,8 @@ export const SLACK_ICONS: Record<string, ReactNode> = {
   ),
   screen: (
     <Outline>
-      <rect x="2.25" y="3" width="15.5" height="10.5" rx="1" />
-      <path d="M10 13.5V17M5 17H15" />
+      <rect x="2.25" y="3.01" width="15.5" height="10.46" rx="1" />
+      <path d="M10 13.47V17M5 17H15" />
     </Outline>
   ),
   share: (
