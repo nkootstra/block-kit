@@ -4,15 +4,15 @@
  * Slack turns the title a quarter around its own middle, and so do we. References are captured on a
  * screen with two device pixels to a CSS pixel, where a width can end on half of a 1/64px. The
  * comparison's screen can't lay that out, so snapshot.js froze the width half a unit wider, while
- * `transform-origin` kept the middle of the exact one: 1/256px beside the middle of the box. The
- * title looks the same, but Chromium draws the lines of the chart beside it a shade differently
- * for it (extra/charts/area-twelve-series, extra/fidelity/video/longest).
+ * `transform-origin` kept the middle of the exact one: 1/256px beside the middle of the box. That can
+ * be just enough for Chromium to draw one letter of the title in another place than in ours
+ * (extra/charts/area-twelve-series, extra/fidelity/video/longest).
  *
  * Only a box whose exact width, twice the origin, ends on that half turns around the middle of its
  * frozen one. A title that Slack turned around any other point keeps that point.
  *
- * This is done in the HTML, before the page is drawn: Chromium keeps the lines as they were when the
- * origin changes later.
+ * This is done in the HTML, before the page is drawn. Changed in a page that was drawn already, the
+ * letter in area-twelve-series stayed where it was.
  */
 export function centerTitles(html: string): string {
   return html.replace(/(?<=\sstyle=")[^"]*/g, (style) => {

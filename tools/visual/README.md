@@ -158,10 +158,10 @@ in the reference tells which way each one was rounded: Chromium rounds the colum
 at one width and up at another.
 
 The same rounding leaves a chart's vertical title turning 1/256px beside the middle of its box, as
-`transform-origin` still holds the middle of the exact width. Chromium then draws the lines of that
-chart a shade differently (`extra/charts/area-twelve-series`). `compare.ts` moves the origin to the
-middle of the box before it loads the reference (`src/titleMiddle.ts`), and only where the exact width
-ends on that half. A title Slack turned around any other point keeps it.
+`transform-origin` still holds the middle of the exact width. That can move one letter of the title
+(`extra/charts/area-twelve-series`). `compare.ts` moves the origin to the middle of the box before it
+loads the reference (`src/titleMiddle.ts`), and only where the exact width ends on that half. A title
+Slack turned around any other point keeps it.
 
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
