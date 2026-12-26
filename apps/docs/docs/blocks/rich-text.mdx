@@ -609,6 +609,10 @@ color of a message's placeholder avatar.
 | `memory`        | The number and "Memory", without a card                                                                                            |
 | `file`          | Its name and link, as `web`. Slack reads "file not found" for a file it can't find; the renderer can't check, so it keeps the link |
 
+A source that an AI named (a `web` citation with `from_llm: true` and `is_slack_url: true`) keeps its name and
+link too. Slack reads "source not found" for one it can't find, gray and without a link; the renderer can't
+check that either.
+
 Two cases are ours, not taken from Slack, so that a citation always has something to show: a `message` without
 an `index` and an `external` one without an image at `app_icon_url` look like `web`, with their `text` as the
 name.
