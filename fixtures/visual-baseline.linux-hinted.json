@@ -271,6 +271,7 @@
   "contexts/static_select/accessory@open": 0,
   "contexts/static_select/actions@open+dark": 0,
   "contexts/static_select/home@open+dark": 0,
+  "contexts/static_select/modal-input@escape-down": 0,
   "contexts/timepicker/accessory": 0,
   "contexts/timepicker/accessory@dark": 0,
   "contexts/timepicker/accessory@open": 0,
