@@ -1,5 +1,5 @@
 import { asObject, asString } from "../payloadValues";
-import { safeUrl } from "../safeUrl";
+import { imageUrl } from "../safeUrl";
 import type { ImageBlock } from "@slack/types";
 import { useContext, useRef, useState } from "react";
 import { useBlockKitConfig } from "../context";
@@ -45,7 +45,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     surface !== "message" && (!parent || (parent === "container" && surface === "home"));
   const resolved = slackFile ? resolvers.slackFile?.(slackFile) : undefined;
   // The URL goes into a CSS `url()` as well as `src`: only a string that is a safe URL does.
-  const imageUrl = safeUrl(directUrl ?? resolved?.url, { image: true });
+  const src = imageUrl(directUrl ?? resolved?.url);
   const [expanded, setExpanded] = useState(true);
   const toggleRef = useRef<HTMLButtonElement>(null);
   // "Hide image" in the hover menu does what the caret does; the menu goes with the image, so focus
@@ -57,7 +57,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     setExpanded(false);
     toggleRef.current?.focus();
   };
-  const sized = useSlackImageSize(imageUrl, inView && surface === "modal" ? "modal" : "image");
+  const sized = useSlackImageSize(src, inView && surface === "modal" ? "modal" : "image");
   const size = directUrl !== undefined ? resolvers.imageSize?.(directUrl) : resolved?.size;
 
   const title = block.title && (
@@ -68,16 +68,14 @@ export function Image({ block }: BlockProps<ImageBlock>) {
 
   const frame = expanded && (
     <div
-      className={`sbk-image__frame sbk-hover-actions-host${imageUrl && !sized.style ? " sbk-image__frame--loading" : ""}`}
-      {...inlineStyle(
-        imageUrl ? { backgroundImage: `url(${JSON.stringify(imageUrl)})` } : undefined,
-      )}
+      className={`sbk-image__frame sbk-hover-actions-host${src && !sized.style ? " sbk-image__frame--loading" : ""}`}
+      {...inlineStyle(src ? { backgroundImage: `url(${JSON.stringify(src)})` } : undefined)}
     >
-      {imageUrl ? (
+      {src ? (
         // Slack shows the alt text over an image block, wherever it stands (alt-tooltip). There the image
         // is a link, so the focus shows it too; ours is no link and takes no focus.
         <Tooltip label={altText?.trim() ? altText : undefined}>
-          <img {...sized} className="sbk-image__img" src={imageUrl} alt={altText} />
+          <img {...sized} className="sbk-image__img" src={src} alt={altText} />
         </Tooltip>
       ) : (
         <div className="sbk-image__fallback" role="img" aria-label={altText}>
@@ -86,7 +84,7 @@ export function Image({ block }: BlockProps<ImageBlock>) {
           </span>
         </div>
       )}
-      {imageUrl && <ImageActions url={imageUrl} onHide={inView ? undefined : hide} />}
+      {src && <ImageActions url={src} onHide={inView ? undefined : hide} />}
     </div>
   );
 
@@ -94,10 +92,8 @@ export function Image({ block }: BlockProps<ImageBlock>) {
     <figure className={`sbk-image${inView ? " sbk-image--view" : ""}`}>
       {/* In a container of a message Slack leaves out the row's size and caret, and the row of an image
           without a title (extra/fidelity/container/images, catalog/container/with-image). */}
-      {imageUrl && inContainer && !inView && title && (
-        <div className="sbk-image__title">{title}</div>
-      )}
-      {imageUrl && !inContainer && !inView && (
+      {src && inContainer && !inView && title && <div className="sbk-image__title">{title}</div>}
+      {src && !inContainer && !inView && (
         <div className="sbk-image__title">
           {title}
           <span className="sbk-image__trigger">

@@ -126,6 +126,34 @@ describe("<Image>", () => {
     expect(container.querySelector(".sbk-image__title")).toBeNull();
   });
 
+  it("links Open in new window to the image", () => {
+    const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "a widget" };
+    render(<Image block={block as never} blockId="b1" index={0} />);
+    const action = screen.getByRole("link", { name: "Open in new window" });
+    expect(action.getAttribute("href")).toBe("https://example.com/a.png");
+    expect(action.getAttribute("target")).toBe("_blank");
+  });
+
+  // A blob: document has the origin of the page that made it, so opened in a tab it could run script there.
+  it.each([
+    ["image_url", { image_url: "blob:https://example.com/0f1e" }],
+    ["slack_file", { slack_file: { id: "F123" } }],
+    ["image_url in capitals", { image_url: " BLOB:https://example.com/0f1e" }],
+  ])("shows an image from a blob: %s without Open in new window", (_, source) => {
+    const block = { type: "image", ...source, alt_text: "a widget" };
+    const { container } = render(
+      <BlockKitProvider resolvers={{ slackFile: () => ({ url: "blob:https://example.com/0f1e" }) }}>
+        <Image block={block as never} blockId="b1" index={0} />
+      </BlockKitProvider>,
+    );
+    expect(screen.getByRole("img", { name: "a widget" }).getAttribute("src")).toBe(
+      "blob:https://example.com/0f1e",
+    );
+    expect(container.querySelector("a")).toBeNull();
+    expect(screen.queryByLabelText("Open in new window")).toBeNull();
+    expect(screen.getByRole("button", { name: "More actions" })).toBeTruthy();
+  });
+
   // Slack lists Hide image there and leaves the image where it is (catalog/container/with-image@menu-hide).
   it("keeps the image in a container after Hide image, with the focus on More actions", () => {
     const block = {
