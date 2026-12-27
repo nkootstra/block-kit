@@ -355,6 +355,39 @@ export function checkDocsCoverage(
   return problems;
 }
 
+/** `export interface <name> { … }` as written in the source, without `export`, by name. */
+function interfaceDeclarations(source: string): Map<string, string> {
+  const found = source.matchAll(/^export (interface (\w+) \{\n[\s\S]*?^\})/gm);
+  return new Map([...found].map((m) => [m[2]!, m[1]!]));
+}
+
+/**
+ * A page that shows one of the package's payload interfaces shows it as the source declares it, so
+ * its types and optional fields can't go stale.
+ */
+export function checkDocsTypes(sources: Sources): Problem[] {
+  const declared = new Map(
+    TYPE_SOURCES.flatMap((file) => [...interfaceDeclarations(sources.get(file) ?? "")]),
+  );
+  const problems: Problem[] = [];
+  for (const [file, text] of sources) {
+    if (!/^apps\/docs\/docs\/.*\.mdx$/.test(file)) continue;
+    for (const [shown, name] of text.matchAll(/^interface (\w+) \{\n[\s\S]*?^\}/gm)) {
+      const source = declared.get(name!);
+      if (source !== undefined && source !== shown) {
+        problems.push({
+          file,
+          message: `interface ${name} isn't what the package declares: copy it from its source`,
+        });
+      }
+    }
+  }
+  return problems;
+}
+
+/** Where the package declares what its payload builders take and return. */
+const TYPE_SOURCES = ["packages/block-kit/src/payloads.ts", "packages/block-kit/src/context.tsx"];
+
 /** The source of each entry point in the package's `exports` (tsdown.config.ts). */
 const ENTRIES = [
   "packages/block-kit/src/index.ts",
@@ -382,6 +415,7 @@ const REQUIRED = [
   "packages/block-kit/package.json",
   ...ENTRIES,
   "packages/block-kit/src/context.tsx",
+  "packages/block-kit/src/payloads.ts",
 ];
 
 const TEXT = /\.(md|mdx|json|jsonc|ts|tsx|js|mjs|css|astro|yml|yaml|html|txt|sh)$/;
@@ -438,6 +472,7 @@ export async function checkRepo(): Promise<Problem[]> {
     const docs = pages.map(([, text]) => text).join("\n");
     problems.push(...checkDocsCoverage(entries, context, docs, KNOWN_UNDOCUMENTED));
   }
+  problems.push(...checkDocsTypes(sources));
   const license = Bun.file(join(ROOT, "LICENSE"));
   const copy = Bun.file(join(ROOT, "packages/block-kit/LICENSE"));
   if (!(await copy.exists()) || (await copy.text()) !== (await license.text())) {

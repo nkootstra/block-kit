@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   checkDocsCoverage,
+  checkDocsTypes,
   checkLinks,
   checkPrivateData,
   checkReadmes,
@@ -193,5 +194,39 @@ describe("checkDocsCoverage", () => {
         },
       ],
     );
+  });
+});
+
+describe("checkDocsTypes", () => {
+  const page = "apps/docs/docs/reference/payloads.mdx";
+  const source =
+    "/** A view. */\nexport interface ViewLike {\n  /** Its ID. */\n  id?: string;\n  type: string;\n}\n";
+  const check = (shown: string) =>
+    checkDocsTypes(
+      files({
+        "packages/block-kit/src/payloads.ts": source,
+        [page]: `Text.\n\n\`\`\`ts\n${shown}\n\`\`\`\n`,
+      }),
+    );
+
+  it("passes when a page shows an interface as the package declares it", () => {
+    expect(
+      check("interface ViewLike {\n  /** Its ID. */\n  id?: string;\n  type: string;\n}"),
+    ).toEqual([]);
+  });
+
+  it("fails when a field is missing, or its type or optionality differs", () => {
+    const problem = {
+      file: page,
+      message: "interface ViewLike isn't what the package declares: copy it from its source",
+    };
+    expect(check("interface ViewLike {\n  /** Its ID. */\n  id?: string;\n}")).toEqual([problem]);
+    expect(
+      check("interface ViewLike {\n  /** Its ID. */\n  id: string;\n  type: string;\n}"),
+    ).toEqual([problem]);
+  });
+
+  it("leaves an example's own interface alone", () => {
+    expect(check("interface Deploy {\n  id: string;\n}")).toEqual([]);
   });
 });

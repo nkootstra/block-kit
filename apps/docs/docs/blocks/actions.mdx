@@ -265,7 +265,8 @@ Each element type dispatches a different shape of `onAction` payload, all sharin
 - **`radio_buttons`**: `selected_option: { text, value }`.
 - **`datepicker`**: `selected_date: "1990-04-28"` (or `null` when cleared).
 - **`timepicker`**: `selected_time: "13:37"`.
-- **`overflow`**: `selected_option: { text, value, url? }`, and opens `url` in a new tab if set.
+- **`datetimepicker`**: `selected_date_time: 1628633820` (Unix time in seconds).
+- **`overflow`**: `selected_option: { text, value }`. An option's `url` opens in a new tab and isn't sent.
 - **`workflow_button`**: `text`, `workflow`, and `style` (if set).
 
 For example, picking an option from the static select above dispatches:
