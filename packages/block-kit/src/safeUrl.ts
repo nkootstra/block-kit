@@ -19,8 +19,10 @@ export function trimUrl(url: string): string {
 export interface SafeUrlOptions {
   /**
    * The URL is an image's own, opened as the image (the image hover actions' "Open in new
-   * window"), so `blob:` and `data:image/...` URLs stay too: neither can run script at the top
-   * level, and browsers refuse to navigate a tab to `data:` at all.
+   * window"), so `data:image/...` stays too: a browser that opens one at the top level gives it an
+   * origin of its own. `blob:` doesn't stay: that document has the origin of the page that made
+   * the URL, so an SVG in it could run script there. `imageUrl` keeps it for an `<img>`, where no
+   * script runs.
    */
   image?: boolean;
 }
@@ -36,11 +38,15 @@ export interface SafeUrlOptions {
  * `javascript:`. The check does the same before it looks.
  */
 export function safeUrl(url: string | undefined, options: SafeUrlOptions = {}): string | undefined {
-  if (options.image) return imageUrl(url);
-  return keptUrl(url, false);
+  if (!options.image) return keptUrl(url, false);
+  const kept = imageUrl(url);
+  return kept?.startsWith("blob:") ? undefined : kept;
 }
 
-/** An image's URL for its `src`: `safeUrl` with the `image` option, for any payload value. */
+/**
+ * An image's URL for its `src`, for any payload value: what `safeUrl` keeps with the `image` option,
+ * and `blob:`. Not for a link.
+ */
 export function imageUrl(url: unknown): string | undefined {
   return keptUrl(url, true);
 }

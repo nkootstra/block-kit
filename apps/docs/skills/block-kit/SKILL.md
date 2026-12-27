@@ -230,6 +230,7 @@ framework: https://docs.block-kit.dev/guides/linking-to-your-app.md):
   makes the viewer's browser GET that path from the app's own server, with their cookies. Keep GET
   routes free of side effects, or drop relative URLs from untrusted payloads before rendering.
 - Every payload image URL goes through the same scheme check (keeping `blob:` and `data:image/`);
+  an image block from a `blob:` URL has no "Open in new window" action;
   a bare name such as `a.png` renders as `./a.png`. The built-in blocks render a payload of any
   shape without throwing, on the server and in the browser; custom blocks check their own fields.
   A `ts`, `timeZone`, `app` or `view` prop of the wrong shape (or an unknown zone) counts as missing.

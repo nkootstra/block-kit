@@ -39,7 +39,8 @@ Your server's part, each explained below:
   anything else renders at level 2.
 - **Image URLs:** every image URL (image blocks and elements, icons, avatars, thumbnails,
   attachment images) goes through the same check, which for images keeps two more kinds: `blob:` and
-  `data:image/` URLs. It is dropped when it isn't a string. A bare name such as `a.png` is
+  `data:image/` URLs. It is dropped when it isn't a string. An image block shows a `blob:` image
+  without its **Open in new window** action. A bare name such as `a.png` is
   written `./a.png`, which loads the same file. An image still makes the viewer's browser load
   whatever host the payload names. Render payloads from people you don't trust only where that's acceptable,
   or replace the image block with one that checks the host (see [Custom blocks](/reference/custom-blocks#replace-a-built-in)).

@@ -55,16 +55,21 @@ describe("safeUrl", () => {
     expect(safeUrl("  https://example.com/a\tb  ")).toBe("https://example.com/ab");
   });
 
-  it("keeps an image's own blob: and data:image/ URLs only when asked to", () => {
+  it("keeps an image's own data:image/ URL only when asked to", () => {
     const png = "data:image/png;base64,iVBORw0KGgo=";
     expect(safeUrl(png)).toBeUndefined();
     expect(safeUrl(png, { image: true })).toBe(png);
-    expect(safeUrl("blob:https://example.com/0f1e", { image: true })).toBe(
-      "blob:https://example.com/0f1e",
-    );
     expect(safeUrl("data:text/html,<script>alert(1)</script>", { image: true })).toBeUndefined();
     expect(safeUrl("javascript:alert(1)", { image: true })).toBeUndefined();
   });
+
+  it.each(["blob:https://example.com/0f1e", "BLOB:https://example.com/0f1e", " b\nlob:null/0f1e"])(
+    "drops %j, an image's own too",
+    (url) => {
+      expect(safeUrl(url)).toBeUndefined();
+      expect(safeUrl(url, { image: true })).toBeUndefined();
+    },
+  );
 
   it("takes linear time on a long run of control characters", () => {
     const controls = (n: number) => `${"\u0000".repeat(n)}x${"\u0000".repeat(n)}`;
@@ -87,6 +92,7 @@ describe("imageUrl", () => {
     "//example.com/a.png",
     "?a",
     "data:image/png;base64,iVBORw0KGgo=",
+    "blob:https://example.com/0f1e",
   ])("keeps %s as it is", (url) => {
     expect(imageUrl(url)).toBe(url);
   });

@@ -302,14 +302,16 @@ export function TableActions({ rows }: { rows: () => string[][] }) {
 
 /**
  * Slack's `p-attachment_image_actions`: open the full image in a new window, plus a menu to copy
- * its link or hide it (as the caret beside its title does).
+ * its link or hide it (as the caret beside its title does). An image from a `blob:` URL, which Slack
+ * never has, isn't safe to open by itself, so it gets the menu only.
  */
 export function ImageActions({ url, onHide }: { url: string; onHide?: () => void }) {
+  const href = safeUrl(url, { image: true });
   return (
     <HoverActions
       className="sbk-hover-actions--image"
       actions={[
-        { label: "Open in new window", icon: <OpenInWindowIcon />, href: url },
+        ...(href ? [{ label: "Open in new window", icon: <OpenInWindowIcon />, href }] : []),
         {
           label: "More actions",
           // 20px, as Slack draws it beside the 20px Open in new window glyph; a chart's is 18px.
