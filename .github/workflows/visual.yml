@@ -19,7 +19,8 @@ name: Visual
 #   for pull requests from forks.
 #
 # A pull request only compares when it touches something the comparison renders: the package, the
-# playground that renders it, the fixtures, the harness, or the dependencies. Otherwise `compare` is
+# playground that renders it, the fixtures, the harness, or the dependencies. The docs' installation
+# page counts too: csp.browser.ts tries the Content Security Policy it shows. Otherwise `compare` is
 # skipped, which a required check counts as passing (a workflow-level `paths` filter would leave the
 # check pending instead).
 on:
@@ -83,7 +84,7 @@ jobs:
             echo "visual=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          inputs='^(packages/block-kit/|apps/playground/|fixtures/|tools/visual/|bun\.lock$|package\.json$|turbo\.json$|tsconfig\.base\.json$|\.github/workflows/visual\.yml$|\.github/actions/install-bun/)'
+          inputs='^(packages/block-kit/|apps/playground/|apps/docs/docs/installation\.mdx$|fixtures/|tools/visual/|bun\.lock$|package\.json$|turbo\.json$|tsconfig\.base\.json$|\.github/workflows/visual\.yml$|\.github/actions/install-bun/)'
           # On a line of its own, so a diff that fails stops the job instead of reading as no changes.
           files=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
           if grep -qE "$inputs" <<< "$files"; then

@@ -28,7 +28,7 @@ import "@nkootstra/block-kit/styles.css";
 
 The stylesheet only styles elements inside the components it ships, and rolls them back to the browser's defaults first. Global styles in your app, such as Tailwind's preflight, don't change how blocks render.
 
-The stylesheet carries five icons as small fonts in `data:` URLs: the date field's calendar, the time field's clock, the email field's envelope, the URL field's link and the magnifying glass in a data table's filter. If your app sends a Content Security Policy that limits `font-src`, add `data:` to it to get the icons exactly where Slack draws them. Without it you see the same icons as SVGs, about a pixel off at most.
+If your app sends a Content Security Policy, see [what it has to allow](#content-security-policy).
 
 </Step>
 <Step title="Load the fonts">
@@ -75,6 +75,27 @@ export function App() {
     blocks: [{ type: "section", text: { type: "mrkdwn", text: "*Hello* from Block Kit :wave:" } }],
   }}
 />
+
+## Content Security Policy
+
+If your app sends a Content Security Policy, the package needs these sources in it. `'self'` stands for wherever your app serves its own scripts, styles and fonts:
+
+```txt Content-Security-Policy
+script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: https://cdn.jsdelivr.net
+```
+
+| Source                                  | What it's for                                                                                                                              | Without it                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `data:` in `img-src`                    | The bullets of rich text lists                                                                                                             | Lists have no bullets                             |
+| `https://cdn.jsdelivr.net` in `img-src` | Standard emoji, as shortcodes or typed. Leave it out if [`emoji.imageUrl`](/guides/emoji#host-the-images-yourself) points at your own host | Emoji don't load                                  |
+| `data:` in `font-src`                   | Five icons, drawn as characters of small fonts: the date, time, email and URL fields' and a data table filter's                            | The same icons as SVGs, about a pixel off at most |
+
+Add what your own messages and setup use:
+
+- **`img-src`:** the hosts of image blocks, avatars, thumbnails and [custom emoji](/guides/emoji#custom-emoji).
+- **`connect-src`:** the URL of `httpTransport` or `httpResolverClient`, if you use them. The package sends no other requests.
+
+The package needs no `'unsafe-inline'` and no `'unsafe-eval'`. HTML from a server that never hydrates is the one exception: see [Server rendering](/guides/server-rendering#content-security-policy).
 
 ## Optional packages
 
