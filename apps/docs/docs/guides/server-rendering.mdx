@@ -95,6 +95,11 @@ missing, charts have no colors, data tables no columns, and emoji cover the text
 that never hydrates (`renderToStaticMarkup`, or a page without scripts) needs `style-src-attr
 'unsafe-inline'`.
 
+That source lets every `style` attribute in the page's HTML apply, also one that got in through an
+injection elsewhere in your app, which could then hide or cover parts of the page. Scripts and
+`<style>` elements stay blocked. Send it only with the pages that need it. The other sources a policy
+needs are under [Installation](/installation#content-security-policy).
+
 ## Charts before hydration
 
 A chart has its final height in the server's HTML, so the page below it doesn't jump. A pie is in its
