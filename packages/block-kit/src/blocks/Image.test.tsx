@@ -126,13 +126,16 @@ describe("<Image>", () => {
     expect(container.querySelector(".sbk-image__title")).toBeNull();
   });
 
-  it("links Open in new window to the image", () => {
-    const block = { type: "image", image_url: "https://example.com/a.png", alt_text: "a widget" };
-    render(<Image block={block as never} blockId="b1" index={0} />);
-    const action = screen.getByRole("link", { name: "Open in new window" });
-    expect(action.getAttribute("href")).toBe("https://example.com/a.png");
-    expect(action.getAttribute("target")).toBe("_blank");
-  });
+  it.each(["https://example.com/a.png", "data:image/png;base64,iVBORw0KGgo="])(
+    "links Open in new window to the image (%s)",
+    (image_url) => {
+      const block = { type: "image", image_url, alt_text: "a widget" };
+      render(<Image block={block as never} blockId="b1" index={0} />);
+      const action = screen.getByRole("link", { name: "Open in new window" });
+      expect(action.getAttribute("href")).toBe(image_url);
+      expect(action.getAttribute("target")).toBe("_blank");
+    },
+  );
 
   // A blob: document has the origin of the page that made it, so opened in a tab it could run script there.
   it.each([
