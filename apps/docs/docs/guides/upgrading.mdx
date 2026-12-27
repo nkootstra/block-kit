@@ -629,7 +629,9 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   show the URL `resolvers.slackFile` returns. A [`container`](/blocks/container) whose `icon` is a `slack_file` shows
   no icon instead of a broken image.
 - An image block shows its `alt_text` in a tooltip while the pointer rests on it.
-- An image block whose image comes from a `blob:` URL has no **Open in new window** action (0.13.1).
+- An image block whose image comes from a `blob:` URL has no **Open in new window** action (0.13.1). This is a security
+  fix: upgrade if you make `blob:` URLs from files of people you don't trust, and
+  [set each blob's type yourself](/guides/untrusted-input#what-the-renderer-checks) ([advisory](https://github.com/nkootstra/block-kit/security/advisories/GHSA-9r8q-62v8-9m9m)).
 - In a message, the caret that hides the image is named "Image preview" instead of "image", and its "Collapse" and
   "Expand" titles are gone. An image smaller than 1 kB shows its size in bytes: "(598 B)" instead of "(1 kB)".
 - In a [`container`](/blocks/container) of a message, an image shows its title above it, which was hidden, and has
