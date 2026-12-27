@@ -297,6 +297,8 @@ This decides who may send something, not what they send. The `user` in the paylo
 browser wrote, and the relay signs it as it is, so someone who is logged in can pose as somebody else to your
 Slack app. That is why the relay doesn't belong in front of an app that holds real data.
 
+Don't add CORS headers that let other sites call this route: the relay counts on the browser refusing them.
+
 ## Why the signing secret must stay server-side
 
 Slack's apps verify every incoming request with an HMAC computed from the signing secret, the request
@@ -308,8 +310,8 @@ relies on.
 
 The relay signs each request with a fresh timestamp, so your app's replay protection (Bolt rejects
 a request more than five minutes old) doesn't limit what reaches it through the relay: every request
-it forwards is new. That's another reason the relay belongs on your machine or behind a `token`, not
-in front of an app that holds real data.
+it forwards is new. That's another reason the relay belongs on your machine or in a
+protected preview, not in front of an app that holds real data.
 
 ## Signing without the relay
 
