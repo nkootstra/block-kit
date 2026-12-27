@@ -155,6 +155,16 @@ export function InteractiveMessage({ ts, blocks }: { ts: string; blocks: AnyBloc
 }
 ```
 
+The component posts to a relay route on your server, `app/api/slack/relay/route.ts`. Outside your own machine
+that route has to check who is asking: [Check who is asking](/guides/connecting-your-app#check-who-is-asking)
+shows the whole route, and says what the check doesn't cover.
+
+Three secrets play a part, and only the last may be in the page:
+
+- **The signing secret and the bot token** stay in server code, in variables without a `NEXT_PUBLIC_` prefix.
+- **The relay's optional `token`** ships in the page. It keeps out callers that can't open the page, and says
+  nothing about who someone is.
+
 The page itself stays a Server Component fetching data; only the piece that needs `onAction` and friends
 opts into the client, per [Connecting to your app](/guides/connecting-your-app).
 
