@@ -52,6 +52,9 @@ jobs:
       # updated" footer and sitemap <lastmod> follow the releases it lists rather than its own last
       # commit. The change stays in this checkout; see scripts/changelog-date.ts.
       - if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        env:
+          # Reads the date the newest release was published.
+          GH_TOKEN: ${{ github.token }}
         run: bun scripts/changelog-date.ts
       - run: bunx turbo run build type-check test $AFFECTED
         env:

@@ -5,6 +5,9 @@
  * `lastModified` frontmatter wins over the commit date, so CI writes the newest release's date
  * there before it builds the docs for a deploy. Nothing is committed.
  *
+ * The date is the day GitHub published the release, in UTC, as the page's own list has it. The tag
+ * only knows its commit's date, which can be a day earlier.
+ *
  *   bun scripts/changelog-date.ts
  */
 import { $ } from "bun";
@@ -21,13 +24,18 @@ export function stampLastModified(page: string, date: string): string {
   return `---\n${[...fields, `lastModified: ${date}`].join("\n")}\n---\n${page.slice(match[0].length)}`;
 }
 
-/** The highest `vX.Y.Z` among `<tag> <ISO date>` lines, with its date in UTC. */
-export function newestRelease(lines: string[]): { tag: string; date: string } | undefined {
-  const releases = lines
-    .map((line) => line.trim().split(" "))
-    .flatMap(([tag = "", iso = ""]) => {
+/** A release as `gh release list --json tagName,publishedAt` gives it. */
+interface Release {
+  tagName: string;
+  publishedAt: string;
+}
+
+/** The release with the highest `vX.Y.Z`, and the day it was published in UTC. */
+export function newestRelease(published: Release[]): { tag: string; date: string } | undefined {
+  const releases = published
+    .flatMap(({ tagName: tag, publishedAt }) => {
       const version = RELEASE.exec(tag);
-      return version ? [{ tag, iso, version: version.slice(1).map(Number) }] : [];
+      return version ? [{ tag, publishedAt, version: version.slice(1).map(Number) }] : [];
     })
     .toSorted((a, b) => {
       for (let i = 0; i < 3; i++)
@@ -35,16 +43,17 @@ export function newestRelease(lines: string[]): { tag: string; date: string } | 
       return 0;
     });
   const newest = releases[0];
-  return newest && { tag: newest.tag, date: new Date(newest.iso).toISOString().slice(0, 10) };
+  return (
+    newest && { tag: newest.tag, date: new Date(newest.publishedAt).toISOString().slice(0, 10) }
+  );
 }
 
 if (import.meta.main) {
-  const format = "%(refname:short) %(creatordate:iso-strict)";
-  const pattern = "refs/tags/v*";
-  const tags = await $`git for-each-ref --format=${format} ${pattern}`.text();
-  const newest = newestRelease(tags.split("\n").filter(Boolean));
+  const published: Release[] =
+    await $`gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName,publishedAt`.json();
+  const newest = newestRelease(published);
   if (!newest) {
-    console.log("No release tags; the changelog page keeps its commit date.");
+    console.log("No releases; the changelog page keeps its commit date.");
   } else {
     await Bun.write(PAGE, stampLastModified(await Bun.file(PAGE).text(), newest.date));
     console.log(`Dated the changelog page ${newest.date}, from ${newest.tag}.`);

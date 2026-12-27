@@ -34,13 +34,20 @@ Every release.
 });
 
 describe("newestRelease", () => {
-  it("picks the highest version, not the latest tagged", () => {
+  it("takes the day a release was published, in UTC, as the changelog lists it", () => {
+    expect(newestRelease([{ tagName: "v0.13.0", publishedAt: "2026-12-27T06:38:09Z" }])).toEqual({
+      tag: "v0.13.0",
+      date: "2026-12-27",
+    });
+  });
+
+  it("picks the highest version, not the latest published", () => {
     expect(
       newestRelease([
-        "v0.8.8 2026-11-18T10:00:00+01:00",
-        "v0.10.0 2026-11-20T09:00:00+01:00",
-        "v0.9.1 2026-11-21T09:00:00+01:00",
-        "not-a-release 2026-11-22T09:00:00+01:00",
+        { tagName: "v0.8.8", publishedAt: "2026-11-22T10:00:00Z" },
+        { tagName: "v0.10.0", publishedAt: "2026-11-20T09:00:00Z" },
+        { tagName: "v0.9.1", publishedAt: "2026-11-21T09:00:00Z" },
+        { tagName: "not-a-release", publishedAt: "2026-11-23T09:00:00Z" },
       ]),
     ).toEqual({ tag: "v0.10.0", date: "2026-11-20" });
     expect(newestRelease([])).toBeUndefined();
