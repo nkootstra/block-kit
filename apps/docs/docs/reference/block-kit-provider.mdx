@@ -112,7 +112,7 @@ attachments, and what `mentionHref` returns), link buttons and overflow options 
 `https`, `mailto`, `tel` or `slack` URL, or one without a scheme, like `/settings`, `#notes` or `//example.com`. Any other scheme,
 such as `javascript:`, `data:` or `vbscript:`, is dropped: the link keeps its text but has no
 `href`, and a button still sends its action but opens nothing. In mrkdwn, `<javascript:...|label>`
-is no link at all, as in Slack: it shows as typed. In mrkdwn and `markdown` blocks a link such as
+is no link at all, as in Slack: it shows as typed. A URL without a scheme, such as `</settings|label>`, is no link in mrkdwn either. In mrkdwn and `markdown` blocks a link such as
 `ftp://example.com` keeps Slack's card with the address, whose Open in new tab opens nothing either. A `javascript:`, `data:` or `vbscript:` address never has that card. The check reads the scheme as a browser does, in any case and without the spaces, control characters, tabs
 and newlines a browser strips first, so `\tJava\nScript:` is caught too.
 

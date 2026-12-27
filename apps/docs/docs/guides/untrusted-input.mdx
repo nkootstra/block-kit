@@ -28,9 +28,8 @@ Your server's part, each explained below:
   payload, so text in a block can't inject markup or script.
 - **Link URLs:** links, link buttons and overflow options keep only `http`, `https`, `mailto`,
   `tel`, `slack` and relative URLs. Any other scheme is dropped without an error: the link keeps its text
-  and loses its `href`, and a button still sends its action but opens nothing. The scheme is read as a
-  browser reads it: in any case, without the spaces and control characters around the URL and the tabs and
-  line breaks in it. See [URL safety](/reference/block-kit-provider#url-safety).
+  and loses its `href`, and a button still sends its action but opens nothing. See
+  [URL safety](/reference/block-kit-provider#url-safety).
 - **Styles and class names:** a payload value only reaches a style or a class once it has been
   checked, because a server render writes both into the HTML as they are. An attachment's color
   must be `good`, `warning`, `danger` or a hex color, a rich text `color` swatch a hex color, and
@@ -45,7 +44,7 @@ Your server's part, each explained below:
   whatever host the payload names. Render payloads from people you don't trust only where that's acceptable,
   or replace the image block with one that checks the host (see [Custom blocks](/reference/custom-blocks#replace-a-built-in)).
 - **Emoji:** standard emoji come from jsDelivr, so its servers see each viewer's IP address, whoever wrote the
-  payload. You can [host the images yourself](/guides/emoji#standard-emoji).
+  payload. You can [host the images yourself](/guides/emoji).
 - **Relative URLs:** a relative link or image URL resolves against the page that renders the
   message, not against Slack. `/settings` links to your own app's `/settings`, and an `image_url`
   of `/api/export` makes the viewer's browser send a GET request to your own server, with their
