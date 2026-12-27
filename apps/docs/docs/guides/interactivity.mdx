@@ -277,7 +277,7 @@ working.
 ### Set a time limit
 
 A promise that never settles leaves the spinner on, and its button sends nothing until the page reloads or
-an update replaces it. The package sets no limit of its own, so give your request one:
+an update puts [another button](/elements/button) in its place. The package sets no limit of its own, so give your request one:
 
 ```tsx
 onAction={async (action, { message }) => {
@@ -291,7 +291,7 @@ onAction={async (action, { message }) => {
 
 The package doesn't show or log an error from `onAction` or `onPayload`, so catch it yourself if people should
 know that nothing happened. `httpTransport` has no limit either; give it one through its `fetch`, which covers
-modal submissions too:
+modal submissions too. A request that runs out of time reaches its `onError`:
 
 ```ts
 const transport = httpTransport({
