@@ -1,4 +1,7 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, onTestFinished } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
 import { newestRelease, stampLastModified } from "./changelog-date";
 
 const PAGE = `---
@@ -51,5 +54,23 @@ describe("newestRelease", () => {
       ]),
     ).toEqual({ tag: "v0.10.0", date: "2026-11-20" });
     expect(newestRelease([])).toBeUndefined();
+  });
+});
+
+describe("changelog-date.ts", () => {
+  it.each([
+    ["gh fails", "echo 'HTTP 502: Bad Gateway' >&2; exit 1", "HTTP 502: Bad Gateway"],
+    ["gh answers with something else", "echo '<html>'", "SyntaxError"],
+  ])("stops the deploy and says why when %s", (_, script, reason) => {
+    const bin = mkdtempSync(join(tmpdir(), "changelog-date-"));
+    onTestFinished(() => rmSync(bin, { recursive: true, force: true }));
+    writeFileSync(join(bin, "gh"), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+    const { exitCode, stdout } = Bun.spawnSync(
+      [process.execPath, join(import.meta.dir, "changelog-date.ts")],
+      { env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` } },
+    );
+    expect(stdout.toString()).toContain(reason);
+    expect(stdout.toString()).toContain("::error::Couldn't read the releases from GitHub");
+    expect(exitCode).toBe(1);
   });
 });

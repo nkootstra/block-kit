@@ -49,8 +49,18 @@ export function newestRelease(published: Release[]): { tag: string; date: string
 }
 
 if (import.meta.main) {
-  const published: Release[] =
-    await $`gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName,publishedAt`.json();
+  let published: Release[];
+  try {
+    published =
+      await $`gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName,publishedAt`.json();
+  } catch (error) {
+    // What `gh` said, or why its answer couldn't be read. `.json()` keeps it out of the log.
+    console.log(error instanceof $.ShellError ? error.stderr.toString().trim() : String(error));
+    console.log(
+      "::error::Couldn't read the releases from GitHub, so nothing was deployed. Run the deploy again.",
+    );
+    process.exit(1);
+  }
   const newest = newestRelease(published);
   if (!newest) {
     console.log("No releases; the changelog page keeps its commit date.");
