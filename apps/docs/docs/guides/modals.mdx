@@ -212,8 +212,8 @@ While the promise `onSubmit` returned is pending, pressing Submit again sends no
 Nothing on the page shows the wait, and Close and Cancel keep working. If the modal shows another view
 meanwhile, such as the next step of a form, that one can be submitted. Once the promise settles, with a
 `response_action` or a rejection, a modal that is still open can be submitted again. A promise that never
-settles keeps Submit from sending that view, so make sure yours always does, for example with a timeout
-on the request.
+settles keeps Submit from sending that view, so [set a time limit](/guides/interactivity#set-a-time-limit) on
+the request.
 
 ## Validation errors
 
