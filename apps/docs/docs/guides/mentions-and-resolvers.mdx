@@ -270,6 +270,8 @@ up any user and channel the bot can see.
   in browser code (and in a `NEXT_PUBLIC_` or `VITE_` variable). Pass the same value to
   `httpResolverClient`.
 - The bot token is the opposite: it never leaves the server, and it has only the scopes above.
+- The relay token doesn't say who someone is. For that, check your own login before you call the relay,
+  [as with the interaction relay](/guides/connecting-your-app#check-who-is-asking).
 
 ## In the browser: httpResolverClient
 

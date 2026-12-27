@@ -150,6 +150,33 @@ export function InteractiveMessage({ ts, blocks }: { ts: string; blocks: AnyBloc
 }
 ```
 
+```ts
+// app/api/slack/relay/route.ts
+import { createInteractionRelay } from "@nkootstra/block-kit/server";
+import { getSession } from "@/lib/session"; // your app's own login
+
+const relay = createInteractionRelay({
+  requestUrl: process.env.SLACK_REQUEST_URL!,
+  signingSecret: process.env.SLACK_SIGNING_SECRET!,
+});
+
+export async function POST(request: Request) {
+  const session = await getSession(request);
+  if (!session?.canUseSlackApp) return new Response("Forbidden", { status: 403 });
+  return relay(request);
+}
+```
+
+The relay signs whatever it's sent, so outside your own machine it has to check who is asking, as this route
+does. It is meant for development and previews:
+[Protecting the relay](/guides/connecting-your-app#protecting-the-relay) says what the check doesn't cover.
+
+Three secrets play a part, and only the last may be in the page:
+
+- **The signing secret and the bot token** stay in server code, in variables without a `NEXT_PUBLIC_` prefix.
+- **The relay's optional `token`** ships in the page. It keeps out callers that can't open the page, and says
+  nothing about who someone is.
+
 The page itself stays a Server Component fetching data; only the piece that needs `onAction` and friends
 opts into the client, per [Connecting to your app](/guides/connecting-your-app).
 
