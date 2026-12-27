@@ -136,8 +136,9 @@ A few things behave the way they do in Slack:
 - `select` picks options by `value` or by their [text](#name-an-element), all of it: "Slow" doesn't pick
   "Slow lane". For a users, conversations or channels select, give the ID:
   `ui.select("owner", "U0123456789")`. `resolvers.directory` doesn't have to list it, but if you pass one, an ID it
-  doesn't list has to look like Slack's. A name it lists works too, unless the row also shows a full name
-  (`realName`). A name that matches no row throws.
+  doesn't list has to look like Slack's. A name it lists works too, unless the row shows more text after it:
+  a full name (`realName`), a `badge` or "(you)" (`self`). A name that matches no row throws. Without a directory,
+  any text is sent as the ID.
   A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
