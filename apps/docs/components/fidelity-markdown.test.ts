@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { type FidelityData, fidelityMarkdown, fidelityToMarkdown, pct } from "./fidelity-markdown";
+import {
+  type FidelityData,
+  fidelityMarkdown,
+  fidelityToMarkdown,
+  pct,
+  textOnlyNote,
+} from "./fidelity-markdown";
 
 const count = (have: number, expected: number) => ({ have, expected });
 const none = count(0, 0);
@@ -34,6 +40,7 @@ const data = {
       underOne: 1861,
       worst: { reference: "a@b", mismatch: 22.59 },
     },
+    textOnly: 1,
     text: { checked: 1876, clean: 1756 },
     types: [
       {
@@ -91,6 +98,7 @@ describe("fidelityToMarkdown", () => {
     expect(md).toContain("**826 of 1,875** captures at 0.00% pixel mismatch (44%)");
     expect(md).toContain("**22.59%** is the largest mismatch recorded, in `a@b`");
     expect(md).toContain("more than 0.1 percentage points");
+    expect(md).toContain("1 capture shows a submitted modal and is compared for text only");
   });
 
   it("tabulates a kind's types, with incomplete cells in bold and uncapturable types explained", () => {
@@ -121,6 +129,13 @@ describe("fidelityMarkdown", () => {
   it("leaves a tag with props it doesn't know as it is", () => {
     expect(fidelityMarkdown({ props: { part: "everything" } })).toBeNull();
     expect(fidelityMarkdown({ props: { part: "types", kind: "composition" } })).toBeNull();
+  });
+});
+
+describe("textOnlyNote", () => {
+  it("agrees with the count, and says nothing when every capture is scored", () => {
+    expect(textOnlyNote(0)).toBe("");
+    expect(textOnlyNote(2)).toContain("2 captures show a submitted modal and are compared");
   });
 });
 

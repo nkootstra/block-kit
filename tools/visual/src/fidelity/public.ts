@@ -15,7 +15,7 @@
  * `publicReport` is pure, so it can be tested on small inputs; `readPublicReport` reads the files.
  */
 import { join } from "node:path";
-import { referenceNames } from "../baseline";
+import { referenceNames, scoresPixels } from "../baseline";
 import {
   coverage,
   expectedInputStates,
@@ -157,6 +157,8 @@ export interface PublicReport {
   notCapturable: { fixture: string; reason: string }[];
   /** What the Linux baselines record of the last comparison on main. */
   pixels: PixelStats;
+  /** References compared for their text only (`scoresPixels` in baseline.ts), so not in `pixels`. */
+  textOnly: number;
   text: TextStats;
   types: TypeRow[];
 }
@@ -299,6 +301,7 @@ export function publicReport(inputs: Inputs): PublicReport {
     missing,
     notCapturable,
     pixels: pixelStats(references, visual),
+    textOnly: [...references].filter((name) => !scoresPixels(name)).length,
     text: textStats(references, text),
     types,
   };
