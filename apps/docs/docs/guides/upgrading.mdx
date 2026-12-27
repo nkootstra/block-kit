@@ -59,8 +59,8 @@ If you have ten minutes, check these first:
 - **A second press on Submit sends nothing while your promise is pending.** Each press used to call
   `onSubmit`, so a double click could save twice. Close and Cancel keep working, another view the modal shows
   can be submitted, and so can a modal that stays open after `errors` or a rejection.
-- **A promise that never settles** keeps its button from sending, so make sure yours always settles, for
-  example with a timeout on the request.
+- **A promise that never settles** keeps its button from sending, and Submit from sending its view.
+  [Set a time limit](/guides/interactivity#set-a-time-limit) on the request, so yours always settles.
 - **`onStateChange` is called before the `useEffect`s and `useLayoutEffect`s** of the component that renders the
   provider, because an input that starts with a value reports it before the page is painted. Set up what your
   handler uses in the render. A custom element that reports a first value should do so in a `useLayoutEffect`

@@ -263,7 +263,7 @@ For a second after a press, the button ignores further presses, as Slack's does,
 click sends one action. It has `aria-disabled="true"` meanwhile. If your `onAction`
 returned a promise, a press on the same button also sends nothing until that promise settles, resolved
 or rejected; it only starts another second. Other buttons keep working. A promise that never settles
-keeps the button from sending again, so give your request a timeout.
+keeps the button from sending again, so [set a time limit](/guides/interactivity#set-a-time-limit) on your request.
 
 An update that only changes the button's text, `style` or `confirm`, such as "Save" to "Saving…",
 leaves it the same button. One with another `block_id`, `action_id`, `value` or `url` is a new button:

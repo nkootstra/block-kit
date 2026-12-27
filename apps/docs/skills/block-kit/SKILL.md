@@ -74,7 +74,7 @@ pushes or updates modals, and `state` holds the current value of every input. Re
 elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
 settles, resolved or rejected. Handlers that return anything else show no spinner. A pressed `button`
 ignores presses for a second (`aria-disabled="true"`), and sends nothing while its own promise is
-pending, so make sure that promise always settles. Other buttons keep working.
+pending, so give the request a time limit (`signal: AbortSignal.timeout(10_000)`). Other buttons keep working.
 
 ```tsx
 import {
