@@ -252,21 +252,8 @@ workflow's trigger metadata, without actually invoking a trigger URL.
 While a promise returned from `onAction` or `onPayload` is pending, a spinner shows after the
 block's elements ([Waiting on your app](/guides/interactivity#waiting-on-your-app)).
 
-Each element type dispatches a different shape of `onAction` payload, all sharing `type`,
-`action_id`, `block_id`, and `action_ts`:
-
-- **`button`**: `value` (if set), plus `url` and `style` when present.
-- **`static_select` / `external_select`**: `selected_option: { text, value }`.
-- **`multi_static_select` / `multi_external_select`**: `selected_options: [...]`.
-- **`users_select`**: `selected_user: "U0ADA"`; **`multi_users_select`**: `selected_users: [...]`.
-- **`conversations_select`**: `selected_conversation: "C0GENERAL"`; **`multi_conversations_select`**: `selected_conversations: [...]`.
-- **`channels_select`**: `selected_channel: "C0GENERAL"`; **`multi_channels_select`**: `selected_channels: [...]`.
-- **`checkboxes`**: `selected_options: [...]` (every checked option, not just the one clicked).
-- **`radio_buttons`**: `selected_option: { text, value }`.
-- **`datepicker`**: `selected_date: "1990-04-28"` (or `null` when cleared).
-- **`timepicker`**: `selected_time: "13:37"`.
-- **`overflow`**: `selected_option: { text, value, url? }`, and opens `url` in a new tab if set.
-- **`workflow_button`**: `text`, `workflow`, and `style` (if set).
+Each action has `type`, `action_id`, `block_id` and `action_ts`, and its value in a field that depends on the
+element: [BlockAction](/reference/payloads#blockaction) lists them.
 
 For example, picking an option from the static select above dispatches:
 

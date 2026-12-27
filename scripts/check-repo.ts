@@ -13,6 +13,7 @@
  *   template still has the sections `pr-template.yml` requires;
  * - the docs site names every component, hook and function each entry point exports, every
  *   `BlockKitProvider` prop and every resolver, so a new one can't ship undocumented;
+ * - the interfaces on the Payloads page are the package's own declarations;
  * - nothing that looks like a real Slack ID, a Slack token or a real email address is committed
  *   outside the reference snapshots, which `references:check` covers.
  *
@@ -355,6 +356,40 @@ export function checkDocsCoverage(
   return problems;
 }
 
+/** The page that shows the payload builders' types in full. Other pages may shorten one. */
+const TYPES_PAGE = "apps/docs/docs/reference/payloads.mdx";
+
+/** The interfaces a file declares, each as written from `interface` to its closing brace, by name. */
+function interfaces(text: string, prefix = ""): Map<string, string> {
+  const found = text.matchAll(
+    new RegExp(`^${prefix}(interface (\\w+)[^{\\n]*\\{\\n[\\s\\S]*?^\\})`, "gm"),
+  );
+  return new Map([...found].map((m) => [m[2]!, m[1]!]));
+}
+
+/**
+ * The Payloads page shows each interface as the package declares it, so its types and optional
+ * fields can't go stale. One the package no longer declares, or not as an interface, is a problem too.
+ */
+export function checkDocsTypes(sources: Sources): Problem[] {
+  const declared = new Map(
+    TYPE_SOURCES.flatMap((file) => [...interfaces(sources.get(file) ?? "", "export ")]),
+  );
+  return [...interfaces(sources.get(TYPES_PAGE) ?? "")].flatMap(([name, shown]) =>
+    declared.get(name) === shown
+      ? []
+      : [
+          {
+            file: TYPES_PAGE,
+            message: `interface ${name} isn't what the package declares: copy it from its source`,
+          },
+        ],
+  );
+}
+
+/** Where the package declares what its payload builders take and return. */
+const TYPE_SOURCES = ["packages/block-kit/src/payloads.ts", "packages/block-kit/src/context.tsx"];
+
 /** The source of each entry point in the package's `exports` (tsdown.config.ts). */
 const ENTRIES = [
   "packages/block-kit/src/index.ts",
@@ -382,12 +417,14 @@ const REQUIRED = [
   "packages/block-kit/package.json",
   ...ENTRIES,
   "packages/block-kit/src/context.tsx",
+  "packages/block-kit/src/payloads.ts",
+  TYPES_PAGE,
 ];
 
 const TEXT = /\.(md|mdx|json|jsonc|ts|tsx|js|mjs|css|astro|yml|yaml|html|txt|sh)$/;
 const SKIP = /\.reference\.html(\.br)?$|(^|\/)(node_modules|dist|\.turbo|\.blume|\.astro|\.next)\//;
 
-async function readSources(): Promise<Sources> {
+export async function readSources(): Promise<Sources> {
   const listed = await Bun.$`git ls-files --cached --others --exclude-standard`.cwd(ROOT).text();
   const sources: Sources = new Map();
   for (const file of listed.split("\n")) {
@@ -397,8 +434,7 @@ async function readSources(): Promise<Sources> {
   return sources;
 }
 
-export async function checkRepo(): Promise<Problem[]> {
-  const sources = await readSources();
+export async function checkRepo(sources: Sources): Promise<Problem[]> {
   const problems = [
     ...REQUIRED.filter((file) => !sources.has(file)).map((file) => ({
       file,
@@ -438,6 +474,7 @@ export async function checkRepo(): Promise<Problem[]> {
     const docs = pages.map(([, text]) => text).join("\n");
     problems.push(...checkDocsCoverage(entries, context, docs, KNOWN_UNDOCUMENTED));
   }
+  problems.push(...checkDocsTypes(sources));
   const license = Bun.file(join(ROOT, "LICENSE"));
   const copy = Bun.file(join(ROOT, "packages/block-kit/LICENSE"));
   if (!(await copy.exists()) || (await copy.text()) !== (await license.text())) {
@@ -450,7 +487,7 @@ export async function checkRepo(): Promise<Problem[]> {
 }
 
 if (import.meta.main) {
-  const problems = await checkRepo();
+  const problems = await checkRepo(await readSources());
   if (problems.length > 0) {
     console.error(
       `Repository rules broken:\n  ${problems.map((p) => `${p.file}: ${p.message}`).join("\n  ")}`,

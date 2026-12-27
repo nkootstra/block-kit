@@ -1,12 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import {
   checkDocsCoverage,
+  checkDocsTypes,
   checkLinks,
   checkPrivateData,
   checkReadmes,
+  checkRepo,
   checkVersions,
   checkWorkflows,
   isRealSlackId,
+  readSources,
   relativeLinks,
   section,
 } from "./check-repo";
@@ -193,5 +196,58 @@ describe("checkDocsCoverage", () => {
         },
       ],
     );
+  });
+});
+
+describe("checkDocsTypes", () => {
+  const page = "apps/docs/docs/reference/payloads.mdx";
+  const shown = "interface ViewLike {\n  /** Its ID. */\n  id?: string;\n  type: string;\n}";
+  const problem = {
+    file: page,
+    message: "interface ViewLike isn't what the package declares: copy it from its source",
+  };
+  const check = (block: string, source = `/** A view. */\nexport ${shown}\n`, file = page) =>
+    checkDocsTypes(
+      files({
+        "packages/block-kit/src/payloads.ts": source,
+        [file]: `Text.\n\n\`\`\`ts\n${block}\n\`\`\`\n`,
+      }),
+    );
+
+  it("passes when the page shows an interface as the package declares it", () => {
+    expect(check(shown)).toEqual([]);
+    const extended = shown.replace("ViewLike", "ViewLike extends Stored");
+    expect(check(extended, `export ${extended}\n`)).toEqual([]);
+  });
+
+  it.each([
+    ["misses a field", shown.replace("  type: string;\n", "")],
+    ["extends another", shown.replace("ViewLike", "ViewLike extends Stored")],
+    ["makes an optional field required", shown.replace("id?", "id")],
+  ])("fails when the page %s", (_, block) => {
+    expect(check(block)).toEqual([problem]);
+  });
+
+  it.each([
+    ["extends another", `export ${shown.replace("ViewLike", "ViewLike extends Stored")}\n`],
+    ["is a type now", "export type ViewLike = {\n  id?: string;\n  type: string;\n};\n"],
+    ["is gone", ""],
+  ])("fails when the package's declaration %s", (_, source) => {
+    expect(check(shown, source)).toEqual([problem]);
+  });
+
+  it("lets another page shorten an interface", () => {
+    expect(
+      check("interface ViewLike {\n  type: string;\n}", undefined, "apps/docs/docs/a.mdx"),
+    ).toEqual([]);
+  });
+
+  it("is one of the repository's checks", async () => {
+    const sources = await readSources();
+    sources.set(
+      page,
+      sources.get(page)!.replace(/^interface ViewLike \{\n/m, "$&  extra: string;\n"),
+    );
+    expect(await checkRepo(sources)).toEqual([problem]);
   });
 });
