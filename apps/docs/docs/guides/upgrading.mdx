@@ -17,8 +17,8 @@ Most apps need only the first two groups: [what breaks code or tests](#breaks-co
 
 If you have ten minutes, check these first:
 
-- **Content Security Policy:** if you have one, allow `cdn.jsdelivr.net` in `img-src` and `data:` in
-  `font-src` ([why](#content-security-policy-and-fonts)).
+- **Content Security Policy:** if you have one, compare it with [the full list](/installation#content-security-policy).
+  Typed emoji and five icons need sources they didn't before ([why](#content-security-policy-and-fonts)).
 - **Promises from `onAction`, `onPayload` and `onSubmit`:** make sure each one settles. Until it does, its
   [button sends nothing](#handlers).
 - **State in your handlers:** it holds the values of [one message or view](#payloads-and-state), and no longer
@@ -37,6 +37,7 @@ If you have ten minutes, check these first:
 - Five icons, in date, time, email and URL fields and a data table's filter, are small fonts in `data:` URLs
   in the stylesheet. Allow `data:` in `font-src` to get them exactly where Slack draws them. Without it you
   see the same icons as SVGs, about a pixel off at most.
+- [Installation](/installation#content-security-policy) lists every source a policy needs.
 - The package ships the build of Lato that Slack serves, with the letters of Latin-script languages
   (Vietnamese included), modern Cyrillic and modern Greek. Import `@nkootstra/block-kit/fonts.css` instead of
   `@fontsource/lato`, so text is as wide as in Slack; [Installation](/installation) shows how. Without that
@@ -58,8 +59,8 @@ If you have ten minutes, check these first:
 - **A second press on Submit sends nothing while your promise is pending.** Each press used to call
   `onSubmit`, so a double click could save twice. Close and Cancel keep working, another view the modal shows
   can be submitted, and so can a modal that stays open after `errors` or a rejection.
-- **A promise that never settles** keeps its button from sending, so make sure yours always settles, for
-  example with a timeout on the request.
+- **A promise that never settles** keeps its button from sending, and Submit from sending its view.
+  [Set a time limit](/guides/interactivity#set-a-time-limit) on the request, so yours always settles.
 - **`onStateChange` is called before the `useEffect`s and `useLayoutEffect`s** of the component that renders the
   provider, because an input that starts with a value reports it before the page is painted. Set up what your
   handler uses in the render. A custom element that reports a first value should do so in a `useLayoutEffect`

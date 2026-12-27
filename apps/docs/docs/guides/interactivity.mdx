@@ -272,8 +272,33 @@ its request, so actions sent to an app show the spinner until the app replies.
 
 As in Slack, a pressed button ignores presses for a second, so a double click sends one action. While
 its promise is pending, a later press on the same button sends nothing either; other buttons keep
-working. A promise that never settles keeps the button from sending again, so give your request a
-timeout.
+working.
+
+### Set a time limit
+
+A promise that never settles leaves the spinner on, and its button sends nothing until the page reloads or
+an update puts [another button](/elements/button) in its place. The package sets no limit of its own, so give your request one:
+
+```tsx
+onAction={async (action, { message }) => {
+  if (action.action_id !== "approve") return;
+  // Rejects after 10 seconds: the spinner goes and the button can send again.
+  const signal = AbortSignal.timeout(10_000);
+  const res = await fetch("/api/approve", { method: "POST", signal });
+  message?.update({ blocks: await res.json() });
+}}
+```
+
+The package doesn't show or log an error from `onAction` or `onPayload`, so catch it yourself if people should
+know that nothing happened. `httpTransport` has no limit either; give it one through its `fetch`, which covers
+modal submissions too. A request that runs out of time reaches its `onError`:
+
+```ts
+const transport = httpTransport({
+  url: "/api/slack/relay",
+  fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10_000) }),
+});
+```
 
 ## onPayload: the full Slack payload
 

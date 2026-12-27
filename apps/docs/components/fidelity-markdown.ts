@@ -35,6 +35,15 @@ export const day = (iso: string | null) =>
       })
     : "never";
 
+/**
+ * Why fewer captures have a pixel mismatch than were compared: Block Kit Builder doesn't check a
+ * modal's inputs, so its capture of a submitted one lacks the errors we draw. Empty without any.
+ */
+export const textOnlyNote = (count: number) =>
+  count === 0
+    ? ""
+    : ` ${n(count)} ${count === 1 ? "capture shows" : "captures show"} a submitted modal and ${count === 1 ? "is" : "are"} compared for text only: Slack's preview leaves out the errors that Slack, and this package, show there.`;
+
 /** The column headings of the per-type tables. */
 export const HEADINGS: Record<Variant, string> = {
   light: "Light",
@@ -77,7 +86,7 @@ export function fidelityToMarkdown(data: FidelityData, part: Part, kind: Kind = 
         : "- No mismatch recorded",
       `- **${n(text.clean)} of ${n(text.checked)}** captures whose text runs match Slack's in position, width, font and color${pct(text.clean, text.checked)}`,
       "",
-      `A pull request fails when any capture's mismatch grows by more than ${tolerance} percentage points, or a capture gains a text-run finding.`,
+      `A pull request fails when any capture's mismatch grows by more than ${tolerance} percentage points, or a capture gains a text-run finding.${textOnlyNote(report.textOnly)}`,
     ].join("\n");
   }
   if (part === "types") {

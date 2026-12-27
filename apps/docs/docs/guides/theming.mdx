@@ -64,9 +64,11 @@ Leave `theme` unset to follow the page's own `data-theme`/`prefers-color-scheme`
 
 Slack offers several dark themes; the dark values follow its default one. Callout backgrounds and
 area chart fills in dark mode are derived from that palette rather than measured. To match another
-theme, override the tokens under `[data-theme="dark"]`:
+theme, override the tokens for the dark theme. This does it where `data-theme` or the `theme` prop sets it;
+[CSS custom properties](#css-custom-properties) shows how to cover the system setting too:
 
 ```css
+:root[data-theme="dark"],
 [data-theme="dark"] {
   --sbk-callout-green-bg: #1f3a2c;
   --sbk-chart-area-1: #5c3320;
@@ -80,8 +82,9 @@ and dialogs included.
 
 ## CSS custom properties
 
-The full set lives in `base.css` and `Message.css`. Override any of them after importing the
-stylesheet to restyle without touching the components. If you let people pick colors, check the
+The full set is in the package's `styles.css`. Override any of them after importing the
+stylesheet to restyle without touching the components. [Upgrading](/guides/upgrading#css-properties) lists the
+ones 0.13 removed or uses in other places. If you let people pick colors, check the
 value (a hex color, say) before you write it into a `--sbk-*` property: a CSS value can carry
 `url(…)`, which makes the browser load another host. The main tokens:
 
@@ -89,12 +92,13 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
   type={{
     "--sbk-font": {
       type: "string",
-      default: '"Slack-Lato", Lato, sans-serif',
+      default: '"Slack-Lato", Lato, appleLogo, sans-serif',
       description: "Body font. See Fonts below.",
     },
     "--sbk-font-mono": {
       type: "string",
-      default: '"Slack-Roboto-Mono", "Roboto Mono", monospace',
+      default:
+        '"Slack-Roboto-Mono", "Roboto Mono", Monaco, Menlo, Consolas, "Courier New", monospace',
       description: "Code font.",
     },
     "--sbk-text": {
@@ -258,12 +262,28 @@ value (a hex color, say) before you write it into a `--sbk-*` property: a CSS va
   }}
 />
 
+Set a property where the stylesheet does, for each theme. On `:root` alone it changes only the light
+theme, and not inside a provider with a `theme`:
+
 ```css
-:root {
+:root,
+[data-theme="light"] {
   --sbk-primary: #1264a3;
-  --sbk-primary-hover: #0b4c80;
+}
+
+/* Dark, from the system setting and from data-theme or the theme prop. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sbk-primary: #0b4c80;
+  }
+}
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --sbk-primary: #0b4c80;
 }
 ```
+
+The button's hover and pressed colors follow from it: they are a tint over `--sbk-primary`.
 
 ## Fonts
 

@@ -8,7 +8,7 @@ seo:
 
 The provider builds Slack's interaction payloads for you and passes them to `onPayload`, `onSubmit`, `onClose` and `onOptions`. The same builders are exported, for tests or for payloads you send yourself.
 
-Each builder returns the JSON Slack would send, with the placeholder identity (`T00000000`, `U00000000`, `A00000000`) unless you pass `identity`. `identity` takes camelCase keys (`apiAppId`, `triggerId`, `responseUrl`); the payload has Slack's snake_case ones (`api_app_id`, `trigger_id`, `response_url`).
+Each builder returns the JSON Slack would send, with the placeholder identity (`T00000000`, `U00000000`, `A00000000`) unless you pass `identity`. What you pass is camelCase where it's the builder's own: the options, a message container (`messageTs`, `channelId`) and `identity` (`apiAppId`, `triggerId`, `responseUrl`). Objects that go into the payload as they are keep Slack's snake_case: `action`, `state`, `view`, and the `team` and `user` in `identity` (`team_id`, `enterprise_id`). The payload itself is snake_case throughout.
 
 :::warning
 These payloads are built in the browser, so they prove nothing about who sent them. Never use a field in one (`user`, `team`, `token` or any other) to decide who is acting or what they may do; take that from your own session. Your app accepts a request as Slack's only when its signature checks out, and the relay that signs builder payloads is development tooling: see [Why the signing secret must stay server-side](/guides/connecting-your-app#why-the-signing-secret-must-stay-server-side). An `identity` ships in the page, so give it [placeholder or test values](/reference/block-kit-provider), never a real verification token or `response_url`. [Untrusted input](/guides/untrusted-input) lists what to check on the server.
@@ -79,9 +79,16 @@ const payload = buildBlockSuggestionPayload({
 });
 ```
 
-Your options load URL answers it with an `OptionsResponse`, built from [`SuggestionOption`](/elements/select-menus#external-select) objects (`text`, `value`, and an optional `description` or `url`):
+Your options load URL answers it with an `OptionsResponse`, built from `SuggestionOption` objects:
 
 ```ts
+interface SuggestionOption {
+  text: { type: "plain_text"; text: string; emoji?: boolean };
+  value: string;
+  description?: { type: "plain_text"; text: string; emoji?: boolean };
+  url?: string;
+}
+
 type OptionsResponse =
   | { options: SuggestionOption[] }
   | { option_groups: { label: PlainTextElement; options: SuggestionOption[] }[] };
@@ -89,12 +96,132 @@ type OptionsResponse =
 
 ## Types
 
-| Type                     | Describes                                                                                             |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `BlockAction`            | One entry of `actions`: `type`, `action_id`, `block_id`, `action_ts`, plus the element's value fields |
-| `BlockActionsPayload`    | `MessageBlockActionsPayload \| ViewBlockActionsPayload`                                               |
-| `BlockSuggestionPayload` | The `block_suggestion` payload                                                                        |
-| `Container`              | `MessageContainer \| ViewContainer`                                                                   |
-| `ViewLike`               | The view fields the builders read and echo back                                                       |
-| `ViewResponseAction`     | What `onSubmit` may return: `errors`, `update`, `push` or `clear`                                     |
-| `PayloadIdentity`        | `team`, `user`, `apiAppId`, `token`, `triggerId`, `responseUrl`, `isEnterpriseInstall`, `teamName`    |
+All of these are exported from `@nkootstra/block-kit`. A `?` marks a field you can leave out.
+
+### BlockAction
+
+One entry of `actions`, which `onAction` receives too:
+
+```ts
+interface BlockAction {
+  type: string;
+  action_id: string;
+  block_id: string;
+  action_ts: string;
+  text?: { type: "plain_text"; text: string; emoji?: boolean };
+  value?: string;
+  url?: string;
+  style?: "primary" | "danger";
+  [field: string]: unknown;
+}
+```
+
+The element's value is in a field of its own:
+
+| Element                                                                  | Field                    | Type                                          |
+| ------------------------------------------------------------------------ | ------------------------ | --------------------------------------------- |
+| `button`, `icon_button`, `feedback_buttons`                              | `value`                  | `string`, left out when the button has none   |
+| `workflow_button`                                                        | `workflow`               | the element's `workflow` object               |
+| `overflow`                                                               | `selected_option`        | `{ text, value }`, without the option's `url` |
+| `radio_buttons`                                                          | `selected_option`        | the option                                    |
+| `static_select`, `external_select`                                       | `selected_option`        | the option                                    |
+| `checkboxes`, `multi_static_select`, `multi_external_select`             | `selected_options`       | an array of every selected option             |
+| `users_select`                                                           | `selected_user`          | `string`                                      |
+| `conversations_select`                                                   | `selected_conversation`  | `string`                                      |
+| `channels_select`                                                        | `selected_channel`       | `string`                                      |
+| `multi_users_select`                                                     | `selected_users`         | `string[]`                                    |
+| `multi_conversations_select`                                             | `selected_conversations` | `string[]`                                    |
+| `multi_channels_select`                                                  | `selected_channels`      | `string[]`                                    |
+| `datepicker`                                                             | `selected_date`          | `"YYYY-MM-DD"` or `null`                      |
+| `timepicker`                                                             | `selected_time`          | `"HH:mm"` or `null`                           |
+| `datetimepicker`                                                         | `selected_date_time`     | `number` (Unix time in seconds) or `null`     |
+| `plain_text_input`, `email_text_input`, `url_text_input`, `number_input` | `value`                  | `string`                                      |
+| `rich_text_input`                                                        | `rich_text_value`        | a `rich_text` block                           |
+| `file_input`                                                             | `files`                  | an array of `{ id, name, filetype, size }`    |
+
+### Container
+
+`MessageContainer | ViewContainer`: where the action happened.
+
+```ts
+interface MessageContainer {
+  type: "message";
+  channelId?: string;
+  messageTs: string;
+  isEphemeral?: boolean;
+  /** Raw message object, if available, sent back verbatim as payload.message. */
+  message?: Record<string, unknown>;
+}
+
+interface ViewContainer {
+  type: "view";
+  view: ViewLike;
+}
+```
+
+### ViewLike
+
+The view fields the builders read and echo back:
+
+```ts
+interface ViewLike {
+  /** Slack assigns this at `views.open` time; default to a placeholder id for standalone previews. */
+  id?: string;
+  type: "modal" | "home";
+  callback_id?: string;
+  private_metadata?: string;
+  hash?: string;
+  blocks: AnyBlock[];
+  title?: { type: "plain_text"; text: string; emoji?: boolean } | null;
+  close?: { type: "plain_text"; text: string; emoji?: boolean } | null;
+  submit?: { type: "plain_text"; text: string; emoji?: boolean } | null;
+  root_view_id?: string | null;
+  previous_view_id?: string | null;
+  clear_on_close?: boolean;
+  notify_on_close?: boolean;
+  external_id?: string;
+}
+```
+
+### PayloadIdentity
+
+```ts
+interface PayloadIdentity {
+  team?: PayloadTeam | null;
+  user?: PayloadUser;
+  apiAppId?: string;
+  token?: string;
+  triggerId?: string;
+  responseUrl?: string;
+  /** Whether the app is installed org-wide on an Enterprise Grid org (`is_enterprise_install`). */
+  isEnterpriseInstall?: boolean;
+  /**
+   * The workspace's name, which Slack shows under the name on a `contact_card`. Without it the
+   * card says "Contact". Display only: no payload carries it.
+   */
+  teamName?: string;
+}
+
+interface PayloadTeam {
+  id: string;
+  domain: string;
+  enterprise_id?: string;
+  enterprise_name?: string;
+}
+
+interface PayloadUser {
+  id: string;
+  username?: string;
+  /** Only present for Home tab actions, per Slack's docs. */
+  name?: string;
+  team_id?: string;
+}
+```
+
+### Other types
+
+| Type                     | Describes                                                         |
+| ------------------------ | ----------------------------------------------------------------- |
+| `BlockActionsPayload`    | `MessageBlockActionsPayload \| ViewBlockActionsPayload`           |
+| `BlockSuggestionPayload` | The `block_suggestion` payload                                    |
+| `ViewResponseAction`     | What `onSubmit` may return: `errors`, `update`, `push` or `clear` |

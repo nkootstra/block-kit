@@ -13,6 +13,9 @@ describe("safeUrl", () => {
     "#section",
     "?tab=2",
     "//example.com/path",
+    // Browsers read a backslash as a slash, so these lead to example.com as well.
+    "/\\example.com/path",
+    "\\\\example.com/path",
     "docs/page:2",
   ])("keeps %j", (url) => {
     expect(safeUrl(url)).toBe(url);
@@ -100,6 +103,7 @@ describe("imageUrl", () => {
     ["a.png", "./a.png"],
     ["hasOwnProperty", "./hasOwnProperty"],
     ["__proto__", "./__proto__"],
+    ["\\\\example.com\\a.png", "./\\\\example.com\\a.png"],
   ])("spells the bare name %s as a relative path", (url, expected) => {
     expect(imageUrl(url)).toBe(expected);
   });

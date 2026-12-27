@@ -29,7 +29,8 @@ talks to its own origin.
 The relay is development and preview tooling. It signs whatever it's sent, so anyone who can reach
 it can send your app requests that pass its signature check. Keep it on your machine, and set a
 [`token`](#protecting-the-relay) as soon as it's reachable from anywhere else: a tunnel, a preview
-deploy, a shared network. Don't deploy it alongside your production app.
+deploy, a shared network. Don't deploy it alongside your production app. A relay that is deployed anyway has to
+[check who is asking](#check-who-is-asking); a `token` doesn't do that.
 :::
 
 ## Client: httpTransport
@@ -209,7 +210,8 @@ export const POST = createInteractionRelay({
 });
 ```
 
-Point `httpTransport({ url: "/api/slack/relay" })` at that route and you're done.
+Point `httpTransport({ url: "/api/slack/relay" })` at that route and you're done on your own machine. Before
+anyone else can reach it, [protect it](#protecting-the-relay).
 
 ### Bun.serve
 
@@ -269,6 +271,34 @@ a development secret shared between the page and its own relay, not a Slack cred
 reach Slack, and you can change it whenever you like. Never reuse the signing secret or a bot token
 as the relay's token.
 
+### Check who is asking
+
+A `token` keeps out callers that can't load the page. It doesn't say who someone is, so a relay on a
+deployed site also needs your own login in front of it. The relay is a plain function, so check the
+session first and hand it the request after that:
+
+```ts app/api/slack/relay/route.ts
+import { createInteractionRelay } from "@nkootstra/block-kit/server";
+import { getSession } from "@/lib/session"; // your app's own login
+
+const relay = createInteractionRelay({
+  requestUrl: process.env.SLACK_REQUEST_URL!,
+  signingSecret: process.env.SLACK_SIGNING_SECRET!,
+});
+
+export async function POST(request: Request) {
+  const session = await getSession(request);
+  if (!session?.canUseSlackApp) return new Response("Forbidden", { status: 403 });
+  return relay(request);
+}
+```
+
+This decides who may send something, not what they send. The `user` in the payload is still what the
+browser wrote, and the relay signs it as it is, so someone who is logged in can pose as somebody else to your
+Slack app. That is why the relay doesn't belong in front of an app that holds real data.
+
+Don't add CORS headers that let other sites call this route: the relay counts on the browser refusing them.
+
 ## Why the signing secret must stay server-side
 
 Slack's apps verify every incoming request with an HMAC computed from the signing secret, the request
@@ -280,8 +310,8 @@ relies on.
 
 The relay signs each request with a fresh timestamp, so your app's replay protection (Bolt rejects
 a request more than five minutes old) doesn't limit what reaches it through the relay: every request
-it forwards is new. That's another reason the relay belongs on your machine or behind a `token`, not
-in front of an app that holds real data.
+it forwards is new. That's another reason the relay belongs on your machine or in a
+protected preview, not in front of an app that holds real data.
 
 ## Signing without the relay
 

@@ -41,9 +41,28 @@ Override the image source with `emoji.imageUrl`, given a unified codepoint seque
 >
 ```
 
-By default every viewer's browser fetches these images from `cdn.jsdelivr.net`, which then sees
-their IP address and the page they're on, and a Content Security Policy needs it in `img-src`. To
-keep emoji on your own host, copy the Apple image set and those three Google images there and point `imageUrl` at them.
+### Host the images yourself
+
+By default every viewer's browser fetches these images from `cdn.jsdelivr.net`, which then sees their
+IP address and, unless your `Referrer-Policy` hides it, the site they're on. The URLs name an exact
+version of the image set, so an image doesn't change until you update the package. A
+[Content Security Policy](/installation#content-security-policy) has to allow the host.
+
+To keep emoji on your own host, copy the two image sets into the folder your app serves files from,
+here `public/`. It's about 3,800 files, 20 MB in all; a page loads only the ones it shows:
+
+```sh
+npm install --save-dev emoji-datasource-apple@16.0.0 emoji-datasource-google@16.0.0
+mkdir -p public/emoji
+cp node_modules/emoji-datasource-apple/img/apple/64/*.png public/emoji/
+for name in 2640 2642 2695; do
+  cp "node_modules/emoji-datasource-google/img/google/64/$name-fe0f.png" public/emoji/
+done
+```
+
+```tsx
+<BlockKitProvider emoji={{ imageUrl: (unified) => `/emoji/${unified}.png` }}>
+```
 
 ## Emoji typed as characters
 

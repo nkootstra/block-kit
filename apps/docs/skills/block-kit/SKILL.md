@@ -57,9 +57,9 @@ export function Preview() {
 }
 ```
 
-Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, so a
-Content Security Policy needs it in `img-src`, or point `emoji.imageUrl` on the provider at another
-host. Workspace emoji go in `emoji.custom`, a name to image URL map as Slack's `emoji.list` returns it;
+Emoji, as a `:shortcode:` or typed as a character (outside rich text, tables and options), are drawn as images from `cdn.jsdelivr.net`, or from the host `emoji.imageUrl` on the provider points
+at. A Content Security Policy needs `img-src 'self' data: https://cdn.jsdelivr.net` and `font-src
+'self' data:`, plus the hosts of the payload's images and, in `connect-src`, the URL of `httpTransport` or `httpResolverClient`. Workspace emoji go in `emoji.custom`, a name to image URL map as Slack's `emoji.list` returns it;
 `shipit: "alias:rocket"` points at another custom or standard emoji. In a test, find one by its alt text, the shortcode. Confirm dialog titles and
 buttons, container titles and text field placeholders show the shortcode as text instead.
 
@@ -74,7 +74,7 @@ pushes or updates modals, and `state` holds the current value of every input. Re
 elements, or beside the section accessory, that sent the action, with `aria-busy="true"`, until it
 settles, resolved or rejected. Handlers that return anything else show no spinner. A pressed `button`
 ignores presses for a second (`aria-disabled="true"`), and sends nothing while its own promise is
-pending, so make sure that promise always settles. Other buttons keep working.
+pending, so give the request a time limit (`signal: AbortSignal.timeout(10_000)`). Other buttons keep working.
 
 ```tsx
 import {
@@ -275,7 +275,9 @@ empty `.errors` while an earlier submission is pending. Interactions
 open the collapsed containers around an element first; `findElement` returns `null`
 for it until then. Input-block elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
 `response_action`), `onOptions`, `identity`, `resolvers`; `boltTransport(app)` runs a Bolt app's
-listeners in process instead, and `sendToBolt(app, payload)` returns what one acked. Call
+listeners in process instead, and `sendToBolt(app, payload)` returns what one acked; neither stubs the Web API, so
+set the app's `clientOptions.slackApiUrl` to a stand-in or its calls go to slack.com. Import the entry from
+test files only. Call
 `cleanup()` after each test unless the runner has a global `afterEach` (importing the entry
 registers it there unless `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP` is set). An external select needs a
 `{ query }` of at least its `min_query_length` (default 3). Don't fake timers around `select` on an

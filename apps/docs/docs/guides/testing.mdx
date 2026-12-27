@@ -44,6 +44,9 @@ Importing the entry does two things to the test environment:
   `cleanup()` with it, which unmounts every surface after each test. Set the environment variable
   `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP=1` to turn that off.
 
+So import it from test files only, never from code your app ships. In a page, the first makes React's development build
+warn about updates outside `act`, and the helpers add code nobody uses there.
+
 Without a global `afterEach`, call `cleanup()` in your own `afterEach`, or `ui.unmount()` when a test
 is done:
 
@@ -131,9 +134,11 @@ Every interaction resolves once the handlers it started have settled, with the p
 A few things behave the way they do in Slack:
 
 - `select` picks options by `value` or by their [text](#name-an-element), all of it: "Slow" doesn't pick
-  "Slow lane". A users, conversations or channels select
-  takes an ID; with `resolvers.directory` it picks the row, and an ID the directory doesn't list, or
-  any without a directory, is typed and taken with Enter. A name the directory doesn't list throws.
+  "Slow lane". For a users, conversations or channels select, give the ID:
+  `ui.select("owner", "U0123456789")`. `resolvers.directory` doesn't have to list it, but if you pass one, an ID it
+  doesn't list has to look like Slack's. A name it lists works too, unless the row shows more text after it:
+  a full name (`realName`), a `badge` or "(you)" (`self`). A name that matches no row throws. Without a directory,
+  any text is sent as the ID.
   A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
@@ -141,20 +146,20 @@ A few things behave the way they do in Slack:
   button instead, and nothing is sent. A `datetimepicker` shows no dialog, so it always sends.
 - One thing doesn't: on a page, a `button` ignores presses for a second after one, as in Slack. Here
   that second is skipped, so two in a row send two actions, also with fake timers. Each
-  `await ui.click()` waits for your handler's promise, so the next one is never held up by it. Calls
-  that overlap, as in `Promise.all`, on one button send one action while that promise is pending. A call
-  waits for every pending handler of its own surface, so a handler can't await a call on that surface,
-  and an error in one handler rejects each call on the surface that overlaps it. Calls on another
-  surface go ahead.
+  `await ui.click()` waits for your handler's promise, so the next one is never held up by it.
+- Calls that overlap, as in `Promise.all`, send one action per button while its promise is pending. Each call
+  waits for every pending handler of the same `renderBlocks` or `renderView`, including those of modals opened
+  from it, and rejects when one of them fails. So a handler can't await a call on the `ui` it belongs to: the two
+  would wait for each other. Another `renderBlocks` or `renderView` isn't held up.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
-  (`{ enter: true }`) or, with `on_character_entered`, once typing pauses.
+  (`{ enter: true }`) or, with `on_character_entered`, once typing has paused for 300 ms.
 - An `external_select` asks `onOptions` for its options: `select` types `{ query }` (the value
   unless you pass one), records the `block_suggestion` payload, and picks from the answer. Slack
   asks only once the query is `min_query_length` characters long (3 unless the element says
   otherwise), so a shorter value needs a longer `{ query }`; `select` throws without one.
-- `type` on an `on_character_entered` input and `select` on an external select wait for Slack's
-  pause in typing on the real clock (about 300 ms), so don't fake timers around those calls.
+- `type` on an `on_character_entered` input (300 ms) and `select` on an external select (250 ms) wait for the
+  pause in typing on the real clock, so don't fake timers around those calls.
 - `feedback_buttons` takes `"positive"` or `"negative"`, or a button's `value` or text.
 - A message and the Home tab show ten rows of a [longer table](/blocks/table#long-tables), and so does
   `getText`. `await ui.openTable("tasks")` opens the one in that block, or the only one without a target,
@@ -269,5 +274,19 @@ it("rejects a short title", async () => {
 ```
 
 `sendToBolt(app, payload)` does the same for one payload, and resolves with what the listener
-passed to `ack()`. Listeners that call the Web API, such as `client.chat.postMessage`, still need it
-stubbed or pointed at an emulator.
+passed to `ack()`.
+
+:::warning
+`boltTransport` and `sendToBolt` don't stub the Web API. A listener that calls `client.chat.postMessage` sends that request to slack.com,
+and with a real token it posts a real message. Give the test app a placeholder token, as above, and point its
+client at the local stand-in, [`block-kit dev`](/guides/local-development), or at a server of your own:
+
+```ts
+const app = new App({
+  signingSecret: "test-secret",
+  authorize: async () => ({ botToken: "xoxb-test", botId: "B0000000000" }),
+  clientOptions: { slackApiUrl: "http://localhost:4000/api/" },
+});
+```
+
+:::
