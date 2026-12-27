@@ -158,6 +158,16 @@ describe("publicReport", () => {
     expect(report.text).toEqual({ checked: 2, clean: 1 });
   });
 
+  it("counts the submitted modals, whose pixels aren't scored", () => {
+    expect(report.textOnly).toBe(0);
+    const { references } = inputs();
+    const submitted = publicReport(
+      inputs({ references: new Set([...references, "extra/modal@submit-errors"]) }),
+    );
+    expect(submitted.textOnly).toBe(1);
+    expect(submitted.references).toBe(12);
+  });
+
   it("lists types without fixtures too, so missing coverage shows", () => {
     const video = report.types.find((t) => t.id === "video");
     expect(video?.fixtures).toBe(0);

@@ -11,7 +11,8 @@ search:
   keywords: [pixel perfect, visual regression, accuracy, block kit builder, screenshot comparison]
 ---
 
-`@nkootstra/block-kit` is checked against Slack itself. Each payload in the repository's
+`@nkootstra/block-kit` is compared with Slack's own [Block Kit Builder](https://app.slack.com/block-kit-builder),
+not with the Slack app. Each payload in the repository's
 `fixtures/` folder is opened in Slack's Block Kit Builder and its preview captured: the HTML and
 styles Slack drew, in each state the payload can be in. The package's rendering of the same payload
 is then compared with that capture. Every number on this page is generated from those committed
@@ -35,8 +36,8 @@ files when the docs are built.
    font and painted color, which a pixel diff is too coarse to see.
 5. **Hold the line.** Every pull request that touches the package runs the comparison on Linux and
    fails if any capture's mismatch grows past what the baseline on `main` records by more than the
-   tolerance [below](#where-it-stands), so a fix for one block can't quietly break another. A
-   maintainer can accept a deliberate increase, which the baseline then records.
+   tolerance [below](#where-it-stands). A maintainer can accept a deliberate increase, which the
+   baseline then records.
 
 What Slack does is recorded as well as what it draws: the action payload the Builder's Actions
 Preview shows for a click, and how Slack's preview responds to clicks, keys and focus. Those
@@ -46,7 +47,7 @@ recordings sit next to their payloads, and the summary above counts them.
 
 The baselines below are what the last comparison on `main` recorded, on Linux, where CI runs it.
 They aren't a pass mark: a capture that doesn't match yet is recorded with its mismatch, so it's
-visible here and can't get worse unnoticed.
+visible here. Percentages in parentheses are rounded down, so nearly all never reads as all.
 
 <Fidelity part="baseline" />
 
@@ -72,6 +73,9 @@ baseline records with no pixel mismatch, to two decimals.
 <Fidelity part="types" kind="rich-text" />
 
 ## What isn't covered
+
+The comparison sees only the states that have a capture, in Chromium on Linux. A mismatch that grows by less
+than the tolerance doesn't fail it, and neither does a difference in another browser or operating system.
 
 Hover and focus captures are the newest kind and the furthest behind. Some payloads can't be
 captured at all, because Block Kit Builder refuses them or draws nothing for them, so they're only

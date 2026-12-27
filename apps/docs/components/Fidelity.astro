@@ -13,6 +13,7 @@ import {
   missingLabel,
   n,
   pct,
+  textOnlyNote,
   typeLabel as label,
 } from "./fidelity-markdown";
 
@@ -132,7 +133,7 @@ const cell = "px-2 py-1.5 text-right tabular-nums whitespace-nowrap";
     </div>
     <p class="text-muted-foreground text-sm sm:col-span-2">
       A pull request fails when any capture's mismatch grows by more than {tolerance} percentage
-      points, or a capture gains a text-run finding.
+      points, or a capture gains a text-run finding.{textOnlyNote(report.textOnly)}
     </p>
   </div>
 )}
