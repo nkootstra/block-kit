@@ -28,8 +28,9 @@ Your server's part, each explained below:
   payload, so text in a block can't inject markup or script.
 - **Link URLs:** links, link buttons and overflow options keep only `http`, `https`, `mailto`,
   `tel`, `slack` and relative URLs. Any other scheme is dropped without an error: the link keeps its text
-  and loses its `href`, and a button still sends its action but opens nothing. See
-  [URL safety](/reference/block-kit-provider#url-safety) for the full list.
+  and loses its `href`, and a button still sends its action but opens nothing. The scheme is read as a
+  browser reads it: in any case, without the spaces and control characters around the URL and the tabs and
+  line breaks in it. See [URL safety](/reference/block-kit-provider#url-safety).
 - **Styles and class names:** a payload value only reaches a style or a class once it has been
   checked, because a server render writes both into the HTML as they are. An attachment's color
   must be `good`, `warning`, `danger` or a hex color, a rich text `color` swatch a hex color, and
@@ -38,19 +39,22 @@ Your server's part, each explained below:
   word. A header's `level` is used as the heading tag and a class only when it is 1, 2, 3 or 4;
   anything else renders at level 2.
 - **Image URLs:** every image URL (image blocks and elements, icons, avatars, thumbnails,
-  attachment images) goes through the same scheme check as links (it also keeps `blob:` and
-  `data:image/` URLs), and is dropped when it isn't a string. A bare name such as `a.png` is
+  attachment images) goes through the same check, which for images keeps two more kinds: `blob:` and
+  `data:image/` URLs. It is dropped when it isn't a string. A bare name such as `a.png` is
   written `./a.png`, which loads the same file. An image still makes the viewer's browser load
   whatever host the payload names. Render payloads from people you don't trust only where that's acceptable,
   or replace the image block with one that checks the host (see [Custom blocks](/reference/custom-blocks#replace-a-built-in)).
+- **Emoji:** standard emoji come from jsDelivr, so its servers see each viewer's IP address, whoever wrote the
+  payload. You can [host the images yourself](/guides/emoji#standard-emoji).
 - **Relative URLs:** a relative link or image URL resolves against the page that renders the
   message, not against Slack. `/settings` links to your own app's `/settings`, and an `image_url`
   of `/api/export` makes the viewer's browser send a GET request to your own server, with their
   cookies, as soon as the message shows. Keep GET routes free of side effects, or drop relative
-  URLs from payloads you don't trust before you render them. A URL that starts with `//` (or two backslashes,
-  which browsers read the same way) is relative too, but names another host: it can lead off your
-  site, though never to a script, because only URLs with no scheme or one of http, https, mailto,
-  tel and slack are kept.
+  URLs from payloads you don't trust before you render them.
+- **URLs that look relative but aren't:** `//example.com` has no scheme, so it is kept, but it leads to another
+  host. Browsers read `\` as `/`, so `/\example.com` does the same, and in a link `\\example.com` too. None of them
+  can run script. To see where a URL leads, don't look at how it starts, but parse it:
+  `new URL(url, location.href).host`.
 - **Parsing time:** mrkdwn and markdown text built to slow a parser down (long runs of `*` or `_`,
   unclosed markers and brackets, many date tokens, lists or emphasis nested thousands deep) parses
   in well under a second per block at Slack's 12,000-character limit (the worst input we tried took
