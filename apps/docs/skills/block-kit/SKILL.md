@@ -274,7 +274,9 @@ empty `.errors` while an earlier submission is pending. Interactions
 open the collapsed containers around an element first; `findElement` returns `null`
 for it until then. Input-block elements send no action without `dispatch_action`. Options take `onAction`, `onSubmit` (return a
 `response_action`), `onOptions`, `identity`, `resolvers`; `boltTransport(app)` runs a Bolt app's
-listeners in process instead, and `sendToBolt(app, payload)` returns what one acked. Call
+listeners in process instead, and `sendToBolt(app, payload)` returns what one acked; neither stubs the Web API, so
+set the app's `clientOptions.slackApiUrl` to a stand-in or its calls go to slack.com. Import the entry from
+test files only. Call
 `cleanup()` after each test unless the runner has a global `afterEach` (importing the entry
 registers it there unless `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP` is set). An external select needs a
 `{ query }` of at least its `min_query_length` (default 3). Don't fake timers around `select` on an
