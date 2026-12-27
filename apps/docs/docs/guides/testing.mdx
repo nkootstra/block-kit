@@ -44,8 +44,8 @@ Importing the entry does two things to the test environment:
   `cleanup()` with it, which unmounts every surface after each test. Set the environment variable
   `BLOCK_KIT_TESTING_NO_AUTO_CLEANUP=1` to turn that off.
 
-So import it from test files only, never from code your app ships. In a page, the first makes React warn
-about updates outside `act`, and the helpers add code nobody uses there.
+So import it from test files only, never from code your app ships. In a page, the first makes React's development build
+warn about updates outside `act`, and the helpers add code nobody uses there.
 
 Without a global `afterEach`, call `cleanup()` in your own `afterEach`, or `ui.unmount()` when a test
 is done:
@@ -135,9 +135,9 @@ A few things behave the way they do in Slack:
 
 - `select` picks options by `value` or by their [text](#name-an-element), all of it: "Slow" doesn't pick
   "Slow lane". For a users, conversations or channels select, give the ID:
-  `ui.select("owner", "U0123456789")`. If `resolvers.directory` lists it, `select` clicks its row. Otherwise it
-  types the ID and presses Enter, which works for any ID without a directory, and with one only for an ID that
-  looks like Slack's. Anything else throws.
+  `ui.select("owner", "U0123456789")`. `resolvers.directory` doesn't have to list it, but if you pass one, an ID it
+  doesn't list has to look like Slack's. A name it lists works too, unless the row also shows a full name
+  (`realName`). A name that matches no row throws.
   A multi-select or `checkboxes` adds to what's already chosen; `deselect` removes.
 - A multi-select that's a section accessory opens Slack's selection dialog: `select` picks every
   value in it and presses Confirm, so one action is sent.
@@ -147,9 +147,9 @@ A few things behave the way they do in Slack:
   that second is skipped, so two in a row send two actions, also with fake timers. Each
   `await ui.click()` waits for your handler's promise, so the next one is never held up by it.
 - Calls that overlap, as in `Promise.all`, send one action per button while its promise is pending. Each call
-  waits for every pending handler of the message or view it was made on, and rejects when one of them fails. So a
-  handler can't await a call on its own message or view: the two would wait for each other. What you rendered
-  with another `renderBlocks` or `renderView` isn't held up.
+  waits for every pending handler of the same `renderBlocks` or `renderView`, including those of modals opened
+  from it, and rejects when one of them fails. So a handler can't await a call on the `ui` it belongs to: the two
+  would wait for each other. Another `renderBlocks` or `renderView` isn't held up.
 - Elements in an `input` block send no action unless the block sets `dispatch_action`; their
   values reach `state.values`, which `ui.state` shows. A dispatching input sends on Enter
   (`{ enter: true }`) or, with `on_character_entered`, once typing has paused for 300 ms.
