@@ -54,6 +54,8 @@ export function useMenuNavigation({
   wheelClears?: boolean;
 }) {
   const [active, setActive] = useState(-1);
+  // Set while the highlight is where the pointer left it, which may be out of view.
+  const left = useRef(false);
 
   useEffect(() => {
     setActive(open ? initialIndex : -1);
@@ -65,10 +67,22 @@ export function useMenuNavigation({
     if (active >= count) setActive(count - 1);
   }, [active, count]);
 
-  useEffect(() => {
+  function reveal() {
     const row = listRef?.current?.querySelector<HTMLElement>("[data-active]");
     row?.scrollIntoView?.({ block: "nearest" });
+  }
+  useEffect(() => {
+    if (!left.current) reveal();
+    left.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `reveal` only reads the list
   }, [active, listRef]);
+
+  /** Highlights the first row as the pointer leaves the list, without scrolling to it. */
+  function leaveToFirst() {
+    if (count === 0 || active === 0) return;
+    left.current = true;
+    setActive(0);
+  }
 
   // Whether the wheel, rather than a key, last moved the rows. The highlight then goes to the row that
   // comes to lie under the pointer (`extra/fidelity/static-select/many-items@wheel`).
@@ -155,5 +169,5 @@ export function useMenuNavigation({
     };
   }
 
-  return { active, setActive, onKeyDown, pointed, itemProps };
+  return { active, setActive, reveal, leaveToFirst, onKeyDown, pointed, itemProps };
 }

@@ -366,6 +366,29 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("listbox").textContent).not.toContain("Enter");
   });
 
+  // `contexts/multi_static_select/accessory@open-pick-option-1`: the first row is grayed whichever
+  // row was picked, once the pointer has left the list.
+  it("grays the first row again when the pointer leaves the list after a click", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Bravo");
+    const list = screen.getByRole("listbox");
+    expect(within(list).queryByText("Enter")).toBeNull();
+    await act(async () => void fireEvent.mouseLeave(list));
+    expect(within(list).getByText("Enter").closest("[role=option]")).toBe(
+      screen.getByRole("option", { name: /Alpha/ }),
+    );
+  });
+
+  // Block Kit Builder, 28 December 2026: only a chip's button takes a pick away.
+  it("keeps a picked option on another click on its row", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Bravo", "Bravo");
+    expect(within(dialog()).getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
   // Block Kit Builder (`contexts/multi_static_select/accessory@open-pick-option-1`): a picked row
   // stays in the list, ticked, as in an input block's multi-select.
   it("ticks the picked rows", async () => {
@@ -511,6 +534,7 @@ describe("a multi_users_select section accessory's list", () => {
       for (const step of steps) await step(input);
     };
   const click = (name: RegExp) => () => clickAsync(screen.getByRole("option", { name }));
+  const leave = () => act(async () => void fireEvent.mouseLeave(screen.getByRole("listbox")));
   const STATES: {
     state: string;
     reach: (input: Input) => unknown;
@@ -551,14 +575,14 @@ describe("a multi_users_select section accessory's list", () => {
       reach: then(click(/ada/), type("ada")),
       before: ["ada"],
       tab: { picked: ["ada"], stays: false },
-      enter: [],
+      enter: ["ada"],
     },
     {
       state: "open, on an already picked row the arrow keys reached",
       reach: then(click(/ada/), press("ArrowDown")),
       before: ["ada"],
       tab: { picked: ["ada"], stays: false },
-      enter: [],
+      enter: ["ada"],
     },
     {
       state: "open, just picked with a click",
@@ -566,6 +590,20 @@ describe("a multi_users_select section accessory's list", () => {
       before: ["ada"],
       tab: { picked: ["ada"], stays: false },
       enter: ["ada"],
+    },
+    {
+      state: "open, on the gray first row the pointer left behind, already picked",
+      reach: then(click(/ada/), leave),
+      before: ["ada"],
+      tab: { picked: ["ada"], stays: false },
+      enter: ["ada"],
+    },
+    {
+      state: "open, on the gray first row the pointer left behind, not picked yet",
+      reach: then(click(/grace/), leave),
+      before: ["grace"],
+      tab: { picked: ["grace", "ada"], stays: true },
+      enter: ["grace", "ada"],
     },
     {
       state: "open, the match of what's typed just picked with a click",
@@ -624,7 +662,7 @@ describe("a multi_users_select section accessory's list", () => {
       reach: then(type("ada"), press("Tab"), type("ada")),
       before: ["ada"],
       tab: { picked: ["ada"], stays: false },
-      enter: [],
+      enter: ["ada"],
     },
   ];
   const picked = () =>

@@ -662,6 +662,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
+    leaveGraysFirst: fieldTyped,
     // The button's list opens on the blue highlight, however it's opened.
     typedHighlight: !buttonSelect,
     chosenAsPlaceholder: !typeable,

@@ -244,8 +244,8 @@ list's padding mid-word, with no ellipsis, as Slack cuts it.
 The highlight works as in Slack. A multi-select's list opened with a click or by tabbing into its field
 in an `input` block, and the first match while you type, start on a lighter highlight (gray) with an
 **Enter** key on the row; the first arrow key turns it into the keyboard highlight (blue). A list that
-an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. A
-long list scrolls to keep
+an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. When
+the pointer leaves a multi-select's list, its first row is gray again. A long list scrolls to keep
 the highlighted row and the list's 12px padding below it in view, as Slack's does. In a typed-into
 select, either highlight makes the row the field's `aria-activedescendant`, so a screen reader
 announces it as it moves.
@@ -317,7 +317,8 @@ removes someone already picked. Press Shift+Tab to leave the field without a pic
 picked, tabbing into the field leaves the list closed; a click, an arrow key or typing opens it. Picking with Enter or Tab
 closes the list and clears what you typed; type again for the next pick.
 
-The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, the list moves
+The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, and only the
+"x" on its chip takes it away again. Once the pointer leaves the list, the first row is grayed again. The list moves
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
 it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with
 every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).

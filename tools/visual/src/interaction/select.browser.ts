@@ -343,7 +343,8 @@ inEachEngine((engine, harness) => {
 
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
     // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
-    // the row's right, and a click pick drops it (`accessory@open-pick-option-1`).
+    // the row's right. A click pick drops it, and it is back once the pointer leaves the list
+    // (`accessory@open-pick-option-1`).
     it("opens the dialog's list on a grey first row with the Enter key at its end", async () => {
       const page = await harness.open({
         blocks: [
@@ -368,7 +369,37 @@ inEachEngine((engine, harness) => {
       const key = (await page.locator(`${typed} .sbk-select__keycap`).boundingBox())!;
       expect(Math.round(row.x + row.width - (key.x + key.width))).toBe(24);
       await page.click('.sbk-select__menu [role="option"]:nth-child(2)');
-      expect(await page.locator(".sbk-select__menu [data-typed]").count()).toBe(0);
+      expect(await page.locator(typed).count()).toBe(0);
+      await page.mouse.move(2, 2);
+      expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
+    });
+
+    // Block Kit Builder, 29 December 2026 (`extra/fidelity/multi-static-select/many-items`).
+    it("stays scrolled when the pointer leaves the list, until an arrow key goes to the first row", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Pick some"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: Array.from({ length: 40 }, (_, i) => option(`Option ${i + 1}`)),
+            },
+          },
+        ],
+      });
+      await page.click('[role="combobox"]');
+      const list = page.locator(".sbk-select__menu");
+      const scrolled = () => list.evaluate((el) => el.scrollTop);
+      await list.locator('[role="option"]').nth(2).hover();
+      await list.evaluate((el) => void (el.scrollTop = 200));
+      await page.mouse.move(2, 2);
+      expect(await list.locator("[data-typed]").textContent()).toBe("Option 1Enter");
+      expect(await scrolled()).toBe(200);
+      await page.keyboard.press("ArrowDown");
+      expect(await list.locator("[data-active]:not([data-typed])").textContent()).toBe("Option 1");
+      expect(await scrolled()).toBeLessThan(20);
     });
 
     // contexts/multi_users_select/accessory@dialog-found-user: the dialog lists a person as an input

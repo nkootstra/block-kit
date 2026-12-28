@@ -1239,6 +1239,30 @@ describe("<Select> list states", () => {
     expect(screen.getByRole("button", { name: `Remove ${name}` })).toBeTruthy();
   });
 
+  // Block Kit Builder, 28 December 2026.
+  it("grays a multi-select's first row again when the pointer leaves its list", () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    const [first, , last] = screen.getAllByRole("option");
+    fireEvent.mouseMove(last!);
+    expect(input.getAttribute("aria-activedescendant")).toBe(last!.id);
+    fireEvent.mouseLeave(screen.getByRole("listbox"));
+    expect(first!.textContent).toContain("Enter");
+    expect(last!.hasAttribute("data-active")).toBe(false);
+    expect(input.getAttribute("aria-activedescendant")).toBeNull();
+  });
+
+  it("keeps a single select's highlight when the pointer leaves its list", () => {
+    renderSelect(static3);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    const last = screen.getAllByRole("option").at(-1)!;
+    fireEvent.mouseMove(last);
+    fireEvent.mouseLeave(screen.getByRole("listbox"));
+    expect(input.getAttribute("aria-activedescendant")).toBe(last.id);
+  });
+
   it("leaves a multi-select on Tab once it has its maximum", async () => {
     renderSelect({
       ...static3,

@@ -114,11 +114,13 @@ export function SelectDialog({
     typedHighlight: true,
     // Tab adds a pick and never takes one away.
     tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
+    leaveGraysFirst: true,
     // A key that picks also closes the list and clears what's typed, as in Slack
     // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
       const option = rows[i];
-      if (!option) return;
+      // Slack takes a pick away with its chip's button only.
+      if (!option || chosen(option)) return;
       toggle(option);
       combo.setOpen(false);
     },
@@ -317,10 +319,9 @@ export function SelectDialog({
                       className={`sbk-select__option${chosen(option) ? " sbk-select__option--selected" : ""}`}
                       data-typed={(combo.typed && combo.active === i) || undefined}
                       onMouseDown={(e) => e.preventDefault()}
-                      // Slack's grey first row goes once a click picks
-                      // (`contexts/multi_static_select/accessory@open-pick-option-1`).
+                      // No row is highlighted after a click, until the pointer moves or leaves.
                       onClick={() => {
-                        toggle(option);
+                        if (!chosen(option)) toggle(option);
                         combo.clearHighlight();
                       }}
                       {...combo.optionProps(i)}
