@@ -1021,6 +1021,9 @@ by a probe's `press` step (below); a rest capture records it as state styles. `r
 for clicks, keys and typing instead (a quick run; React's handlers see them, the browser's default
 actions don't).
 
+`x`, `y` is the middle of the control, or of its widest line when a link wraps and the middle of the
+box around its lines lies on none of them.
+
 A hover counts only once the pointer moves onto the control after the instruction appears (a
 pointer resting there from an earlier item doesn't), and on the control or any wrapper drawing the
 same box (a time picker's value is an overlay beside its input). A click counts when the press went
