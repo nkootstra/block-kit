@@ -5,11 +5,16 @@
 `lato-3-lato-{regular,bold,black,italic,italic-bold}-<hash>.woff2` (Lato 3.100 by tyPoland Łukasz
 Dziedzic, SIL Open Font License 1.1, see `OFL.txt`).
 
-Why not `@fontsource/lato`: it ships Lato 1.104, whose letters are wider or narrower than 3.100's
+Why not `@fontsource/lato`: version 5 shipped Lato 1.104, whose letters are wider or narrower than 3.100's
 (184 of the 215 characters its Latin 400 file has in common with the shipped regular file have another advance width, compared by `hmtx` per code point with fontTools), so text wraps
 and measures differently from Slack's. On 114 section, context and header fixtures the visual
-comparison scores 3.16% mean mismatch with 764 text findings using Fontsource's Lato, and 0.056%
+comparison scores 3.16% mean mismatch with 764 text findings using that Lato, and 0.056%
 with none using these files.
+
+Version 6 ships Lato 2.015, which is much closer but not the same. Of the 225 characters its Latin
+files share with the shipped ones, at most 5 have another advance width in the regular, bold, italic
+and bold italic styles, each by 1/2000 em. In the black style 173 do, by up to 36/2000 em. The
+outlines and hinting differ in every style.
 
 ## How the files were made
 
@@ -42,7 +47,7 @@ The same command, with the output name to match, makes the other Latin files fro
 sources, and the same with `--unicodes="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"` for `block-kit-text-latin-ext-*`.
 
 Then the name records 1, 2, 3, 4 and 6 are set to "Block Kit Text". `pyftsubset` and
-that step are from fontTools 4.69.1. The Latin ranges are the ones `@fontsource/lato` splits Lato into, which the files replaced, so no character it covered was lost:
+that step are from fontTools 4.69.1. The Latin ranges are the ones `@fontsource/lato` 5 splits Lato into, which the files replaced, so no character it covered was lost:
 Fontsource's `latin` and `latin-ext` ones (the Latin range also keeps U+2074, and `fonts.css` leaves U+0131, U+0152-0153 and U+2020 out of the Latin Extended faces, which Fontsource lists in both).
 
 The symbol files are made the same way, with the characters their `unicode-range` in `fonts.css` lists:

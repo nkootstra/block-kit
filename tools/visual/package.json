@@ -16,7 +16,7 @@
     "render:diff": "bun src/render/render-diff.ts"
   },
   "devDependencies": {
-    "@fontsource/roboto-mono": "^5.3.1",
+    "@fontsource/roboto-mono": "^6.0.1",
     "@nkootstra/block-kit": "workspace:*",
     "@types/bun": "^1.5.0",
     "@types/pngjs": "^6.0.5",
