@@ -10,8 +10,8 @@
   },
   "devDependencies": {
     "@block-kit/site": "workspace:*",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
     "@remotion/bundler": "4.0.551",
     "@remotion/cli": "4.0.551",
     "@remotion/renderer": "4.0.551",

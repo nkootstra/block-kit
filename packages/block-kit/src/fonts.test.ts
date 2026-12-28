@@ -227,7 +227,7 @@ describe("fonts.css", () => {
     expect(faces.filter((face) => face.range.size === 0)).toEqual([]);
     expect(latin[0]!.range.has("a".codePointAt(0)!)).toBe(true);
     expect(latin[0]!.range.has(0x142)).toBe(false);
-    // ł (Polish), ğ (Turkish), č (Czech) and ỳ (Welsh) are what @fontsource/lato's latin-ext face
+    // ł (Polish), ğ (Turkish), č (Czech) and ỳ (Welsh) are what @fontsource/lato 5's latin-ext face
     // covered. It left out most Vietnamese letters, which have files of their own.
     expect([0x142, 0x11f, 0x10d, 0x1ef3].filter((letter) => !ext[0]!.range.has(letter))).toEqual(
       [],

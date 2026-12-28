@@ -18,7 +18,7 @@
       "name": "@nkootstra/block-kit-docs",
       "version": "0.0.0",
       "dependencies": {
-        "@fontsource/roboto-mono": "^5.3.1",
+        "@fontsource/roboto-mono": "^6.0.1",
         "@nkootstra/block-kit": "workspace:*",
         "@pierre/diffs": "1.7.3",
         "@slack/types": "^3.6.0",
@@ -35,9 +35,9 @@
       "version": "0.0.0",
       "dependencies": {
         "@base-ui/react": "1.10.0",
-        "@fontsource-variable/geist": "^5.3.1",
-        "@fontsource-variable/geist-mono": "^5.3.1",
-        "@fontsource/roboto-mono": "^5.3.1",
+        "@fontsource-variable/geist": "^6.0.1",
+        "@fontsource-variable/geist-mono": "^6.0.1",
+        "@fontsource/roboto-mono": "^6.0.1",
         "@nkootstra/block-kit": "workspace:*",
         "@pierre/diffs": "1.7.3",
         "@slack/types": "^3.6.0",
@@ -61,9 +61,9 @@
       "version": "0.0.0",
       "dependencies": {
         "@astrojs/react": "7.1.11",
-        "@fontsource-variable/geist": "^5.3.1",
-        "@fontsource-variable/geist-mono": "^5.3.1",
-        "@fontsource/lato": "^5.3.1",
+        "@fontsource-variable/geist": "^6.0.1",
+        "@fontsource-variable/geist-mono": "^6.0.1",
+        "@fontsource/lato": "^6.0.1",
         "@nkootstra/block-kit": "workspace:*",
         "@slack/types": "^3.6.0",
         "astro": "7.5.3",
@@ -177,8 +177,8 @@
       "version": "0.0.0",
       "devDependencies": {
         "@block-kit/site": "workspace:*",
-        "@fontsource-variable/geist": "^5.3.1",
-        "@fontsource-variable/geist-mono": "^5.3.1",
+        "@fontsource-variable/geist": "^6.0.1",
+        "@fontsource-variable/geist-mono": "^6.0.1",
         "@remotion/bundler": "4.0.551",
         "@remotion/cli": "4.0.551",
         "@remotion/renderer": "4.0.551",
@@ -193,7 +193,7 @@
       "name": "@block-kit/visual",
       "version": "0.0.0",
       "devDependencies": {
-        "@fontsource/roboto-mono": "^5.3.1",
+        "@fontsource/roboto-mono": "^6.0.1",
         "@nkootstra/block-kit": "workspace:*",
         "@types/bun": "^1.5.0",
         "@types/pngjs": "^6.0.5",
@@ -461,13 +461,13 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
+    "@fontsource-variable/geist": ["@fontsource-variable/geist@6.0.1", "", {}, "sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw=="],
 
-    "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.1", "", {}, "sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw=="],
+    "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@6.0.1", "", {}, "sha512-Co7agl6kVwqt2vxr8w+FNJ00PeGAwctARJOR4zEVJfQwRxIl88ZZ65CmnUhDABkdnWKF3JLh1hLUYXQCiBc8JA=="],
 
-    "@fontsource/lato": ["@fontsource/lato@5.3.1", "", {}, "sha512-3fCexcl0jgsXaKforqhq4OW8R+Fumi0hJMwQGFfbr6yOBWpKhv8HF5DeLnNMB2LKGbTnh8Mv2jvXIXSsEeZHGg=="],
+    "@fontsource/lato": ["@fontsource/lato@6.0.1", "", {}, "sha512-fGQdJxvqv0mr+p/qPkOH2NymW3qmUyYygzdGlM4MZzvLJlE/bfpthKGgh0dzdZJ6ZOb5wfRbYaZxAE+SvwEImA=="],
 
-    "@fontsource/roboto-mono": ["@fontsource/roboto-mono@5.3.1", "", {}, "sha512-yjxz2b7hK2UgC+cL2GTslEH5lQwSiG9kjryGvUek1lySCq/3Z04k4CqDeho0CAEo/v9zGDXK7HFZ/F3tt47HsA=="],
+    "@fontsource/roboto-mono": ["@fontsource/roboto-mono@6.0.1", "", {}, "sha512-l18dybjEyAeyqQWxbzVDiC6Don80ZxyZhTY3uS3bxXjuRKnMII9YLbyfRpkxMl5z+ErXh7l3seqCtZHn4It6cA=="],
 
     "@hono/bun": ["@hono/bun@1.0.3", "", { "peerDependencies": { "hono": ">=4.13.9 || ^5.0.0-0" } }, "sha512-1wbXG+EUJw7q96U/KOLudYF3Qd8FAvmteh/p7oFofEYcpuOD7Y3B0l6alafU4+58ubtEldIW+gMDNGBIQ+VEQQ=="],
 

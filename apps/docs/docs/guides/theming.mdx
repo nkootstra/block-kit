@@ -302,9 +302,10 @@ import "@fontsource/roboto-mono/400.css";
 
 `fonts.css` declares the family `Slack-Lato`, which the stylesheet asks for first, then falls back
 to plain `Lato`. If you're already serving Lato yourself (a CDN, self-hosted `@font-face`), you can
-skip it: any `font-family: Lato` declaration is picked up. Other builds of Lato (Fontsource ships
-1.104) set some letters a little wider than Slack's 3.100, so a line can wrap differently from
-Slack's.
+skip it: any `font-family: Lato` declaration is picked up. Other builds of Lato
+(Fontsource 6 ships 2.015, Fontsource 5 and Google Fonts 1.104) set some letters wider or narrower
+than Slack's 3.100, so a line can wrap differently from Slack's. Fontsource 6 comes closest: only its
+black weight, which headers use, differs noticeably.
 
 ### Field text on phones
 

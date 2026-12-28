@@ -185,7 +185,7 @@ describe("the page's import map", () => {
     expect(assetPath("../package.json")).toBe(false);
     expect(assetPath("fonts/lato/../../../secret.css")).toBe(false);
     expect(assetPath("fonts/other/400.css")).toBe(false);
-    // Lato is the package's own, not Fontsource's 1.104.
+    // Lato is the package's own, not Fontsource's.
     expect(assetPath("fonts/lato/400.css")).toBe(false);
     expect(assetPath("index.js.map")).toBe(false);
   });
