@@ -628,7 +628,8 @@ select, whose options come from an app's options URL that Block Kit Builder does
 control through the screenshot, or the control gets focus the way the capture gave it (a scripted
 focus, after one Tab press when that isn't keyboard focus). In the Builder the capture always asks
 for that Tab: Slack draws a button's focus halo (`c-button--focus-visible`) only for focus that
-follows a key press it saw, and its own clicks between items undo that. The focus then scrolls the
+follows a key press it saw, and its own clicks between items undo that. The control doesn't have the focus during that
+Tab: Slack's multi-select opens its list when it takes the focus, and Tab would pick the first row. The focus then scrolls the
 control into view as the browser does for a user's Tab, on both sides, and every item, so each theme
 too, starts from an unscrolled preview. A Tab into a text field
 selects its value, and the snapshot records that selection (`data-sbk-selection`); a scripted focus

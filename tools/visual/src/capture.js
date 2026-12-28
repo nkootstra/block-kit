@@ -1252,7 +1252,15 @@ async ({
     // Always one fresh Tab, even when the scripted focus already matches :focus-visible: Slack
     // marks keyboard focus with its own class (`c-button--focus-visible`, a button's halo) only
     // after a key press it saw, and the scripted clicks before this item (theme, width, payload)
-    // undo that.
+    // undo that. Not from the control itself: Slack's multi-select opens its list as it takes the
+    // focus, and Tab then picks the first row. It also takes the focus back once the list is there,
+    // so blur it until it stays blurred (catalog/input/multi-users-select@focus-field-1, 28 December
+    // 2026). The browser still tabs on from where the focus was.
+    for (let i = 0; el.contains(doc.activeElement); i++) {
+      if (i === 20) throw new Error(`${name}: ${address} keeps taking the focus back`);
+      doc.activeElement.blur();
+      await sleep(100);
+    }
     const since = trusted.length;
     await ask(name, { do: "key", key: "Tab", target: address }, () =>
       trusted.slice(since).some((e) => e.type === "keydown" && e.key === "Tab"),
