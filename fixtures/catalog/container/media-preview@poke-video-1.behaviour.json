@@ -11,9 +11,6 @@
     },
     {
       "wait": 300
-    },
-    {
-      "key": "Escape"
     }
   ],
   "observations": [
@@ -36,20 +33,6 @@
     },
     {
       "focus": null,
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {},
-      "action": null
-    },
-    {
-      "focus": {
-        "target": null,
-        "role": null,
-        "name": "",
-        "where": "preview"
-      },
       "layers": [],
       "activeOption": null,
       "tooltip": null,

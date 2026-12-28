@@ -602,7 +602,8 @@ counts its own (`catalog/agents/message-feedback@tooltip-over-icon-1`).
 in page order: both sides portal them out of the message, and only the open layer has any. An
 alert block has no close button in Block Kit Builder's preview, so its links are `link`s and
 nothing else of it is addressable. Block Kit Builder shows neither a section's Show more (not
-even for a 980-character section) nor a message hover toolbar, so `more` and `action` can't be
+even for a 980-character section in a message or a 2990-character one in App Home) nor a message
+hover toolbar, so `more` and `action` can't be
 captured there; their Slack selectors stay guesses (targets.ts `UNVERIFIED`), and ours doesn't draw
 the toolbar yet. The Builder draws the message header's `sender` and `time` as plain text, which
 takes no focus (targets.ts `UNFOCUSABLE`): a `@focus-sender-1` stops with "can't take focus", and
@@ -1515,6 +1516,10 @@ size. A step in the name (`@open-field-1+hover-option-2`) would have needed a se
 interaction grammar in names.ts, compare.ts, import.ts and the inventory, and still couldn't say
 "after typing" or "after two arrow presses"; a probe already says all of that, so the label only
 names the result.
+
+A key step only works while the Builder's own page has the focus. A click on a video's play button
+moves it into the embedded player, which takes every key after that: the step waits for a key press
+the page never sees and times out, so end such a probe with the click.
 
 A probe item named in another theme or width (`<fixture>@<probe>+dark`, `+mobile`), or with
 `snapshotOnly: true`, only takes its snapshots, in that theme and width: behavior and payloads
