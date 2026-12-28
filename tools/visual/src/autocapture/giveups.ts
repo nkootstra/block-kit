@@ -124,18 +124,27 @@ export function collectGiveUps(options: {
   return new Map([...given.filter(([name]) => !captured(name)), ...held]);
 }
 
+/** What the run left out because the Builder can't show it (items.ts, `notCapturable`). */
+export function formatLeftOut(leftOut: Map<string, string>): string {
+  if (leftOut.size === 0) return "";
+  const lines = [...leftOut].map(([name, why]) => `  ${name}: ${why}`);
+  return `left out ${leftOut.size} items Block Kit Builder can't show:\n${lines.join("\n")}\n`;
+}
+
 /**
  * Writes the give-ups: the session's record (`record`, kept for `--export`) when given, and the
- * list grouped by cause as `gave-up-<stamp>.txt` in `dir` when there are any. Returns that list's
- * path.
+ * list grouped by cause as `gave-up-<stamp>.txt` in `dir` when there are any, followed by what the
+ * run left out (`leftOut`). Returns that list's path.
  */
 export async function writeGiveUps(
   failed: Map<string, string>,
-  options: { dir: string; stamp: string; record?: string },
+  options: { dir: string; stamp: string; record?: string; leftOut?: Map<string, string> },
 ): Promise<string | undefined> {
   if (options.record) await Bun.write(options.record, JSON.stringify(Object.fromEntries(failed)));
-  if (failed.size === 0) return undefined;
+  const list =
+    formatGiveUps(summarizeGiveUps(failed), failed) + formatLeftOut(options.leftOut ?? new Map());
+  if (list === "") return undefined;
   const file = join(options.dir, `gave-up-${options.stamp}.txt`);
-  await Bun.write(file, formatGiveUps(summarizeGiveUps(failed), failed));
+  await Bun.write(file, list);
   return file;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { causeOf } from "./giveups";
-import { captureItems, holdForFile, needsPerson } from "./items";
+import { captureItems, holdForFile, needsPerson, notCapturable } from "./items";
 
 const payloads = new Map<string, unknown>([
   ["message/approval", [{ type: "divider" }]],
@@ -198,6 +198,38 @@ describe("needsPerson", () => {
   it("is true for a fixture-specific interaction", () => {
     expect(needsPerson(item("a@expanded"))).toBe(true);
     expect(needsPerson(item("a@sort-asc+dark"))).toBe(true);
+  });
+});
+
+describe("notCapturable", () => {
+  const item = (name: string) => ({ name, payload: { blocks: [] } });
+  const items = ["demo/refused", "demo/refused@dark", "demo/refused-too", "demo/shown"].map(item);
+  const reasons = { "demo/refused": "the Builder refuses it" };
+
+  it("leaves out every item of a fixture the Builder can't show, with its reason", () => {
+    const expected = new Map([
+      ["demo/refused", "the Builder refuses it"],
+      ["demo/refused@dark", "the Builder refuses it"],
+    ]);
+    expect(notCapturable(items, [], reasons)).toEqual(expected);
+    expect(notCapturable(items, ["demo/"], reasons)).toEqual(expected);
+  });
+
+  it("tries one again when it is named whole", () => {
+    expect([...notCapturable(items, ["demo/refused"], reasons).keys()]).toEqual([]);
+    expect([...notCapturable(items, ["demo/refused@dark"], reasons).keys()]).toEqual([
+      "demo/refused",
+    ]);
+  });
+
+  it("knows the fixtures without a reference that the Builder can't show", () => {
+    const names = [
+      "extra/actions/workflow-button.unverified",
+      "extra/fidelity/message-attachments/mixed",
+      "extra/fidelity/workflow-button/mixed",
+      "extra/file/remote-file.unverified",
+    ];
+    expect([...notCapturable(names.map(item), []).keys()]).toEqual(names);
   });
 });
 

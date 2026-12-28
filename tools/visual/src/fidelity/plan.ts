@@ -188,17 +188,19 @@ export interface CapturePlan {
 }
 
 /**
- * Fixtures Block Kit Builder can't capture usefully: nothing of them goes in a session.
+ * Fixtures Block Kit Builder can't capture usefully: nothing of them goes in a session, and
+ * `bun run capture` leaves them out and names them with the reason (autocapture/items.ts). Seen again
+ * on 28 December 2026.
  */
 export const NOT_CAPTURABLE: Record<string, string> = {
   "extra/fidelity/message-attachments/mixed":
-    'Block Kit Builder shows "This content could not be displayed." for a legacy attachment\'s fields',
+    "Block Kit Builder leaves out the attachments of a message that also has blocks",
   "extra/fidelity/workflow-button/mixed":
     "Block Kit Builder refuses a workflow_button whose trigger isn't a real workflow's",
   "extra/actions/workflow-button.unverified":
     "Block Kit Builder refuses a workflow_button whose trigger isn't a real workflow's",
   "extra/file/remote-file.unverified":
-    "Block Kit Builder draws nothing for a file block whose external_id isn't a real remote file's",
+    "Slack's server gives Block Kit Builder no answer about a file block whose external_id isn't a real remote file's, so it draws nothing for it",
 };
 
 /** The placeholder a fixture names a real workspace file by (samples.ts, capture.local.json). */
