@@ -388,14 +388,11 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   /** The answer of the confirm dialog, if there is one. The field has the focus and its open list again. */
   async function askFirst() {
     if (!asksOverField) return ask();
-    // The dialog hands the focus back to a field that had it, which opens its list as after a press:
-    // with the first row grayed.
-    pressed.current = true;
+    // The dialog hands the focus back to a field that had it, which opens its list.
     const confirmed = await ask();
     await closed();
     const input = combo.inputRef.current;
     if (input && !isDisabled.current) {
-      pressed.current = true;
       input.focus();
       // Drawn before the action is sent: the app may open a modal for it, which takes the focus and
       // closes the list.
@@ -403,7 +400,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         if (input.getAttribute("aria-expanded") !== "true") combo.openAsClicked();
       });
     }
-    pressed.current = false;
     return confirmed;
   }
 
@@ -608,8 +604,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // shortcode (extra/actions/typed-emoji@open).
   const spokenPlaceholder = shortcodeText(element.placeholder) ?? placeholder;
 
-  /** Whether the focus a multi-select's field is about to get comes from a press on it. */
-  const pressed = useRef(false);
   /** The row a letter opens the list of a select without search on. */
   const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
@@ -663,8 +657,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     keepQueryOnEscape: fieldTyped,
     // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
     // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
-    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row of a
-    // clicked list too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row the
+    // list opened on too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
@@ -1025,16 +1019,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             const at = e.target as Element;
             const input = combo.inputRef.current;
             if (!input || at.closest(".sbk-select__chip-remove")) return;
-            if (at === input) {
-              // The browser gives it the focus next, unless it has that already. A touch that turns
-              // into a scroll sends no `mousedown`.
-              pressed.current = !input.matches(":focus");
-              return;
-            }
+            // The browser gives the input itself the focus next.
+            if (at === input) return;
             e.preventDefault();
-            pressed.current = true;
             input.focus();
-            pressed.current = false;
             combo.openAsClicked();
           }}
         >
@@ -1064,17 +1052,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 onCompositionEnd={(e) => {
                   if (e.currentTarget.value) removeMarked(true);
                 }}
-                // Focus arriving from outside opens the list: by a press as a click does, by Tab with
-                // no row highlighted (`catalog/input/multi-users-select@focus-field-1`).
+                // Focus arriving from outside, by a press or with Tab, opens the list on a gray first
+                // row (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
-                  const byPress = pressed.current;
-                  pressed.current = false;
                   const from = e.relatedTarget as Element | null;
                   if (disabled || !inInputBlock || open || dialog) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
-                  if (byPress) combo.openAsClicked();
-                  else combo.openUnhighlighted();
+                  combo.openAsClicked();
                 }}
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
@@ -1158,22 +1143,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         type="button"
         className="sbk-select__control"
         onClick={combo.toggleFromTrigger}
-        // Tabbing into an input block's multi-select opens its list with no row
-        // highlighted, as Slack's does (`catalog/input/multi-users-select@focus-field-1`); focus
-        // coming back from the list, after a pick or Escape, leaves it closed.
-        onFocus={(e) => {
-          const from = e.relatedTarget as Element | null;
-          if (
-            disabled ||
-            !multi ||
-            !inInputBlock ||
-            open ||
-            !e.currentTarget.matches(":focus-visible")
-          )
-            return;
-          if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover"))) return;
-          combo.openUnhighlighted();
-        }}
         aria-haspopup="listbox"
         aria-expanded={open}
         {...invalid}

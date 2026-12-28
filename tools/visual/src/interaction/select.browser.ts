@@ -1890,41 +1890,9 @@ inEachEngine((engine, harness) => {
       ).toEqual(["Alpha"]);
     });
 
-    it("forgets a press on an input block's multi-select that was dragged off it", async () => {
-      const page = await harness.open({
-        blocks: [
-          {
-            type: "input",
-            label: plain("Multi"),
-            element: { type: "multi_static_select", action_id: "m", options: [option("Alpha")] },
-          },
-          {
-            type: "input",
-            label: plain("Text"),
-            element: { type: "plain_text_input", action_id: "t" },
-          },
-        ],
-      });
-      const field = page.locator(".sbk-select__input");
-      await field.click();
-      await page.keyboard.press("Escape");
-      const box = (await field.boundingBox())!;
-      await page.mouse.move(box.x + 5, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + 5, box.y + 300);
-      await page.mouse.up();
-      // Firefox sends the field a click all the same, which opens its list.
-      if (await page.locator(".sbk-select__menu").count()) await page.keyboard.press("Escape");
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Shift+Tab");
-      await page.locator(".sbk-select__menu").waitFor();
-      await settle(page);
-      expect(await page.locator(".sbk-select__option[data-active]").count()).toBe(0);
-    });
-
     // contexts/multi_static_select/modal-input@open and catalog/input/multi-users-select@focus-field-1:
-    // a press opens the list on a gray first row with an Enter key, Tab opens it with none.
-    it("grays an input block's multi-select's first row when pressed, and no row on Tab", async () => {
+    // a press and Tab open the list on a gray first row with an Enter key.
+    it("grays an input block's multi-select's first row when pressed or tabbed into", async () => {
       const element = {
         type: "multi_static_select",
         action_id: "m",
@@ -1946,7 +1914,7 @@ inEachEngine((engine, harness) => {
       expect(await first((page) => page.click(field, { position: { x: 3, y: 3 } }))).toEqual([
         "AlphaEnter",
       ]);
-      expect(await first((page) => page.keyboard.press("Tab"))).toEqual([]);
+      expect(await first((page) => page.keyboard.press("Tab"))).toEqual(["AlphaEnter"]);
     });
 
     // Slack's tick starts the same 18px before the label in a group, whose options sit 8px further

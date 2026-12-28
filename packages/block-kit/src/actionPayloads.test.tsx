@@ -492,6 +492,8 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
             el.querySelector<HTMLElement>(TABBABLE) ??
             el);
         focusable.focus();
+        // The press opens the closed list of a multi-select's field that has the focus already.
+        fireEvent.mouseDown(el);
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
       // jsdom lays nothing out, so the pointer goes to the row the recording saw highlighted.

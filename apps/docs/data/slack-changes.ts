@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-29-multi-select-tab-first-row",
+    date: "2026-12-29",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "Tabbing into a multi-select highlights its first row",
+    description:
+      "A multi-select's list opened by tabbing into its field in an `input` block starts on its first row, grayed with an Enter key, as after a click, so Enter or another Tab picks that row.",
+    before: "No row highlighted until the first arrow key",
+    after: "First row grayed, with an Enter key",
+    note: "Block Kit Builder highlighted no row on 19 December 2026 and the first one on 28 December 2026.",
+    prs: [pr(1173)],
+  },
+  {
     id: "2026-12-23-media-caret-16px",
     date: "2026-12-23",
     area: "image",
@@ -230,7 +243,7 @@ export const slackChanges: SlackChange[] = [
       "A multi-select's list opened by a click or by tabbing into it highlights no row and shows no Enter key, so Enter picks nothing until an arrow key highlights a row.",
     before: "First row greyed, with an Enter key",
     after: "No row highlighted until the first arrow key",
-    note: "Slack never undid the 2 December 2026 change for a person's click: our recordings of 13 and 14 December 2026 released the mouse button at once. Recorded again on 24 December 2026 with a click as long as a person's, a clicked list starts on its first row, grayed with an Enter key. Tabbing into the field still highlights no row.",
+    note: "Slack never undid the 2 December 2026 change for a person's click: our recordings of 13 and 14 December 2026 released the mouse button at once. Recorded again on 24 December 2026 with a click as long as a person's, a clicked list starts on its first row, grayed with an Enter key. Tabbing into the field highlighted no row until later that month.",
     prs: [pr(527), pr(804)],
   },
   {

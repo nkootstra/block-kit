@@ -138,8 +138,6 @@ export function useCombobox({
   const [typed, setTyped] = useState(true);
   // Set by a click that opens the list, which starts on the blue highlight rather than the typed one.
   const pointerOpen = useRef(false);
-  // Set by `openUnhighlighted` until the list has opened.
-  const unhighlighted = useRef(false);
   // Set by typing until the list closes. Typing can also be what opens it.
   const edited = useRef(false);
   // Before the page is painted: later, its first run, for the closed list, could come after a click and
@@ -149,7 +147,6 @@ export function useCombobox({
       // Typing opens it on the typed highlight, whatever an arrow key does
       // (contexts/multi_static_select/modal-input@pick-type).
       setTyped(edited.current || (pointerOpen.current ? clickedTyped : keyOpenTyped));
-      unhighlighted.current = false;
     } else {
       pointerOpen.current = false;
       edited.current = false;
@@ -168,7 +165,7 @@ export function useCombobox({
   const nav = useMenuNavigation({
     open,
     count,
-    initialIndex: unhighlighted.current ? -1 : initialIndex,
+    initialIndex,
     onChoose,
     // Escape.
     onClose: () => {
@@ -340,14 +337,12 @@ export function useCombobox({
     setOpen,
     /** Whether something was typed since the list opened, or typing is what opened it. */
     wasEdited: () => edited.current,
-    /** Opens the list as a click on the input does: a press on the field around it. */
+    /**
+     * Opens the list as a click on the input does: a press on the field around it, or the focus a
+     * multi-select's field takes.
+     */
     openAsClicked() {
       pointerOpen.current = true;
-      setOpenState(true);
-    },
-    /** Opens the list with no row highlighted: a multi-select tabbed into. */
-    openUnhighlighted() {
-      unhighlighted.current = true;
       setOpenState(true);
     },
     /** Opens or closes the list from a button trigger; a click opens it as `inputProps` does. */
