@@ -9,13 +9,13 @@
   },
   "devDependencies": {
     "@nkootstra/block-kit": "workspace:*",
-    "@slack/bolt": "^5.2.0",
-    "@slack/web-api": "^8.8.0",
+    "@slack/bolt": "^5.2.1",
+    "@slack/web-api": "^8.10.0",
     "@testing-library/react": "16.3.3",
     "@types/mdast": "^4.0.4",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   }
