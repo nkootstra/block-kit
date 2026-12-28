@@ -312,8 +312,9 @@ channels select the `resolvers.directory` entries, with the same photos, presenc
 it; the first arrow key turns that into the blue highlight, and hovering a row turns it blue too.
 Typing filters the list by name, or by a person's full name, and grays the first match. Focused from the keyboard, **Cancel**
 shows the focus ring in place of its border, as in Slack. Tab closes the list and picks the
-first match of what you typed, or the row the arrow keys highlighted. With nothing typed, it leaves
-the grayed row unpicked, and it never removes someone already picked. Picking with Enter or Tab
+first match of what you typed, the row the arrow keys highlighted or the grayed first row, and it never
+removes someone already picked. Press Shift+Tab to leave the field without a pick. Once something is
+picked, tabbing into the field leaves the list closed; a click, an arrow key or typing opens it. Picking with Enter or Tab
 closes the list and clears what you typed; type again for the next pick.
 
 The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, the list moves
@@ -750,24 +751,24 @@ screen readers, an open list has a name, says whether you can pick more than one
 each option its position ("2 of 5"), as Slack's does. The name is the select's placeholder, or
 "Options" for a single select in an `input` block.
 
-| Key                  | Where                                                  | What it does                                                                                                                           |
-| -------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Typing               | A typed-into field                                     | Narrows the list to the matches                                                                                                        |
-| ArrowDown, ArrowUp   | The list                                               | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it       |
-| ArrowDown            | An external select, once its first options are in      | Highlights the first option. Until then no option is highlighted, so Enter and Tab pick nothing                                        |
-| Enter                | The list                                               | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                              |
-| Enter, Tab           | An external select waiting for new options             | Picks nothing while the list still shows the options for what you typed before. Enter leaves the list open; Tab closes it and moves on |
-| Enter                | An `external_select` without an `onOptions` handler    | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                             |
-| Enter                | A directory select where nothing matches               | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                        |
-| Escape, Tab          | An open list                                           | Closes it and keeps what you typed, for the next time it opens                                                                         |
-| Tab                  | A multi-select's list in an `input` block              | Picks the highlighted row and stays in the field: the first match, the row the arrow keys or the mouse reached, or the gray first row  |
-| Tab                  | Out of a multi-select in an `input` block              | Clears what you typed                                                                                                                  |
-| Tab                  | Into a multi-select in an `input` block                | Opens its list on the gray first row, which the next Tab picks. To move on without a pick, press Escape first                          |
-| Backspace, ArrowLeft | A multi-select in an `input` block, with nothing typed | Closes the list and marks the last chip. ArrowLeft then marks the one before it, ArrowRight none                                       |
-| Backspace, Delete    | A marked chip                                          | Removes it and fires the action. So does typing, which stays in the field                                                              |
-| Enter, Space         | A focused chip's "x"                                   | Removes the chip and fires the action                                                                                                  |
-| Escape               | A section-accessory multi-select's dialog              | Closes it, keeping the picks without sending them                                                                                      |
-| Tab                  | A section-accessory multi-select's dialog              | Moves from the close button to the field (which opens its list), then Cancel and Confirm, and wraps back to the close button           |
+| Key                  | Where                                                  | What it does                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typing               | A typed-into field                                     | Narrows the list to the matches                                                                                                                                                                                 |
+| ArrowDown, ArrowUp   | The list                                               | The first press turns the gray highlight blue, or highlights the first option when nothing is highlighted; later presses move it                                                                                |
+| ArrowDown            | An external select, once its first options are in      | Highlights the first option. Until then no option is highlighted, so Enter and Tab pick nothing                                                                                                                 |
+| Enter                | The list                                               | Picks the highlighted option and closes the list. ArrowDown opens it again for a multi-select's next pick                                                                                                       |
+| Enter, Tab           | An external select waiting for new options             | Picks nothing while the list still shows the options for what you typed before. Enter leaves the list open; Tab closes it and moves on                                                                          |
+| Enter                | An `external_select` without an `onOptions` handler    | Selects whatever you typed (see the [note above](#external-select)); Slack doesn't do this                                                                                                                      |
+| Enter                | A directory select where nothing matches               | Picks a Slack ID you typed, standing in for Slack's search of the workspace (see [Users select](#users-select))                                                                                                 |
+| Escape, Tab          | An open list                                           | Closes it and keeps what you typed, for the next time it opens                                                                                                                                                  |
+| Tab                  | A multi-select's list in an `input` block              | Picks the highlighted row and stays in the field: the first match, the row the arrow keys or the mouse reached, or the gray first row                                                                           |
+| Tab                  | Out of a multi-select in an `input` block              | Clears what you typed                                                                                                                                                                                           |
+| Tab                  | Into a multi-select in an `input` block                | Opens its list on the gray first row, which the next Tab picks. To move on without a pick, press Escape first                                                                                                   |
+| Backspace, ArrowLeft | A multi-select in an `input` block, with nothing typed | Closes the list and marks the last chip. ArrowLeft then marks the one before it, ArrowRight none                                                                                                                |
+| Backspace, Delete    | A marked chip                                          | Removes it and fires the action. So does typing, which stays in the field                                                                                                                                       |
+| Enter, Space         | A focused chip's "x"                                   | Removes the chip and fires the action                                                                                                                                                                           |
+| Escape               | A section-accessory multi-select's dialog              | Closes it, keeping the picks without sending them                                                                                                                                                               |
+| Tab                  | A section-accessory multi-select's dialog              | Moves from the close button to the field, then Cancel and Confirm, and wraps back to the close button. With nothing picked yet, the field opens its list on the gray first row, and the next Tab picks that row |
 
 In an `input` block, a screen reader hears which chip is marked and that one was removed. Slack says neither.
 
