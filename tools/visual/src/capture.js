@@ -1927,6 +1927,16 @@ async ({
           throw new Error(`${name}: an image an earlier item hid stays hidden`);
       }
 
+      // A hover on a citation of a message has Slack look the message up, and the page then draws the
+      // citation gray with a trash can in every preview, a neutral one between them or not, until it
+      // reloads: rich-text-citation/known-types@hover-link-3 showed it on link 2 after @hover-link-2
+      // (28 December 2026). A fresh page never draws it before a hover.
+      if (preview()?.querySelector('svg[data-qa="trash"][aria-label="Deleted message"]'))
+        throw new Error(
+          `${name}: the preview still marks a message as deleted that an earlier item's hover ` +
+            "looked up; reload the Builder and resume",
+        );
+
       await hideScrollbars();
       // Without its scrollbar, and before an interaction or `@full` changes the width, which the
       // snapshot's own check skips.

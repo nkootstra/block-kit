@@ -936,6 +936,63 @@ describe("capture.js with a keyboard focus an earlier item marked", () => {
   });
 });
 
+/**
+ * A stand-in for the Builder with two citations. Hovering the first looks its message up, and the page
+ * then draws it with a trash can in every preview until it reloads, as Slack does.
+ */
+const CITATIONS = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px;padding:20px"></div>
+  <script>
+    const root = document.querySelector(".p-bkb_preview__message");
+    const trash = '<svg data-qa="trash" role="img" aria-label="Deleted message" width="8" height="8"></svg>';
+    const link = (name) => '<p><a class="c-link c-link--underline" href="#">' + name + "</a></p>";
+    let deleted = false;
+    const mark = () => {
+      deleted = true;
+      const first = root.querySelector("a");
+      if (!first.querySelector("svg")) first.insertAdjacentHTML("beforeend", trash);
+    };
+    window.adapter = {
+      load: async (payload) => {
+        root.innerHTML = payload.blocks[0].type === "divider" ? "<hr>" : link("Message") + link("Web");
+        root.querySelector("a")?.addEventListener("mouseenter", mark);
+        if (deleted && root.querySelector("a")) mark();
+      },
+      theme: () => "light", setTheme: async () => {},
+      previewSize: () => "desktop", setPreviewSize: async () => {},
+    };
+  </script>
+</body></html>`;
+
+// known-types@hover-link-3 showed link 2 gray with a trash can, left by @hover-link-2 before it, and a
+// neutral payload in between didn't clear it (Block Kit Builder, 29 December 2026).
+describe("capture.js after an item that hovered a citation of a message", () => {
+  const item = (state: string) => ({
+    name: `demo/citations${state}`,
+    payload: { blocks: [{ type: "rich_text", elements: [] }] },
+  });
+
+  it("captures the hover that finds the message deleted", async () => {
+    const { page, output } = await capture(CITATIONS, [item("@hover-link-1")]);
+    expect(output.references["demo/citations@hover-link-1"]).toContain("Deleted message");
+    await page.close();
+  });
+
+  it.each(["", "@hover-link-2"])(
+    "asks for a reload before capturing %p after it",
+    async (state) => {
+      const outcome = await capture(CITATIONS, [item("@hover-link-1"), item(state)]).then(
+        () => "captured",
+        (e: Error) => e.message,
+      );
+      expect(outcome).toContain(
+        `demo/citations${state}: the preview still marks a message as deleted that an earlier item's hover looked up; reload the Builder and resume`,
+      );
+      expect(recoveryFor(outcome)).toBe("reload");
+    },
+  );
+});
+
 describe("capture.js running a behaviour probe", () => {
   const probe = {
     name: "catalog/actions/colours@arrows",
