@@ -1118,7 +1118,10 @@ numbers them by their Slack ID rather than by where they appear: the signed-in m
 "User One", the rest follow in the order of their IDs, and `import.ts` reads the IDs from every
 reference of the capture first, so a picked token without an ID, or a list showing only some of
 them, gets the same placeholder as the open list. The IDs are only held in memory while
-importing. References captured before this numbered members as they appeared, and nothing in them
+importing. So a number depends on who else the capture shows: the member the probes find with
+"slackbot" is "User One" in a capture of only that list and "User Five" in a full run. A replay of a
+list that shows one member takes the name from the reference (`searchShownMember` in
+`src/states.ts`). References captured before this numbered members as they appeared, and nothing in them
 says who is who any more, so they keep their numbering until they are captured again. The comparison
 reads both from the reference's open list (`directoryOrder.ts`) and passes them to the render page
 as `&directory=User One,channel-one:private,…`, which lists its placeholder directory the same
