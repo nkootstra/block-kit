@@ -25,6 +25,7 @@
  * - `{ "wheel": 280 }`: turns the wheel that many pixels down (up when negative) wherever the pointer
  *   rests, without moving it: over an option after a hover, the list scrolls under the pointer.
  *   Hover again after a `snapshot`: one that holds no hover moves the pointer off the preview.
+ * - `{ "leave": true }`: moves the pointer off the preview and off an open list, which stays open.
  * - `{ "snapshot": "open-hover-option-2" }`: captures a reference at that point, named
  *   `<fixture>@<label>` (with the item's theme and width). compare.ts replays the steps before it;
  *   a hover right before it is held through it. This is how a state that takes more than one
@@ -70,6 +71,7 @@ export type Step =
   | { wait: number }
   | { scroll: TargetSpec; left?: number | "end"; top?: number | "end" }
   | { wheel: number }
+  | { leave: true }
   | { snapshot: string };
 
 export interface Probe {
@@ -157,7 +159,7 @@ export function parseProbe(value: unknown): Probe {
     }
     if (keys.length !== 1)
       throw new Error(
-        `${where}: one of click, hover, press, key, type, wait, scroll, wheel or snapshot`,
+        `${where}: one of click, hover, press, key, type, wait, scroll, wheel, leave or snapshot`,
       );
     const [kind] = keys as [string];
     const v = step[kind];
@@ -169,6 +171,7 @@ export function parseProbe(value: unknown): Probe {
     if (kind === "wait" && typeof v === "number" && v >= 0 && v <= 10_000) return { wait: v };
     if (kind === "wheel" && typeof v === "number" && Number.isFinite(v) && v !== 0)
       return { wheel: v };
+    if (kind === "leave" && v === true) return { leave: true };
     if (kind === "snapshot" && typeof v === "string" && LABEL.test(v)) {
       if (parseInputState(v) || RESERVED.has(v))
         throw new Error(
@@ -327,6 +330,7 @@ export async function runStep(page: Page, step: Step, before?: Step): Promise<vo
   }
   if ("wait" in step) await page.waitForTimeout(step.wait);
   else if ("wheel" in step) await page.mouse.wheel(0, step.wheel);
+  else if ("leave" in step) await page.mouse.move(0, 0);
   else if ("scroll" in step) {
     const { left, top } = step;
     await (
@@ -493,6 +497,7 @@ export function describeStep(step: Step | undefined): string {
   if ("scroll" in step)
     return `scroll ${target(step.scroll)}${step.left !== undefined ? ` left ${step.left}` : ""}${step.top !== undefined ? ` top ${step.top}` : ""}`;
   if ("wheel" in step) return `wheel ${step.wheel}`;
+  if ("leave" in step) return "leave";
   if ("snapshot" in step) return `snapshot ${step.snapshot}`;
   return `wait ${step.wait}`;
 }

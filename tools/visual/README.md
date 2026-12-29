@@ -1501,7 +1501,8 @@ A step is `{ "click": <target> }`, `{ "hover": <target> }`, `{ "press": <target>
 held down on it through the `snapshot` step that must follow, then released off the control, so
 nothing is clicked), `{ "key": "Shift+Tab" }` (Playwright's key names), `{ "type": "text" }`, `{ "wait": 300 }`, `{ "scroll": "scroller-1", "left": "end" }`
 (pixels or `"end"`, `left` and/or `top`, scripted on both sides since a scroll needs no trusted
-input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests) or
+input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests),
+`{ "leave": true }` (the pointer moved off the preview and off an open list, which stays open) or
 `{ "snapshot": "<label>" }`; a target is a control address or
 `{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures

@@ -1498,6 +1498,16 @@ async ({
         trusted.slice(since).some((e) => e.type === "wheel"),
       );
     }
+    if (step.leave) {
+      if (!real)
+        throw new Error(`${name}: step ${i + 1} moves the pointer, which needs real input`);
+      const since = performance.now();
+      return ask(
+        name,
+        { ...where, do: "move-away", target: "preview" },
+        () => lastMove?.at >= since && !pointed(),
+      );
+    }
     if (step.key !== undefined) {
       const { key, ...modifiers } = keyOf(step.key);
       await quiet();
@@ -2002,7 +2012,8 @@ async ({
           } else {
             hovered = await runStep(name, step, i, steps.length);
             if (step.hover !== undefined || step.press !== undefined) resting = true;
-            else if (step.click !== undefined || step.scroll !== undefined) resting = false;
+            else if (step.click !== undefined || step.scroll !== undefined || step.leave)
+              resting = false;
           }
           await sleep(Math.min(400, settle || 1));
           // A held request leaves Actions Preview as it was: nothing to wait for.
