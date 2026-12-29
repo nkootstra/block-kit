@@ -49,6 +49,32 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-30-selection-dialog-spacing",
+    date: "2026-12-30",
+    area: "multi-selects",
+    kind: "visual",
+    title: "The selection dialog is taller, with wider margins",
+    description:
+      "A section accessory's selection dialog is 224px tall, and its title, field and buttons stand 28px from its sides.",
+    before: "208px tall, with 24px at the sides",
+    after: "224px tall, with 28px at the sides",
+    note: "Block Kit Builder changed on 29 December 2026.",
+    prs: [pr(1190)],
+  },
+  {
+    id: "2026-12-30-selection-dialog-question-text",
+    date: "2026-12-30",
+    area: "multi-selects",
+    kind: "visual",
+    title: "A selection dialog's confirm question shows its text as written",
+    description:
+      "The `text` of a `confirm` that a selection dialog asks draws no bold text, links, mentions or emoji, and stands right under the title.",
+    before: "`*bold*` was bold and `<https://example.com|the plan>` was a link",
+    after: "Both show as they are written, marks and all",
+    note: "Block Kit Builder changed on 29 December 2026. Other confirm dialogs still draw links, mentions and emoji.",
+    prs: [pr(1190)],
+  },
+  {
     id: "2026-12-29-selection-dialog-tab-picks-gray-row",
     date: "2026-12-29",
     area: "multi-selects",

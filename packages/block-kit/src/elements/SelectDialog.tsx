@@ -10,8 +10,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
-import { ConfirmActions, ConfirmText } from "../confirm/ConfirmDialog";
-import { shortcodeText, typedText } from "../emoji/EmojiText";
+import { ConfirmActions } from "../confirm/ConfirmDialog";
+import { shortcodeText, storedText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
 import { inertProp } from "../inertProp";
 import { TextKeepingEmoji } from "../Text";
@@ -421,9 +421,10 @@ export function SelectDialog({
                     // Not a Tab stop where it fits, but it keeps the focus when the window grows.
                     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region
                     tabIndex={scrolls ? 0 : -1}
+                    dir="auto"
+                    data-text={asking.confirm.text?.text}
                   >
-                    {/* Unlike in its other confirm dialogs, Slack draws *bold* here. */}
-                    <ConfirmText confirm={asking.confirm} formatting />
+                    {storedText(asking.confirm.text)}
                   </div>
                   <ConfirmActions
                     confirm={asking.confirm}

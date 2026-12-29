@@ -323,7 +323,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],
@@ -347,7 +347,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],
@@ -371,6 +371,30 @@
       "layers": [
         {
           "kind": "dialog",
+          "role": "alertdialog",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "value": "1 selected"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": null,
+        "role": "dialog",
+        "name": "Pick stages",
+        "where": "layer"
+      },
+      "layers": [
+        {
+          "kind": "dialog",
           "role": "dialog",
           "scrollTop": 0
         }
@@ -387,30 +411,18 @@
     },
     {
       "focus": {
-        "target": "field-1",
-        "role": "button",
-        "name": "1 selected",
-        "where": "preview"
+        "target": null,
+        "role": "dialog",
+        "name": "Pick stages",
+        "where": "layer"
       },
-      "layers": [],
-      "activeOption": null,
-      "tooltip": null,
-      "busy": false,
-      "controls": {
-        "field-1": {
-          "value": "1 selected"
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
         }
-      },
-      "action": null
-    },
-    {
-      "focus": {
-        "target": "field-1",
-        "role": "button",
-        "name": "1 selected",
-        "where": "preview"
-      },
-      "layers": [],
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,

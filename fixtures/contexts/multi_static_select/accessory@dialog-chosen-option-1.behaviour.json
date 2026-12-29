@@ -216,12 +216,18 @@
     },
     {
       "focus": {
-        "target": "field-1",
-        "role": "button",
-        "name": "1 selected",
-        "where": "preview"
+        "target": null,
+        "role": "combobox",
+        "name": "Select items",
+        "where": "layer"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,

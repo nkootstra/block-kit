@@ -380,6 +380,44 @@ function addressFinder(text: string, mark?: string): (i: number) => Address | un
 
 const noAddress = () => undefined;
 
+/**
+ * Mrkdwn as Slack stores it, for where it shows the source instead of drawing it: a bare address goes
+ * between `<` and `>`, and a `&`, `<` or `>` that isn't markup is escaped
+ * (extra/actions/multi-confirm-marks@marks-ask). The recording has a URL and an `&`; that a host and an
+ * email get their label too is how Slack's API returns them.
+ */
+export function storeMrkdwn(
+  text: string,
+  { verbatim }: Pick<ParseOptions, "verbatim"> = {},
+): string {
+  const nextIndex = indexFinder(text);
+  const addressAt = verbatim ? noAddress : addressFinder(text);
+  let stored = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i] as string;
+    const end = ch === "<" ? nextIndex(">", i + 1) : -1;
+    if (end !== -1 && parseAngle(text.slice(i + 1, end), {})) {
+      stored += text.slice(i, end + 1);
+      i = end + 1;
+      continue;
+    }
+    const address = addressAt(i);
+    if (address) {
+      const { typed, kind } = address;
+      if (followsEscapedBracket(text, i)) stored += typed;
+      else if (kind === "url") stored += `<${typed}>`;
+      else stored += `<${SCHEMES[kind]}${typed}|${typed}>`;
+      i += typed.length;
+      continue;
+    }
+    if (ch === "&") stored += /^&(?:amp|lt|gt);/.test(text.slice(i, i + 5)) ? ch : "&amp;";
+    else stored += ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch;
+    i++;
+  }
+  return stored;
+}
+
 /** Slack links no address right after an escaped `<` or `>` (extra/section/urls-in-code). */
 function followsEscapedBracket(text: string, i: number): boolean {
   return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
