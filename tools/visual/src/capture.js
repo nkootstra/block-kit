@@ -1745,6 +1745,30 @@ async ({
     await sleep(Math.min(300, settle || 1));
   };
 
+  /**
+   * Closes a list or menu an earlier item left open. At rest it would be in the snapshot, as in some
+   * fidelity multi-selects; before a click it would make that click close it
+   * (catalog/input/multi-static-select@pick+mobile, 28 December 2026). `dismissAll` had closed it, but
+   * Slack's multi-select opens its list again as the next payload draws the field, so this looks once
+   * that has loaded. A list a scripted Escape doesn't close is closed with a real key.
+   */
+  const closeLeftOpen = async (name) => {
+    const leftOpen = () =>
+      doc.querySelector('.ReactModalPortal [role="listbox"], .ReactModalPortal [role="menu"]');
+    if (!leftOpen()) return;
+    await dismissAll();
+    if (!leftOpen()) return;
+    const since = trusted.length;
+    await ask(name, { do: "key", key: "Escape" }, () =>
+      trusted.slice(since).some((e) => e.type === "keydown" && e.key === "Escape"),
+    );
+    await sleep(Math.min(300, settle || 1));
+    if (leftOpen())
+      throw new Error(
+        `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
+      );
+  };
+
   // What this call captured, and everything since the page loaded or `sbkCaptureReset()`, for a
   // runner that calls this once per item and copies the output at the end. Starting over is a
   // call of its own, so a runner can't drop what it captured by passing an option every time.
@@ -1965,6 +1989,7 @@ async ({
             "looked up; reload the Builder and resume",
         );
 
+      await closeLeftOpen(name);
       await hideScrollbars();
       // Without its scrollbar, and before an interaction or `@full` changes the width, which the
       // snapshot's own check skips.
@@ -2187,16 +2212,6 @@ async ({
           `${name}: the preview still marks an earlier item's keyboard focus (${marker}); ` +
             "reload the Builder and resume",
         );
-      }
-      // Nor a list or menu an earlier item left open (fidelity multi-selects were captured so).
-      const leftOpen = () =>
-        doc.querySelector('.ReactModalPortal [role="listbox"], .ReactModalPortal [role="menu"]');
-      if (!probe && !input && !want.interaction && leftOpen()) {
-        await dismissAll();
-        if (leftOpen())
-          throw new Error(
-            `${name}: a list an earlier item opened is still open; reload the Builder and resume`,
-          );
       }
       if (!probe && held?.input !== "hover" && !byHand) await pointerAway(name);
       if (sends && !probe && want.interaction !== "submit-errors") {

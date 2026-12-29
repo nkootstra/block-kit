@@ -287,17 +287,65 @@ describe("capture.js holding real input", () => {
     await page.close();
   });
 
-  it("stops for a reload when a list left open ignores Escape", async () => {
-    // A multi-select's list ignores Escape; only a fresh page closes it.
-    const failed = await capture(
+  // Slack's multi-select opens its list again as the payload after an @open item loads. The probe's
+  // first click then closed the list instead of opening it, and its pick found no option
+  // (catalog/input/multi-static-select@pick+mobile, 28 December 2026). This list closes on a real
+  // Escape only.
+  it("closes a list an earlier item left open before a probe's first step", async () => {
+    const { page, output, seen } = await capture(
       BUILDER,
-      [{ name: "catalog/actions/button", payload: {} }],
-      {},
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          probe: { steps: [{ click: "field-1" }, { click: "option-2" }] },
+        },
+      ],
+      { lookup: 500 },
       async (p) => {
+        await p.evaluate(() => {
+          const field = document.querySelector('[role="combobox"]')!;
+          field.addEventListener(
+            "click",
+            (e) => {
+              const list = document.querySelector(".ReactModalPortal");
+              if (!list) return;
+              list.remove();
+              e.stopImmediatePropagation();
+            },
+            { capture: true },
+          );
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && e.isTrusted)
+              document.querySelector(".ReactModalPortal")?.remove();
+          });
+        });
         await p.locator('[role="combobox"]').click();
         await p.mouse.move(890, 590);
       },
-    ).then(
+    );
+    expect(seen.map((s) => s.key ?? s.do)).toEqual(["Escape", "click", "click"]);
+    const { observations } = output.behaviour["catalog/actions/colours@pick"];
+    expect(observations.map((o: { layers: unknown[] }) => o.layers.length)).toEqual([0, 1, 0]);
+    expect(await page.locator('[role="combobox"]').textContent()).toBe("Green");
+    await page.close();
+  });
+
+  it.each([
+    ["a rest capture", { name: "catalog/actions/button", payload: {} }],
+    [
+      "a probe",
+      {
+        name: "catalog/actions/colours@pick",
+        payload: {},
+        probe: { steps: [{ click: "field-1" }] },
+      },
+    ],
+  ])("stops for a reload before %s when a list left open ignores Escape", async (_, item) => {
+    const failed = await capture(BUILDER, [item], {}, async (p) => {
+      await p.locator('[role="combobox"]').click();
+      await p.mouse.move(890, 590);
+    }).then(
       () => "",
       (e: Error) => String(e),
     );
