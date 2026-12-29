@@ -164,6 +164,14 @@ cd apps/docs && ../../tools/deploy/node_modules/.bin/wrangler deploy
 
 - **Upgrading Blume:** regenerate `patches/blume@<version>.patch` with `bun patch blume`.
   `apps/docs/components/blume-copy-buttons.test.ts` fails if the upgrade drops it.
+- **Checking the docs content security policy:** build with
+  `bunx turbo run build --filter=@nkootstra/block-kit-docs`. From `apps/docs`, run
+  `../../tools/deploy/node_modules/.bin/wrangler dev --local` to serve the build with its headers.
+  In Chromium, check the page response for `Content-Security-Policy-Report-Only`. Watch the
+  console as you click Approve and open JSON on `/examples`, then pick a date on
+  `/elements/date-picker`. Violations do not block resources or go to a reporting endpoint.
+  If an inline script changes, review it before updating its hash in `apps/docs/scripts/headers.ts`.
+  Use `inlineScriptHashes` from `tools/csp/csp.ts` on the built HTML to find the new hash.
 - **A new landing-page headline or new proof images:** recapture the images with
   `bun run compare -- message/deploy-approval --scale=2`, recount `apps/site/src/lib/proof.ts`, and
   rerun `bun run --cwd tools/video render` for the social card.

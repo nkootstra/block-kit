@@ -7,10 +7,8 @@
 //   where the pages themselves belong. Agents can still fetch it.
 // - `/slack-changes/rss.xml`, which slack-changes-feed.ts writes as a static file, is served as
 //   `application/rss+xml`; without the rule it would go out with the assets' default XML type.
-// - Every response gets the security headers the landing page and the playground send, except a
-//   Content-Security-Policy: Blume writes its own inline scripts and can change them in any upgrade,
-//   and nothing here checks their hashes yet. The referrer is kept to the origin, so the projects
-//   the docs link to still see where readers came from.
+// - Keep the docs policy report-only. The hashes cover Blume and Astro inline scripts in the
+//   built HTML. Review them after upgrades. Inline styles include server-rendered previews.
 // It fails the build when `_headers` is missing, so a Blume change that stops writing it is noticed.
 import { appendFile, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -29,6 +27,7 @@ const rules = `
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
   X-Frame-Options: DENY
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-0O7iB6zr9x0r6X6eWYITC9V5q+yWCGAoFvcysBGbY9Q=' 'sha256-ItKdrpwrAgbUZiCbZFuIy05RtmsQ08hLE5fp3LatS9M=' 'sha256-aqX9ajRblosb1KxchU1USfi5a5SmDsUFFmOO3m22Dyw=' 'sha256-p/0bJ2q1tqFaQIrAWUNm0FwHlq4ZrT6RWtZvQrsMTnw=' 'sha256-uOvjJaOy+6RQtIXfVQ7Nk2/CILotc9tiBDu7Bf3RNro=' 'sha256-vSKND6nQi+q6zGj2tcFfuAym5v1VnZkwgH+LITYO9VI=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.block-kit.dev https://cdn.jsdelivr.net; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 `;
 
 const current = await readFile(file, "utf8").catch(() => {
