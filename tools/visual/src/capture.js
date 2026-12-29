@@ -290,8 +290,8 @@ async ({
     action: '.c-message_actions__group .c-message_actions__button:not([aria-label="More actions"])',
     option: '.ReactModalPortal [role="option"]',
     menuitem: '.ReactModalPortal [role="menuitem"], .ReactModalPortal [role="menuitemradio"]',
-    confirm: ".ReactModalPortal .c-dialog__go",
-    deny: ".ReactModalPortal .c-dialog__cancel",
+    confirm: '.ReactModalPortal [data-qa="dialog_go"], .c-sk-modal_portal [data-qa="dialog_go"]',
+    deny: '.ReactModalPortal [data-qa="dialog_cancel"], .c-sk-modal_portal [data-qa="dialog_cancel"]',
     close: '.c-sk-modal_portal [data-qa="sk_close_modal_button"]',
     richtext: '.ql-editor[role="textbox"]',
     file: ".p-block_kit_input_block .c-fieldset > button.c-button",
@@ -400,10 +400,14 @@ async ({
     );
   };
   const preview = () => doc.querySelector(PREVIEWS);
+  // Where Slack mounts what opens over the page: menus, lists and confirm dialogs in the first, a
+  // Slack Kit modal (a chart's "View as table") in the second, and since 28 December 2026 its
+  // selection dialog too, whose list is still in the first.
+  const LAYERS = ".ReactModalPortal, .c-sk-modal_portal";
+  const inLayers = (selector) =>
+    [...doc.querySelectorAll(LAYERS)].flatMap((layer) => [...layer.querySelectorAll(selector)]);
   const popoverOpen = () =>
-    [...doc.querySelectorAll(".ReactModalPortal .ReactModal__Content")].some(
-      (c) => c.getBoundingClientRect().height > 0,
-    );
+    inLayers(".ReactModal__Content").some((c) => c.getBoundingClientRect().height > 0);
 
   // The real Builder, as measured in it (October 2026): its JSON editor is a CodeMirror; the surface
   // and preview-size menus are comboboxes that only open on a key press (a scripted click is
@@ -539,7 +543,7 @@ async ({
     const answer = checks.get(payloadKey(payload))?.answer;
     if (!answer?.ok) {
       const alert = [...doc.querySelectorAll(".c-alert--level_error")].find(
-        (el) => !root.contains(el) && !el.closest(".ReactModalPortal"),
+        (el) => !root.contains(el) && !el.closest(LAYERS),
       );
       const message = alert?.textContent
         .trim()
@@ -649,9 +653,7 @@ async ({
   const opened = (interaction) =>
     interaction === "open"
       ? popoverOpen()
-      : !!doc.querySelector(
-          '.ReactModalPortal [role="dialog"], .ReactModalPortal [role="alertdialog"]',
-        );
+      : inLayers('[role="dialog"], [role="alertdialog"]').length > 0;
   // A hidden tab pauses the clock, as it pauses the page. A hidden tab's timers are throttled, so
   // a wait may not poll while hidden at all: the time spent hidden is counted from
   // visibilitychange instead, and left out of every timeout.
@@ -761,7 +763,7 @@ async ({
   // fresh -> now }".
   const cascadeChanges = () => {
     inventory();
-    const scopes = [preview(), ...doc.querySelectorAll(".ReactModalPortal")].filter(Boolean);
+    const scopes = [preview(), ...doc.querySelectorAll(LAYERS)].filter(Boolean);
     const hits = [];
     for (const repeat of styles.repeats) {
       if (!ruleList(repeat.rule)) continue; // The sheet went away.
@@ -933,8 +935,7 @@ async ({
   };
   const noNavigation = (event) => {
     const link = event.target?.closest?.("a[href]");
-    if (link && (preview()?.contains(link) || link.closest(".ReactModalPortal")))
-      event.preventDefault();
+    if (link && (preview()?.contains(link) || link.closest(LAYERS))) event.preventDefault();
   };
   win.addEventListener("click", noNavigation, true);
   // Nor may anything open the operating system's file picker, which a real click on a file input
@@ -1312,7 +1313,6 @@ async ({
 
   // A probe step's target: a control address, or `{ role, name }` anywhere in the preview and its
   // open layers (an option in an open list).
-  const LAYERS = ".ReactModalPortal";
   // A member or channel named by the placeholder import.ts gives it (redact.ts): "channel-one",
   // "User Two". import.ts numbers them by Slack ID, lowest first, the signed-in member ("(you)")
   // first, across every reference of the capture. So the option is found by ranking the IDs this
@@ -1390,7 +1390,7 @@ async ({
     if (!m) return undefined;
     const n = ORDINALS.indexOf(m[1] ? m[1][0].toUpperCase() + m[1].slice(1) : m[2]);
     const kind = m[1] ? "channel" : "member";
-    const options = [...doc.querySelectorAll(`${LAYERS} [role="option"]`)]
+    const options = inLayers('[role="option"]')
       .filter((el) => el.getClientRects().length > 0)
       .map((el) => ({ el, id: idOf(el, kind) }))
       .filter((o) => o.id);
@@ -1734,7 +1734,7 @@ async ({
   // Closes what an interaction opened, so the next item starts closed.
   const dismissAll = async () => {
     // Slack's confirm dialog ignores Escape; close it from its own Cancel (or Close) button.
-    const dismiss = [...doc.querySelectorAll(".ReactModalPortal button")].find((b) =>
+    const dismiss = inLayers("button").find((b) =>
       /^(Cancel|Close)$/.test(b.textContent.trim() || b.getAttribute("aria-label") || ""),
     );
     if (dismiss) press(dismiss);

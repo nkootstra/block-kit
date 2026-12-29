@@ -691,8 +691,9 @@ Protocol, `src/stateStyles.ts`) and reports the differences as `state` lines, li
 baseline finding.
 
 **Open states.** `snapshot.js` also freezes every open Slack popover or dialog it finds in the
-Builder's `.ReactModalPortal`, and records each in the meta's `layers` (`kind`, and its box relative
-to the preview):
+Builder's `.ReactModalPortal` or `.c-sk-modal_portal` (where Slack mounts its selection dialog since
+28 December 2026), and records each in the meta's `layers` (`kind`, and its box relative to the
+preview):
 
 - A **popover** (a select list, the calendar, the time list, the overflow menu) is placed in the
   reference where it sat relative to the preview, and the page is padded so one that sticks out to
