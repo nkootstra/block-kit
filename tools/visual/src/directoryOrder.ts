@@ -25,7 +25,7 @@ export function directoryOrder(options: DirectoryRow[]): string[] {
   const names: string[] = [];
   const seen = new Set<string>();
   for (const { text, locked, member } of options) {
-    const name = /^\s*(User [A-Z][a-z]+|channel-[a-z]+)/.exec(text)?.[1];
+    const name = /^\s*(User (?:[A-Z][a-z]+|\d+)|channel-(?:[a-z]+|\d+))/.exec(text)?.[1];
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const flags: string[] = [];
