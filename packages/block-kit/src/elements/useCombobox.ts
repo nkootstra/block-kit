@@ -39,6 +39,7 @@ export function useCombobox({
   holdFirstArrow = true,
   keyOpenTyped = true,
   tabPicks,
+  tabPickCloses = true,
   leaveGraysFirst = false,
   chosenAsPlaceholder = true,
   wheelClears,
@@ -108,15 +109,20 @@ export function useCombobox({
    */
   keyOpenTyped?: boolean;
   /**
-   * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
-   * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
-   * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
-   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), for the
-   * match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`) and for the
-   * gray first row the list opened on (`contexts/multi_static_select/modal-input@clicked-tab`,
+   * Whether Tab on the highlighted row at an index picks it, leaving the focus where it is. Without
+   * it, or where it says no, Tab closes the list and moves on. Slack's multi-select and its selection
+   * dialog do for the blue highlight, whether the keys or the mouse moved it there
+   * (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), for the match of what's
+   * typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`) and for the gray first row the
+   * list opened on (`contexts/multi_static_select/modal-input@clicked-tab`,
    * `contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
   tabPicks?: (index: number) => boolean;
+  /**
+   * Whether a pick with Tab closes the list. In a message Slack's multi-select stays open
+   * (`extra/input/multi-select-kinds@tab`).
+   */
+  tabPickCloses?: boolean;
   /**
    * Whether the typed highlight goes back to the first row when the pointer leaves the list, as in
    * Slack's multi-selects (`contexts/multi_static_select/accessory@open-pick-option-1`). The list stays
@@ -194,7 +200,7 @@ export function useCombobox({
       if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active)) {
         e.preventDefault();
         onChoose(nav.active);
-        setOpen(false);
+        if (tabPickCloses) setOpen(false);
         return;
       }
       if (open) setOpen(false);
@@ -377,6 +383,12 @@ export function useCombobox({
     highlight: nav.setActive,
     /** Leaves no row highlighted, as Slack's selection dialog does after a click picks one. */
     clearHighlight: () => nav.setActive(-1),
+    /** Puts an open list back to how a click opens it: at its top, with the first row grayed. */
+    restart() {
+      setTyped(true);
+      nav.setActive(0);
+      if (listRef.current) listRef.current.scrollTop = 0;
+    },
     /** Whether the highlighted row is the typed highlight (with `typedHighlight`). */
     typed: typedHighlight && typed,
   };

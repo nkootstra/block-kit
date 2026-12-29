@@ -151,12 +151,15 @@ describe.each(SOURCES)("typing into a $source select", (source) => {
     const values = (onAction: ReturnType<typeof vi.fn>) =>
       onAction.mock.calls.map(([action]) => action[field]);
 
-    it("sends only the match after a click on it and Enter", async () => {
+    // In a message the multi-select's list stays open, on its gray first row: Enter picks that one next
+    // (extra/input/multi-select-kinds@click-person).
+    it("sends the match after a click on it, and never the typed text after Enter", async () => {
       const { input, onAction } = open(name, "actions", directory);
       type(input, "gr");
       await clickAsync(screen.getByRole("option"));
       await press(input, "Enter");
-      expect(values(onAction)).toEqual([sent(match)]);
+      expect(values(onAction)[0]).toEqual(sent(match));
+      expect(values(onAction).flat()).not.toContain("gr");
     });
 
     it("sends nothing for Enter past the last match", async () => {

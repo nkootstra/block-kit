@@ -1887,19 +1887,23 @@ inEachEngine((engine, harness) => {
     });
 
     // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
-    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+    it("picks in a modal's multi-select on Tab, and clears the text Escape left", async () => {
       const page = await harness.open({
-        blocks: [
-          {
-            type: "input",
-            label: plain("Multi"),
-            element: {
-              type: "multi_static_select",
-              action_id: "m",
-              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+        view: {
+          type: "modal",
+          title: plain("Task"),
+          blocks: [
+            {
+              type: "input",
+              label: plain("Multi"),
+              element: {
+                type: "multi_static_select",
+                action_id: "m",
+                options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              },
             },
-          },
-        ],
+          ],
+        },
       });
       const field = page.locator(".sbk-select__input");
       const state = async () => ({
@@ -1918,6 +1922,39 @@ inEachEngine((engine, harness) => {
       expect(await state()).toEqual({ chips: ["Bravo"], text: "ch", focused: true, lists: 0 });
       await page.keyboard.press("Tab");
       expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
+    });
+
+    // extra/input/multi-select-kinds@click-far and @click-tab. Slack's Tab stays on the picked row
+    // until Escape; ours moves on.
+    it("keeps the list of a message's multi-select open and at its top after a pick, and lets Tab leave", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: Array.from({ length: 60 }, (_, i) => option(`Option ${i + 1}`)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const list = page.locator(".sbk-select__menu");
+      await field.click();
+      await page.getByRole("option", { name: "Option 40", exact: true }).click();
+      await page.mouse.move(890, 5);
+      expect(await page.locator(".sbk-select__chip").allInnerTexts()).toHaveLength(1);
+      expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+      expect(await page.locator("[data-active]").innerText()).toStartWith("Option 1");
+
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(() => document.querySelectorAll(".sbk-select__chip").length === 2);
+      expect(await list.count()).toBe(1);
+      await page.keyboard.press("Tab");
+      expect(await list.count()).toBe(0);
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(false);
     });
 
     // The list narrows under the mouse, which stays where it was.
