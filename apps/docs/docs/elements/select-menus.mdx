@@ -247,8 +247,8 @@ in an `input` block, and the first match while you type, start on a lighter high
 an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. In
 an `input` block and in the selection dialog, a multi-select's list starts on its first row whichever
 options are picked, and that row is gray again when the pointer leaves the list. The first arrow key stays
-on it while it is gray. The list of a `multi_external_select` beside a section starts on the first option
-that is already picked, and keeps its highlight when the pointer leaves. A long list scrolls to keep the highlighted row and the list's 12px padding below it in view, as Slack's does.
+on it while it is gray. A `multi_external_select` beside a section has no
+selection dialog, and none of this holds for its list; what Slack highlights there isn't recorded yet. A long list scrolls to keep the highlighted row and the list's 12px padding below it in view, as Slack's does.
 
 Enter picks the highlighted row, gray or blue. In an `input` block's multi-select and in a section
 accessory's [selection dialog](#multi-select-as-a-section-accessory), Tab does too. In a field you type in, the blue row is the field's `aria-activedescendant`, so a screen reader announces it as
