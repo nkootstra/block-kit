@@ -46,10 +46,22 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /multi_static_select\/accessory@dialog-chip-tab/,
     line: /after step [78] .*: focus\.name: Slack "Close", ours "Remove Option 1"$/,
   },
+  {
+    reason:
+      "Tabbing back into the field of Slack's selection dialog selects all of it, so one Backspace removes every pick. Ours marks the last one, as on the first visit: nobody loses all their picks to one key.",
+    in: /multi_static_select\/accessory@dialog-mark-leave/,
+    line: /after step (2[3-9]|30) .*: (field-1\.value|focus\.name): Slack "Select items", ours "[12] selected"$/,
+  },
+  {
+    reason:
+      "With the list of its selection dialog open, Slack's Escape closes only the list since 28 December 2026; until then it closed the dialog too, as ours does.",
+    in: /multi_static_select\/accessory@dialog-mark-type/,
+    line: /after step 2[123] .*: (focus\.\w+: Slack ("layer"|null|"combobox"|"Select items"), ours "(preview|field-1|button|1 selected)"|layers: Slack \["dialog dialog"\], ours \[\])$/,
+  },
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
-    in: /clear-confirm|multi_static_select\/modal-input@mark-pick|second-picked@leave/,
+    in: /clear-confirm|multi_static_select\/modal-input@(mark-pick|backspaces)|second-picked@leave/,
     line: /field-1\.value: Slack "(Planning In review( Released)?|Option 1 Option 2|Bravo Alpha)", ours "(PlanningIn review(Released)?|Option 1Option 2|BravoAlpha)"$/,
   },
   {

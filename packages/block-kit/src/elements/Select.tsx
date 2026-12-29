@@ -1,13 +1,5 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
-import {
-  Fragment,
-  type KeyboardEvent,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
@@ -27,7 +19,6 @@ import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadVal
 import { imageUrl } from "../safeUrl";
 import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
-import { isShortcut } from "./isShortcut";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
@@ -37,9 +28,9 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
-import { isComposing } from "./isComposing";
 import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useButtonSelectKeys } from "./useButtonSelectKeys";
+import { chipStatusText, useChipMark } from "./useChipMark";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -379,8 +370,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
-  /** The chip marked in the field: see `chipKey`. */
-  const [markedId, setMarkedId] = useState<string>();
   /** The chip that went last, for the status a screen reader hears. */
   const [removed, setRemoved] = useState<{ id: string; name: string }>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
@@ -464,42 +453,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     if (await askFirst()) await remove();
   }
 
-  // In Slack's empty field the first Backspace or ArrowLeft only closes the list and marks the last
-  // chip (extra/actions/clear-confirm@backspace-marks). ArrowLeft then marks the one before it, until
-  // there is none (@mark-stays), and ArrowRight marks none (@mark-moves). Backspace, Delete or a typed
-  // character takes the marked chip, as it would a selection (@backspace-yes, @mark-delete,
-  // @mark-typed). It stays marked through ArrowDown, Escape (@mark-stays) and a pick
+  // The chip stays marked through ArrowDown, Escape (extra/actions/clear-confirm@mark-stays) and a pick
   // (contexts/multi_static_select/modal-input@mark-pick), until the focus leaves the field: also for a
-  // confirm dialog.
-  const marked = items.findIndex((i) => i.id === markedId);
-  const removeMarked = (byTyping = false) => {
-    setMarkedId(undefined);
-    if (marked >= 0) void removeItem(items[marked]!.id, byTyping);
-  };
+  // confirm dialog. What's typed over it stays (@mark-typed).
+  const mark = useChipMark({
+    ids: items.map((i) => i.id),
+    typed: query,
+    closeList: () => combo.setOpen(false),
+    onMove: () => setRemoved(undefined),
+    remove: (id, byTyping) => void removeItem(id, byTyping),
+  });
   // Ours: Slack's mark is only a color, and a chip goes without a word.
-  const chipStatus =
-    marked >= 0
-      ? `${nameOf(items[marked]!)} marked, press Backspace to remove`
-      : removed && `${removed.name} removed`;
-  /** Whether the key was one for the chips. */
-  function chipKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
-    if (e.key === "ArrowRight" && marked >= 0 && !isShortcut(e)) {
-      setMarkedId(undefined);
-      return true;
-    }
-    const removes = e.key === "Backspace" || (e.key === "Delete" && marked >= 0);
-    if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
-    // Holding the key to empty the field stops there.
-    if (removes && e.repeat) return true;
-    if (removes && marked >= 0) removeMarked();
-    else {
-      combo.setOpen(false);
-      setRemoved(undefined);
-      setMarkedId(items[(marked < 0 ? items.length : marked) - 1]?.id);
-    }
-    return true;
-  }
+  const markedItem = items[mark.marked];
+  const chipStatus = chipStatusText(removed?.name, markedItem && nameOf(markedItem));
 
   const matches = (o: PlainTextOption) => matchesQuery(o.text.text, query);
   const filteredOptions = source === "static" ? allOptions(element).filter(matches) : [];
@@ -843,9 +809,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   };
 
-  const chips = items.map((item) => (
+  const chips = items.map((item, i) => (
     <span
-      className={`sbk-select__chip${item.id === markedId ? " sbk-select__chip--marked" : ""}`}
+      className={`sbk-select__chip${i === mark.marked ? " sbk-select__chip--marked" : ""}`}
       key={item.id}
     >
       {chipLabel(item)}
@@ -1020,7 +986,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
-            setMarkedId(undefined);
+            mark.clear();
             const at = e.target as Element;
             const input = combo.inputRef.current;
             if (!input || at.closest(".sbk-select__chip-remove")) return;
@@ -1046,16 +1012,16 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                   // On its closed list Slack's ArrowUp does nothing, where a single select's opens it
                   // (contexts/multi_static_select/modal-input@arrow-up).
                   if (e.key === "ArrowUp" && !open) return;
-                  if (!chipKey(e)) combo.onKeyDown(e);
+                  if (disabled || !mark.onKey(e)) combo.onKeyDown(e);
                 }}
                 onChange={(e) => {
                   inputProps.onChange(e);
                   // A dialog would break off the composition of an input method.
                   const { isComposing: composes } = e.nativeEvent as InputEvent;
-                  if (e.target.value && !composes) removeMarked(true);
+                  if (e.target.value && !composes) mark.removeMarked(true);
                 }}
                 onCompositionEnd={(e) => {
-                  if (e.currentTarget.value) removeMarked(true);
+                  if (e.currentTarget.value) mark.removeMarked(true);
                 }}
                 // Focus arriving from outside, by a press or with Tab, opens the list on a gray first
                 // row (`catalog/input/multi-users-select@focus-field-1`).
@@ -1069,7 +1035,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
                 onBlur={(e) => {
-                  setMarkedId(undefined);
+                  mark.clear();
                   // Switching to another window leaves the field the document's active element.
                   const input = e.currentTarget;
                   if (!open && input.ownerDocument.activeElement !== input) setQuery("");
