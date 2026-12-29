@@ -850,8 +850,9 @@ refused before anything is captured:
   else is checked as usual, and the run exits 1 when it gave up on anything.
 - The runner leaves out a fixture the Builder can't show (`NOT_CAPTURABLE` in `src/fidelity/plan.ts`),
   in every mode. It prints each with its reason, writes them under the give-ups in
-  `gave-up-<session>.txt`, and doesn't exit 1 for them. To see whether the Builder still can't show
-  one, capture it by its own name (`bun run capture extra/file/remote-file.unverified`).
+  `gave-up-<session>.txt` and in the drift report under "Left out", and doesn't exit 1 for them. A
+  run of nothing else writes only the first list and exits 0. To see whether the Builder still
+  can't show one, capture it by its own name (`bun run capture extra/file/remote-file.unverified`).
 - A payload the Builder doesn't draw is never captured. The Builder checks each payload with
   Slack's server and keeps the previous preview when it is refused, so `capture.js` stops on the
   item with the Builder's own message ("the Builder rejected the payload: Invalid trigger url.

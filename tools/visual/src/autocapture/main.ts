@@ -219,16 +219,17 @@ try {
     console.warn(
       `leaving out ${forFile.size} items that need a workspace file: map it in ${LOCAL} (tools/visual/README.md)`,
     );
-  if (items.length === 0 && forFile.size === 0)
+  if (items.length === 0 && forFile.size === 0 && cannot.size === 0)
     throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
   if (items.length === 0) {
-    // Every item is held for its file: nothing starts a session, so the session's record is left
-    // as it is and only the list is written.
+    // Every item is held for its file or can't be shown: nothing starts a session, so the session's
+    // record is left as it is and only the list is written. Only a held item is a give-up.
     stamp = new Date().toISOString().replace(/[:.]/g, "-");
     process.stderr.write(formatGiveUps(summarizeGiveUps(forFile), forFile));
-    console.warn(`give-ups: ${await writeGiveUps(forFile, { dir: OUT, stamp, leftOut: cannot })}`);
+    const list = await writeGiveUps(forFile, { dir: OUT, stamp, leftOut: cannot });
+    console.warn(`given up on or left out: ${list}`);
     await close();
-    process.exit(1);
+    process.exit(forFile.size > 0 ? 1 : 0);
   }
 
   const session = await readJson<Session>(SESSION);
@@ -325,7 +326,7 @@ try {
       redactions,
       prefixes: args.prefixes,
     }),
-    leftOut: leftOut(everything, items),
+    leftOut: leftOut(everything, items, cannot),
   };
   if (!args.markupOnly) {
     const { prepared } = prepareReferences(capture.references, payloads, redactions);

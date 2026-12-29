@@ -61,13 +61,19 @@ export interface PayloadChanged {
   captured: string;
 }
 
+/** A name a capture run left out, and why. */
+export interface LeftOut {
+  name: string;
+  why: string;
+}
+
 export interface DriftReport {
   unchanged: string[];
   drifted: Drifted[];
   payloadChanged: PayloadChanged[];
   new: string[];
-  /** What the capture runner captured but didn't ask for (autocapture/output.ts), so never imports. */
-  leftOut?: string[];
+  /** What the capture runner left out of the capture or of the import (autocapture/output.ts). */
+  leftOut?: LeftOut[];
   skipped: Skipped[];
   notCaptured: string[];
   /**
@@ -401,10 +407,7 @@ export function formatText(report: DriftReport): string {
     );
   }
   for (const name of report.new) lines.push(`new       ${name}`);
-  for (const name of report.leftOut ?? [])
-    lines.push(
-      `left out  ${name}: captured with a probe's other snapshots, no committed reference`,
-    );
+  for (const { name, why } of report.leftOut ?? []) lines.push(`left out  ${name}: ${why}`);
   for (const { message } of report.skipped)
     lines.push(`skipped   ${message.replace(/^skipping /, "")}`);
   const shown = report.notCaptured.slice(0, 20);
@@ -445,8 +448,8 @@ export function formatMarkdown(report: DriftReport): string {
     report.new.map((name) => `- \`${name}\``),
   );
   section(
-    "Left out: capture one by its whole name to keep it",
-    (report.leftOut ?? []).map((name) => `- \`${name}\``),
+    "Left out: name one in full to capture it",
+    (report.leftOut ?? []).map(({ name, why }) => `- \`${name}\`: ${why}`),
   );
   section(
     "Skipped",
