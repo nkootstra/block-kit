@@ -602,7 +602,8 @@ counts its own (`catalog/agents/message-feedback@tooltip-over-icon-1`).
 in page order: both sides portal them out of the message, and only the open layer has any. An
 alert block has no close button in Block Kit Builder's preview, so its links are `link`s and
 nothing else of it is addressable. Block Kit Builder shows neither a section's Show more (not
-even for a 980-character section) nor a message hover toolbar, so `more` and `action` can't be
+even for a 980-character section in a message or a 2990-character one in App Home) nor a message
+hover toolbar, so `more` and `action` can't be
 captured there; their Slack selectors stay guesses (targets.ts `UNVERIFIED`), and ours doesn't draw
 the toolbar yet. The Builder draws the message header's `sender` and `time` as plain text, which
 takes no focus (targets.ts `UNFOCUSABLE`): a `@focus-sender-1` stops with "can't take focus", and

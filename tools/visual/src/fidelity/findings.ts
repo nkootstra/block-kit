@@ -339,7 +339,8 @@ export const FINDINGS: Finding[] = [
     evidence: [
       'Modal light sitting: loading it twice left the previous payload in the preview ("the Builder didn\'t take the new one"); the reference was left out rather than committed stale.',
       "Modal dark sitting: a third try, light and dark, reported success, but references:check found both captures still showed the previous fixture; they were left out.",
-      "App Home sitting: extra/fidelity/home-tab/long-content was refused the same way in light and dark (references:check: the Builder kept the previous payload), so its @poke-more-1 probe found nothing to poke.",
+      "App Home sitting: extra/fidelity/home-tab/long-content was refused the same way in light and dark (references:check: the Builder kept the previous payload).",
+      "28 December 2026: the Builder draws extra/fidelity/home-tab/long-content, and App Home shows a section of 2990 characters whole, without a Show more. The fixture's @poke-more-1 probe had nothing to poke and is gone.",
       "The payload breaks no limit we know of (limits.ts passes): a 12-character title, Submit and Cancel, 14 mrkdwn sections of about 330 characters (Slack allows 3000 each and 100 blocks in a modal). It's 5.7 KB of JSON, 8.3 KB URL-encoded in the Builder's address; larger message payloads were accepted (extra/fidelity/carousel/many-items, 11.3 KB encoded). extra/fidelity/home-tab/long-content (7.0 KB encoded) has no reference yet either.",
     ],
     suspect: [
