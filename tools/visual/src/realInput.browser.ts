@@ -425,6 +425,38 @@ describe("capture.js holding real input", () => {
     await page.close();
   });
 
+  it("snapshots a field whose list opens on focus with nothing picked by its own Tab", async () => {
+    // Slack's multi-select opens its list as it takes the focus, takes the focus back once the list is
+    // there, and picks the first row on Tab.
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/input/multi-users-select@focus-field-1", payload: {} }],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          const field = document.querySelector<HTMLElement>('[role="combobox"]')!;
+          field.addEventListener("focus", () => {
+            if (document.querySelector(".ReactModalPortal")) return;
+            field.click();
+            setTimeout(() => field.focus());
+          });
+          field.addEventListener("keydown", (e) => {
+            if (e.key !== "Tab") return;
+            document
+              .querySelector('.ReactModalPortal [role="option"]')
+              ?.dispatchEvent(new MouseEvent("mousedown"));
+          });
+        }),
+    );
+    expect(seen.map((s) => [s.do, s.key])).toEqual([["key", "Tab"]]);
+    const html = output.references["catalog/input/multi-users-select@focus-field-1"];
+    const m = meta(html);
+    expect(m.focus).toEqual({ target: "field-1", visible: true });
+    expect(html).toContain("Pick a colour");
+    expect(html).toContain('role="listbox"');
+    await page.close();
+  });
+
   it("scrolls to a focused control as the browser does, the same in light and dark", async () => {
     expect(
       await scrollsAtSnapshot([
@@ -934,6 +966,63 @@ describe("capture.js with a keyboard focus an earlier item marked", () => {
     expect(output.behaviour["catalog/actions/colours@pick"].observations).toHaveLength(2);
     await page.close();
   });
+});
+
+/**
+ * A stand-in for the Builder with two citations. Hovering the first looks its message up, and the page
+ * then draws it with a trash can in every preview until it reloads, as Slack does.
+ */
+const CITATIONS = `<!doctype html><html><body style="margin:0">
+  <div class="p-bkb_preview__message" style="width:320px;padding:20px"></div>
+  <script>
+    const root = document.querySelector(".p-bkb_preview__message");
+    const trash = '<svg data-qa="trash" role="img" aria-label="Deleted message" width="8" height="8"></svg>';
+    const link = (name) => '<p><a class="c-link c-link--underline" href="#">' + name + "</a></p>";
+    let deleted = false;
+    const mark = () => {
+      deleted = true;
+      const first = root.querySelector("a");
+      if (!first.querySelector("svg")) first.insertAdjacentHTML("beforeend", trash);
+    };
+    window.adapter = {
+      load: async (payload) => {
+        root.innerHTML = payload.blocks[0].type === "divider" ? "<hr>" : link("Message") + link("Web");
+        root.querySelector("a")?.addEventListener("mouseenter", mark);
+        if (deleted && root.querySelector("a")) mark();
+      },
+      theme: () => "light", setTheme: async () => {},
+      previewSize: () => "desktop", setPreviewSize: async () => {},
+    };
+  </script>
+</body></html>`;
+
+// known-types@hover-link-3 showed link 2 gray with a trash can, left by @hover-link-2 before it, and a
+// neutral payload in between didn't clear it (Block Kit Builder, 29 December 2026).
+describe("capture.js after an item that hovered a citation of a message", () => {
+  const item = (state: string) => ({
+    name: `demo/citations${state}`,
+    payload: { blocks: [{ type: "rich_text", elements: [] }] },
+  });
+
+  it("captures the hover that finds the message deleted", async () => {
+    const { page, output } = await capture(CITATIONS, [item("@hover-link-1")]);
+    expect(output.references["demo/citations@hover-link-1"]).toContain("Deleted message");
+    await page.close();
+  });
+
+  it.each(["", "@hover-link-2"])(
+    "asks for a reload before capturing %p after it",
+    async (state) => {
+      const outcome = await capture(CITATIONS, [item("@hover-link-1"), item(state)]).then(
+        () => "captured",
+        (e: Error) => e.message,
+      );
+      expect(outcome).toContain(
+        `demo/citations${state}: the preview still marks a message as deleted that an earlier item's hover looked up; reload the Builder and resume`,
+      );
+      expect(recoveryFor(outcome)).toBe("reload");
+    },
+  );
 });
 
 describe("capture.js running a behaviour probe", () => {
@@ -1470,6 +1559,46 @@ describe("capture.js with content wider than the preview", () => {
         sheets: document.styleSheets.length,
       })),
     ).toEqual({ width: 320, marked: 0, sheets: 0 });
+    await page.close();
+  });
+});
+
+// "12 months ago" at the end of a line of rich-text-date/mixed wraps after its first words, and the
+// middle of the box around both lines lies on neither (28 December 2026).
+describe("capture.js pointing at a link that wraps", () => {
+  // The words have set widths, so the link wraps between them in any font.
+  const WRAPPED = `<!doctype html><html><head><style>.word { display: inline-block }</style></head><body style="margin:0;font:16px/20px monospace">
+    <div class="p-bkb_preview__message" style="width:320px">
+      <span style="display:inline-block;width:230px">Opened</span>
+      <a class="c-link c-link--underline" href="#"><span class="word" style="width:60px">months</span> <span class="word" style="width:40px">ago</span></a>
+    </div>
+    <script>
+      window.adapter = {
+        load: async () => {}, theme: () => "light", setTheme: async () => {},
+        previewSize: () => "desktop", setPreviewSize: async () => {},
+      };
+    </script>
+  </body></html>`;
+
+  it("points at the text of its widest line, not between the lines", async () => {
+    const { page, output, seen } = await capture(
+      WRAPPED,
+      [{ name: "demo/date@hover-link-1", payload: {} }],
+      { timeout: 2000 },
+    );
+    const lines = await page.$eval("a", (a) =>
+      [...a.getClientRects()].map(({ x, right, y, bottom }) => ({ x, right, y, bottom })),
+    );
+    expect(lines).toHaveLength(2);
+    const { x, y } = seen[0]!;
+    const first = lines[0]!;
+    expect([x! > first.x, x! < first.right, y! > first.y, y! < first.bottom]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(meta(output.references["demo/date@hover-link-1"]).input.target).toBe("link-1");
     await page.close();
   });
 });

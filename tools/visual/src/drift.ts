@@ -66,6 +66,8 @@ export interface DriftReport {
   drifted: Drifted[];
   payloadChanged: PayloadChanged[];
   new: string[];
+  /** What the capture runner captured but didn't ask for (autocapture/output.ts), so never imports. */
+  leftOut?: string[];
   skipped: Skipped[];
   notCaptured: string[];
   /**
@@ -374,6 +376,7 @@ function summary(report: DriftReport): string {
     ...(report.markupOnly ? [`${report.markupOnly.length} drifted in markup only`] : []),
     `${report.payloadChanged.length} captured from another payload`,
     `${report.new.length} new`,
+    ...(report.leftOut?.length ? [`${report.leftOut.length} left out`] : []),
     `${report.skipped.length} skipped`,
     `${report.notCaptured.length} not captured`,
   ].join(", ");
@@ -398,6 +401,10 @@ export function formatText(report: DriftReport): string {
     );
   }
   for (const name of report.new) lines.push(`new       ${name}`);
+  for (const name of report.leftOut ?? [])
+    lines.push(
+      `left out  ${name}: captured with a probe's other snapshots, no committed reference`,
+    );
   for (const { message } of report.skipped)
     lines.push(`skipped   ${message.replace(/^skipping /, "")}`);
   const shown = report.notCaptured.slice(0, 20);
@@ -436,6 +443,10 @@ export function formatMarkdown(report: DriftReport): string {
   section(
     "New: no committed reference",
     report.new.map((name) => `- \`${name}\``),
+  );
+  section(
+    "Left out: capture one by its whole name to keep it",
+    (report.leftOut ?? []).map((name) => `- \`${name}\``),
   );
   section(
     "Skipped",
