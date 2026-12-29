@@ -11,7 +11,7 @@ afterEach(() => {
 /** The slide's stylesheet, and the heights a browser would measure: jsdom lays nothing out. */
 function slides({ now, content }: { now: number; content: number }) {
   const style = document.createElement("style");
-  style.textContent = ".sbk-collapse { transition-duration: 0.25s; }";
+  style.textContent = ".sbk-collapse { transition-duration: 0.24s; }";
   document.head.append(style);
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(now);
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(content);

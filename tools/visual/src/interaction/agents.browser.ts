@@ -14,6 +14,13 @@ inEachEngine((engine, harness) => {
       ["agents/plan", ".sbk-plan__pill"],
       ["agents/task-card", "button.sbk-task-card__pill"],
     ] as const) {
+      it(`${name}: slides open in 240ms`, async () => {
+        const page = await harness.open(await fixture(`catalog/${name}`));
+        await page.click(selector);
+        const slide = await style(page, ".sbk-collapse");
+        expect([slide.transitionProperty, slide.transitionDuration]).toEqual(["height", "0.24s"]);
+      });
+
       it(`${name}: stays transparent under the pointer`, async () => {
         const page = await harness.open(await fixture(`catalog/${name}`));
         await page.hover(selector);

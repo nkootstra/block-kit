@@ -391,6 +391,7 @@ expect(payload.view.state.values).toMatchObject({
   with the same button, unless the section has `expand: true`. A print has everything.
 - **A task's `details` and `output`** in a `plan` or `task_card` stop after three lines or 250
   characters, each with a "Show more" button of its own. Nothing turns that off.
+  The block slides open and closed in 240 ms, or immediately with reduced motion on.
 - **A `layout` block** puts up to three blocks beside each other in a row. A row that doesn't fit
   wraps, and then drops the `horizontal_alignment` of all its items, as in Slack. Blocks in it
   without a `block_id` get one numbered across the rows (`<layout's block_id>-0`, `-1`, …). Its
