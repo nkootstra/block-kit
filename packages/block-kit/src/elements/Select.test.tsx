@@ -1967,6 +1967,9 @@ describe("<Select> pressing another select while one is open", () => {
   }
   const field = (name: string) => screen.getByRole("combobox", { name });
 
+  // A press with no release takes the next click, here another test's, until the next press.
+  afterEach(() => void fireEvent.mouseDown(document.body));
+
   it.each([
     ["static_select", "static_select"],
     ["static_select", "multi_static_select"],
