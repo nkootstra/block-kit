@@ -123,6 +123,28 @@ describe("a multi_static_select section accessory", () => {
     expect(trigger("1 selected")).toBeTruthy();
   });
 
+  // The "x" goes with its chip, and a focus on it would go to the page behind the dialog.
+  it("moves the focus from a removed chip's button to the field, with its list closed", async () => {
+    renderAccessory({ initial_options: [option("Alpha", "a")] });
+    fireEvent.click(trigger("1 selected"));
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await act(async () => remove.focus());
+    // Enter and Space on a button also click it, with no pointer behind the click.
+    await act(async () => void fireEvent.click(remove, { detail: 0 }));
+    expect(document.activeElement).toBe(within(dialog()).getByRole("combobox"));
+    // Open, the next Tab would pick its first row.
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("keeps the focus in the dialog when a press removes a chip", async () => {
+    renderAccessory({ initial_options: [option("Alpha", "a")] });
+    fireEvent.click(trigger("1 selected"));
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await act(async () => remove.focus());
+    await act(async () => void fireEvent.click(remove, { detail: 1 }));
+    expect(document.activeElement).toBe(dialog());
+  });
+
   // Slack focuses the dialog, not its field: the field opens without its focus ring
   // (`catalog/section/multi-static-select@dialog`), and Tab moves into it.
   it("moves focus to the dialog and back to the button when it closes", async () => {
