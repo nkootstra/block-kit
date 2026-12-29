@@ -401,7 +401,7 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
     });
 
-    // Block Kit Builder, 29 December 2026 (`extra/fidelity/multi-static-select/many-items`).
+    // Recorded for an input block's list (`extra/fidelity/multi-static-select/far-picked@leave`).
     it("stays scrolled when the pointer leaves the list, until an arrow key goes to the first row", async () => {
       const page = await harness.open({
         blocks: [

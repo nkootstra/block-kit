@@ -79,8 +79,10 @@ export function useMenuNavigation({
 
   /** Highlights the first row as the pointer leaves the list, without scrolling to it. */
   function leaveToFirst() {
-    if (count === 0 || active === 0) return;
-    left.current = true;
+    if (count === 0) return;
+    // Without a change to `active` the effect above doesn't run, which would leave `left` set.
+    if (active !== 0) left.current = true;
+    // Also when the first row is highlighted as drawn: the pointer may just have reached another one.
     setActive(0);
   }
 

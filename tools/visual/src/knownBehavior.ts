@@ -90,6 +90,18 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /option-\d+\.selected: Slack ("false", ours missing|missing, ours "false")$/,
   },
   {
+    reason:
+      "The same: the chosen Option 18 is Slack's ninth row once the list is scrolled down, and none at its top.",
+    in: /multi-static-select\/far-picked@(clicked|leave)/,
+    line: /option-\d+\.selected: Slack (missing, ours "(true|false)"|"true", ours "false")$/,
+  },
+  {
+    reason:
+      "A wheel as long as the list brings a row under the mouse that Slack hadn't drawn yet, and it isn't highlighted; after a shorter one the row under the mouse is, as ours always is (many-items@wheel).",
+    in: /multi-static-select\/far-picked@leave/,
+    line: /after step [45] .*: activeOption: Slack null, ours "Option 14"$/,
+  },
+  {
     reason: "A tooltip or card left over from the capture before this one.",
     in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention|disabled-inputs@save/,
     line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,

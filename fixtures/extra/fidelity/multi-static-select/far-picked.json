@@ -1,0 +1,171 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "options--multi-static-select-far-picked",
+      "label": {
+        "type": "plain_text",
+        "text": "Options"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "multi--multi-static-select-far-picked",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick some"
+        },
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 18"
+            },
+            "value": "value-18"
+          }
+        ],
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 1"
+            },
+            "value": "value-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 2"
+            },
+            "value": "value-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 3"
+            },
+            "value": "value-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 4"
+            },
+            "value": "value-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 5"
+            },
+            "value": "value-5"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 6"
+            },
+            "value": "value-6"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 7"
+            },
+            "value": "value-7"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 8"
+            },
+            "value": "value-8"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 9"
+            },
+            "value": "value-9"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 10"
+            },
+            "value": "value-10"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 11"
+            },
+            "value": "value-11"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 12"
+            },
+            "value": "value-12"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 13"
+            },
+            "value": "value-13"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 14"
+            },
+            "value": "value-14"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 15"
+            },
+            "value": "value-15"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 16"
+            },
+            "value": "value-16"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 17"
+            },
+            "value": "value-17"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 18"
+            },
+            "value": "value-18"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 19"
+            },
+            "value": "value-19"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Option 20"
+            },
+            "value": "value-20"
+          }
+        ]
+      }
+    }
+  ]
+}
