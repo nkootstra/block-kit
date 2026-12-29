@@ -21,6 +21,22 @@ describe("directoryOrder", () => {
     ]);
   });
 
+  // redact.ts numbers in words up to twenty and in digits from there.
+  test("lists the names numbered past twenty", () => {
+    expect(
+      directoryOrder([
+        open("User Twenty"),
+        open("User 21User 21"),
+        {
+          text: "User 22AGENT",
+          locked: false,
+          member: { you: false, badge: "AGENT", real: false },
+        },
+        { text: "channel-21", locked: true },
+      ]),
+    ).toEqual(["User Twenty", "User 21", "User 22:badge=AGENT", "channel-21:private"]);
+  });
+
   test("carries what a member's row shows as flags", () => {
     expect(
       directoryOrder([
