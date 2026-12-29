@@ -46,7 +46,7 @@ describe("selectCaptured with a probe's snapshots", () => {
 });
 
 describe("leftOut", () => {
-  it("names the snapshots a probe took in a theme no item asks for", () => {
+  it("names the snapshots a probe took in a theme no item asks for and the items the Builder can't show", () => {
     const output = {
       references: { "t@details+dark": "<d>", "t@card": "<c>", "t@card+dark": "<cd>" },
       actions: {},
@@ -57,7 +57,13 @@ describe("leftOut", () => {
       { name: "t@details", payload, probe, references: ["t@card"] },
       { name: "t@details+dark", payload, probe, references: ["t@details+dark"] },
     ];
-    expect(leftOut(output, items)).toEqual(["t@card+dark"]);
+    expect(leftOut(output, items, new Map([["a/workflow", "refused"]]))).toEqual([
+      { name: "a/workflow", why: "refused" },
+      {
+        name: "t@card+dark",
+        why: "captured with a probe's other snapshots, no committed reference",
+      },
+    ]);
   });
 });
 

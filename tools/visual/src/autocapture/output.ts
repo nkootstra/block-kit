@@ -1,5 +1,5 @@
 /** What a capture run hands to drift.ts and import.ts. */
-import type { DriftReport } from "../drift";
+import type { DriftReport, LeftOut } from "../drift";
 import { parseReferenceName } from "../names";
 import type { CaptureFile } from "../recordings";
 import type { Item } from "./items";
@@ -25,15 +25,26 @@ export function selectCaptured(output: CaptureFile, items: Item[]): CaptureFile 
 }
 
 /**
- * The references the page recorded that selectCaptured drops, for the report to name. A probe run
- * in another theme or width takes all its snapshots there, also one that has a reference only in
- * light at desktop width, or none yet.
+ * What the run left out, for the report to name: the references the page recorded that
+ * selectCaptured drops, and the items the Builder can't show (`cannot`, items.ts `notCapturable`).
+ * A probe run in another theme or width takes all its snapshots there, also one that has a
+ * reference only in light at desktop width, or none yet.
  */
-export function leftOut(output: CaptureFile, items: Item[]): string[] {
+export function leftOut(
+  output: CaptureFile,
+  items: Item[],
+  cannot: Map<string, string>,
+): LeftOut[] {
   const names = askedFor(items);
-  return Object.keys(output.references)
-    .filter((name) => !names.has(name))
-    .toSorted();
+  return [
+    ...Object.keys(output.references)
+      .filter((name) => !names.has(name))
+      .map((name) => ({
+        name,
+        why: "captured with a probe's other snapshots, no committed reference",
+      })),
+    ...[...cannot].map(([name, why]) => ({ name, why })),
+  ].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 /**

@@ -473,21 +473,25 @@ describe("a report with captures the run left out", () => {
     drifted: [],
     payloadChanged: [],
     new: [],
-    leftOut: ["demo/section@card+dark"],
+    leftOut: [
+      { name: "demo/section@card+dark", why: "captured with a probe's other snapshots" },
+      { name: "demo/workflow", why: "Block Kit Builder refuses it" },
+    ],
     skipped: [],
     notCaptured: [],
   };
 
   it("names and counts them on stdout", () => {
     expect(formatText(report)).toBe(
-      "left out  demo/section@card+dark: captured with a probe's other snapshots, no committed reference\n" +
-        "1 unchanged, 0 drifted, 0 captured from another payload, 0 new, 1 left out, 0 skipped, 0 not captured\n",
+      "left out  demo/section@card+dark: captured with a probe's other snapshots\n" +
+        "left out  demo/workflow: Block Kit Builder refuses it\n" +
+        "1 unchanged, 0 drifted, 0 captured from another payload, 0 new, 2 left out, 0 skipped, 0 not captured\n",
     );
   });
 
-  it("lists them in the Markdown report with how to keep one", () => {
+  it("lists them with their reasons in the Markdown report", () => {
     expect(formatMarkdown(report)).toContain(
-      "## Left out: capture one by its whole name to keep it (1)\n\n- `demo/section@card+dark`",
+      "## Left out: name one in full to capture it (2)\n\n- `demo/section@card+dark`: captured with a probe's other snapshots\n- `demo/workflow`: Block Kit Builder refuses it\n",
     );
   });
 });

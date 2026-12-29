@@ -47,8 +47,14 @@ import {
   waitForBuilder,
 } from "./browser";
 import { exportFileName, type ExportKind } from "./export";
-import { collectGiveUps, formatGiveUps, summarizeGiveUps, writeGiveUps } from "./giveups";
-import { captureItems, holdForFile, needsPerson } from "./items";
+import {
+  collectGiveUps,
+  formatGiveUps,
+  formatLeftOut,
+  summarizeGiveUps,
+  writeGiveUps,
+} from "./giveups";
+import { captureItems, holdForFile, needsPerson, notCapturable } from "./items";
 import { importPartners, isEmpty, leftOut, notCompared, selectCaptured, toImport } from "./output";
 import { pixelKey, pixelReport, type SavedPixels } from "./pixels";
 import { captureLoop } from "./loop";
@@ -191,13 +197,16 @@ try {
 
   const lock = await readLock();
   const payloads = await readPayloads();
-  const listed = captureItems({
+  const everyItem = captureItems({
     references: Object.keys(lock),
     payloads,
     probes: await readProbes(),
     prefixes: args.prefixes,
     interactions: INTERACTIONS,
   });
+  const cannot = notCapturable(everyItem, args.prefixes);
+  process.stdout.write(formatLeftOut(cannot));
+  const listed = everyItem.filter((i) => !cannot.has(i.name));
   const forPerson = args.unattended ? listed.filter(needsPerson).map((i) => i.name) : [];
   const substitute = (await Bun.file(LOCAL).exists()) ? await Bun.file(LOCAL).json() : {};
   // The Builder can't load the placeholder Slack file, so a capture of it would record an empty
@@ -210,16 +219,17 @@ try {
     console.warn(
       `leaving out ${forFile.size} items that need a workspace file: map it in ${LOCAL} (tools/visual/README.md)`,
     );
-  if (items.length === 0 && forFile.size === 0)
+  if (items.length === 0 && forFile.size === 0 && cannot.size === 0)
     throw new Error(`nothing to capture under ${args.prefixes.join(", ")}`);
   if (items.length === 0) {
-    // Every item is held for its file: nothing starts a session, so the session's record is left
-    // as it is and only the list is written.
+    // Every item is held for its file or can't be shown: nothing starts a session, so the session's
+    // record is left as it is and only the list is written. Only a held item is a give-up.
     stamp = new Date().toISOString().replace(/[:.]/g, "-");
     process.stderr.write(formatGiveUps(summarizeGiveUps(forFile), forFile));
-    console.warn(`give-ups: ${await writeGiveUps(forFile, { dir: OUT, stamp })}`);
+    const list = await writeGiveUps(forFile, { dir: OUT, stamp, leftOut: cannot });
+    console.warn(`given up on or left out: ${list}`);
     await close();
-    process.exit(1);
+    process.exit(forFile.size > 0 ? 1 : 0);
   }
 
   const session = await readJson<Session>(SESSION);
@@ -284,12 +294,17 @@ try {
         now,
       ),
   });
-  const giveUpList = await writeGiveUps(failed, { dir: OUT, stamp: stamp!, record: GAVE_UP });
+  const giveUpList = await writeGiveUps(failed, {
+    dir: OUT,
+    stamp: stamp!,
+    record: GAVE_UP,
+    leftOut: cannot,
+  });
   if (failed.size > 0) {
     gaveUp = true;
     process.stderr.write(formatGiveUps(summarizeGiveUps(failed), failed));
-    console.warn(`give-ups: ${giveUpList}`);
   }
+  if (giveUpList) console.log(`given up on or left out: ${giveUpList}`);
   if (forPerson.length > 0) {
     const list = join(OUT, "needs-a-person.txt");
     await Bun.write(list, `${forPerson.join("\n")}\n`);
@@ -311,7 +326,7 @@ try {
       redactions,
       prefixes: args.prefixes,
     }),
-    leftOut: leftOut(everything, items),
+    leftOut: leftOut(everything, items, cannot),
   };
   if (!args.markupOnly) {
     const { prepared } = prepareReferences(capture.references, payloads, redactions);

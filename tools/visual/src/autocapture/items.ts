@@ -1,7 +1,7 @@
 /** What `bun run capture` asks capture.js to capture. */
 import { payloadName } from "../lock";
 import { isReferenceName, parseReferenceName } from "../names";
-import { needsFileSubstitute } from "../fidelity/plan";
+import { needsFileSubstitute, NOT_CAPTURABLE } from "../fidelity/plan";
 import type { Probe, Step } from "../probes";
 import { SLACK_FILE_PLACEHOLDER, SLACK_FILE_SAMPLES } from "../redact";
 
@@ -133,4 +133,24 @@ export function holdForFile(
       );
   }
   return held;
+}
+
+/**
+ * The items `bun run capture` leaves out because Block Kit Builder can't show their fixture
+ * (`NOT_CAPTURABLE` in fidelity/plan.ts), each with the reason. One whose fixture or whole name is
+ * among the prefixes is captured all the same, to see whether the Builder still can't.
+ */
+export function notCapturable(
+  items: Item[],
+  prefixes: string[],
+  reasons: Record<string, string> = NOT_CAPTURABLE,
+): Map<string, string> {
+  return new Map(
+    items.flatMap(({ name }) => {
+      const { fixture } = parseReferenceName(name);
+      const reason = reasons[fixture];
+      const named = prefixes.includes(fixture) || prefixes.includes(name);
+      return reason === undefined || named ? [] : [[name, reason] as const];
+    }),
+  );
 }

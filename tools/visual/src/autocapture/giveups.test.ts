@@ -159,6 +159,15 @@ describe("writeGiveUps", () => {
     expect(await readdir(dir)).toEqual(["capture-gave-up.json"]);
   });
 
+  it("names what the run left out with its reason, also when nothing was given up on", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "giveups-"));
+    const leftOut = new Map([["demo/refused", "the Builder refuses it"]]);
+    const report = await writeGiveUps(new Map(), { dir, stamp: "s", leftOut });
+    expect(await Bun.file(report!).text()).toBe(
+      "left out 1 items Block Kit Builder can't show:\n  demo/refused: the Builder refuses it\n",
+    );
+  });
+
   it("leaves the session's record alone when given none", async () => {
     const dir = await mkdtemp(join(tmpdir(), "giveups-"));
     const failed = new Map([["x", "Error: x: needs a workspace file: map it"]]);
