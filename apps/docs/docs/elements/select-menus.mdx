@@ -334,7 +334,8 @@ time; **Cancel** goes back to the picks the dialog opened with. With a `confirm`
 [in the same dialog](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) first; Escape on that question also
 leaves the picks on the button, unsent, so it still reads "1 selected". Focus moves to the dialog itself
 rather than to its field, as it does in Slack, stays in the dialog until it closes, and returns to
-the button when it does.
+the button when it does. Removing a chip with Enter or Space on its "x" moves the focus to the field and
+leaves the list closed.
 
 <Preview
   actions
@@ -773,7 +774,7 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Tab                  | Into a multi-select in an `input` block                | Opens its list on the gray first row, which the next Tab picks. To move on without a pick, press Escape first                                                                                                   |
 | Backspace, ArrowLeft | A multi-select in an `input` block, with nothing typed | Closes the list and marks the last chip. ArrowLeft then marks the one before it, ArrowRight none                                                                                                                |
 | Backspace, Delete    | A marked chip                                          | Removes it and fires the action. So does typing, which stays in the field                                                                                                                                       |
-| Enter, Space         | A focused chip's "x"                                   | Removes the chip and fires the action                                                                                                                                                                           |
+| Enter, Space         | A focused chip's "x"                                   | Removes the chip and fires the action. In a section accessory's dialog the action waits for Confirm, and the focus moves to the field                                                                           |
 | Escape               | A section-accessory multi-select's dialog              | Closes it, keeping the picks without sending them                                                                                                                                                               |
 | Tab                  | A section-accessory multi-select's dialog              | Moves from the close button to the field, then Cancel and Confirm, and wraps back to the close button. With nothing picked yet, the field opens its list on the gray first row, and the next Tab picks that row |
 

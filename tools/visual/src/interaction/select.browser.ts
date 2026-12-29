@@ -341,6 +341,33 @@ inEachEngine((engine, harness) => {
       });
     });
 
+    it("keeps the keyboard in the dialog once it has removed a chip", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: { type: "mrkdwn", text: "Pick some" },
+            accessory: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: [option("Alpha"), option("Bravo")],
+              initial_options: [option("Alpha")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-select__control");
+      await page.getByRole("button", { name: "Remove Alpha" }).focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("button", { name: "Remove Alpha" }).waitFor({ state: "detached" });
+      expect(
+        await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null),
+      ).toBe(true);
+      expect(await page.locator('[role="option"]').count()).toBe(0);
+      await page.keyboard.press("Escape");
+      expect(await page.locator('[role="dialog"]').count()).toBe(0);
+    });
+
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
     // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
     // the row's right. A click pick drops it, and it is back once the pointer leaves the list

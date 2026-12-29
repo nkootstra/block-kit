@@ -141,6 +141,25 @@ export function SelectDialog({
 
   // Set by a press on the field, so its focus event opens the list as a click does.
   const pressed = useRef(false);
+  // Set while a removed chip hands the focus to the field, which then leaves its list closed.
+  const handedFocus = useRef(false);
+
+  /**
+   * Takes a chip away. Its button goes with it, and a focus left there would go to the page behind
+   * the dialog, where Escape and Tab no longer reach the dialog.
+   */
+  function removeChip(option: PlainTextOption, e: MouseEvent<HTMLButtonElement>) {
+    if (e.currentTarget === document.activeElement) {
+      // Enter and Space click with no pointer behind it (`detail` 0). After a press the focus goes to
+      // the dialog, as when it opens: in the field, it would bring up a phone's keyboard.
+      if (e.detail === 0) {
+        handedFocus.current = true;
+        combo.inputRef.current?.focus();
+        handedFocus.current = false;
+      } else dialogRef.current?.focus();
+    }
+    toggle(option);
+  }
 
   // Focus moves to the dialog once, when it opens. Slack focuses the dialog rather than its field,
   // so the field opens at rest (no focus ring) and Tab moves into it.
@@ -265,7 +284,7 @@ export function SelectDialog({
                     type="button"
                     className="sbk-select__chip-remove"
                     aria-label={`Remove ${option.text.text}`}
-                    onClick={() => toggle(option)}
+                    onClick={(e) => removeChip(option, e)}
                   >
                     <CloseIcon />
                   </button>
@@ -287,7 +306,7 @@ export function SelectDialog({
                 onFocus={() => {
                   const byPress = pressed.current;
                   pressed.current = false;
-                  if (combo.open) return;
+                  if (combo.open || handedFocus.current) return;
                   if (byPress) combo.openAsClicked();
                   // With picks, Slack's stays closed as you first tab in (28 December 2026; later on
                   // it opens some of the time). Open, the next Tab would add a pick.

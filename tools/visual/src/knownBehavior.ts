@@ -40,6 +40,12 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /plan\/mixed@tasks/,
     line: /: task-\d+\.(expanded|disabled): Slack "true", ours missing$/,
   },
+  {
+    reason:
+      'The "x" on a chip in Slack\'s selection dialog only answers the pointer; ours is a button the keyboard reaches.',
+    in: /multi_static_select\/accessory@dialog-chip-tab/,
+    line: /after step [78] .*: focus\.name: Slack "Close", ours "Remove Option 1"$/,
+  },
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
