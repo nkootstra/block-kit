@@ -368,6 +368,41 @@ inEachEngine((engine, harness) => {
       expect(await page.locator('[role="dialog"]').count()).toBe(0);
     });
 
+    // contexts/multi_static_select/accessory@dialog-remove.
+    it("only closes the dialog's open list on a click on a chip's x, and removes the chip on the next", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const field = page.locator(".sbk-select-dialog__input");
+      const state = async () => ({
+        chips: await page.locator(".sbk-select-dialog__field .sbk-select__chip").allInnerTexts(),
+        lists: await page.locator('[role="listbox"]').count(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+      });
+      await field.click();
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 1, focused: true });
+
+      const remove = page.getByRole("button", { name: "Remove Alpha" });
+      await remove.click();
+      await page.locator('[role="listbox"]').waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 0, focused: true });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Bravo"], lists: 0, focused: true });
+    });
+
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
     // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
     // the row's right. A click pick drops it, and it is back once the pointer leaves the list
