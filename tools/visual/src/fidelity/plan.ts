@@ -200,7 +200,7 @@ export const NOT_CAPTURABLE: Record<string, string> = {
   "extra/actions/workflow-button.unverified":
     "Block Kit Builder refuses a workflow_button whose trigger isn't a real workflow's",
   "extra/file/remote-file.unverified":
-    "Slack's server gives Block Kit Builder no answer about a file block whose external_id isn't a real remote file's, so it draws nothing for it",
+    "Slack's server gives Block Kit Builder no answer about a file block whose external_id isn't a real remote file's",
 };
 
 /** The placeholder a fixture names a real workspace file by (samples.ts, capture.local.json). */
