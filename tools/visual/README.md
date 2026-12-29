@@ -938,7 +938,9 @@ runner automates, and it still works where the runner can't go.
    does by itself. Nor does a rest or hover capture start with an earlier item's keyboard focus
    marked: Slack keeps its `--focus-visible` class on a link or button after the focus leaves,
    across payloads, so the run stops with "the
-   preview still marks an earlier item's keyboard focus", and the reload clears it. What was
+   preview still marks an earlier item's keyboard focus", and the reload clears it. The page also
+   remembers a message a hovered citation looked up and didn't find, and draws the citation gray with
+   a trash can from then on: any item that starts with one stops the run for the same reload. What was
    captured is kept: besides `window.sbkCaptureOutput`, each reference, payload and behavior
    recording is written to the page's IndexedDB (database `sbk-capture`, store `records`, one
    record each) as it's recorded, and the item's writes are awaited before the next item starts.
