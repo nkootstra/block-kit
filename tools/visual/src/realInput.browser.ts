@@ -425,6 +425,38 @@ describe("capture.js holding real input", () => {
     await page.close();
   });
 
+  it("snapshots a field whose list opens on focus with nothing picked by its own Tab", async () => {
+    // Slack's multi-select opens its list as it takes the focus, takes the focus back once the list is
+    // there, and picks the first row on Tab.
+    const { page, output, seen } = await capture(
+      BUILDER,
+      [{ name: "catalog/input/multi-users-select@focus-field-1", payload: {} }],
+      {},
+      (p) =>
+        p.evaluate(() => {
+          const field = document.querySelector<HTMLElement>('[role="combobox"]')!;
+          field.addEventListener("focus", () => {
+            if (document.querySelector(".ReactModalPortal")) return;
+            field.click();
+            setTimeout(() => field.focus());
+          });
+          field.addEventListener("keydown", (e) => {
+            if (e.key !== "Tab") return;
+            document
+              .querySelector('.ReactModalPortal [role="option"]')
+              ?.dispatchEvent(new MouseEvent("mousedown"));
+          });
+        }),
+    );
+    expect(seen.map((s) => [s.do, s.key])).toEqual([["key", "Tab"]]);
+    const html = output.references["catalog/input/multi-users-select@focus-field-1"];
+    const m = meta(html);
+    expect(m.focus).toEqual({ target: "field-1", visible: true });
+    expect(html).toContain("Pick a colour");
+    expect(html).toContain('role="listbox"');
+    await page.close();
+  });
+
   it("scrolls to a focused control as the browser does, the same in light and dark", async () => {
     expect(
       await scrollsAtSnapshot([
