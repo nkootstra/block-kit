@@ -434,6 +434,45 @@ describe("a multi_static_select section accessory", () => {
       expect(chips()).toHaveLength(3);
     });
 
+    // As in an input block's field: whoever clicks to search on isn't replacing the chip.
+    it("drops the mark on a press in the field, so typing removes nothing", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "Backspace");
+      fireEvent.mouseDown(field);
+      await clickAsync(field);
+      expect(marked()).toBeUndefined();
+      await act(async () => void fireEvent.change(field, { target: { value: "d" } }));
+      expect(chips()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    });
+
+    describe("and a press on a chip's x that leaves the focus in the field", () => {
+      async function removeWithX(name: string) {
+        const x = within(dialog()).getByRole("button", { name: `Remove ${name}` });
+        fireEvent.mouseDown(x);
+        await act(async () => void fireEvent.click(x, { detail: 1 }));
+      }
+
+      it("drops the mark on another chip, so the next Backspace only marks", async () => {
+        const { field } = await openWithPicks();
+        await keyDownAsync(field, "Backspace");
+        await removeWithX("Alpha");
+        expect(marked()).toBeUndefined();
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Bravo", "Charlie"]);
+        expect(marked()).toBe("Charlie");
+      });
+
+      it("doesn't mark the removed chip again once it's picked again", async () => {
+        const { field } = await openWithPicks();
+        await keyDownAsync(field, "Backspace");
+        await removeWithX("Charlie");
+        await keyDownAsync(field, "ArrowDown");
+        await clickAsync(screen.getByRole("option", { name: /Charlie/ }));
+        expect(chips()).toEqual(["Alpha", "Bravo", "Charlie"]);
+        expect(marked()).toBeUndefined();
+      });
+    });
+
     // Slack's removes every pick then, as tabbing back selects all that's in its field
     // (@dialog-mark-leave).
     it("drops the mark when the focus leaves the field", async () => {

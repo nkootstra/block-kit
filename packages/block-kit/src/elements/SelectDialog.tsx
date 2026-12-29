@@ -301,7 +301,8 @@ export function SelectDialog({
             </button>
           </div>
           <div className="sbk-select-dialog__body" {...inertProp(!!asking)}>
-            <div className="sbk-select-dialog__field" ref={fieldRef}>
+            {/* A press anywhere in the field drops the mark, as in an input block's. */}
+            <div className="sbk-select-dialog__field" ref={fieldRef} onMouseDown={mark.clear}>
               {/* Always there: a screen reader only hears a status change in an element it knows. */}
               <span className="sbk-visually-hidden" role="status">
                 {/* A new text node for each chip, or a second one of the same name would go unheard. */}
