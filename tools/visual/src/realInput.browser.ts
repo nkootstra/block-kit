@@ -936,45 +936,6 @@ describe("capture.js with a keyboard focus an earlier item marked", () => {
   });
 });
 
-// "12 months ago" at the end of a line of rich-text-date/mixed wraps after its first words, and the
-// middle of the box around both lines lies on neither (28 December 2026).
-describe("capture.js pointing at a link that wraps", () => {
-  const WRAPPED = `<!doctype html><html><body style="margin:0;font:16px/20px monospace">
-    <div class="p-bkb_preview__message" style="width:320px">
-      <span style="display:inline-block;width:230px">Opened</span>
-      <a class="c-link c-link--underline" href="#">months ago</a>
-    </div>
-    <script>
-      window.adapter = {
-        load: async () => {}, theme: () => "light", setTheme: async () => {},
-        previewSize: () => "desktop", setPreviewSize: async () => {},
-      };
-    </script>
-  </body></html>`;
-
-  it("points at the text of its widest line, not between the lines", async () => {
-    const { page, output, seen } = await capture(
-      WRAPPED,
-      [{ name: "demo/date@hover-link-1", payload: {} }],
-      { timeout: 2000 },
-    );
-    const lines = await page.$eval("a", (a) =>
-      [...a.getClientRects()].map(({ x, right, y, bottom }) => ({ x, right, y, bottom })),
-    );
-    expect(lines).toHaveLength(2);
-    const { x, y } = seen[0]!;
-    const first = lines[0]!;
-    expect([x! > first.x, x! < first.right, y! > first.y, y! < first.bottom]).toEqual([
-      true,
-      true,
-      true,
-      true,
-    ]);
-    expect(meta(output.references["demo/date@hover-link-1"]).input.target).toBe("link-1");
-    await page.close();
-  });
-});
-
 describe("capture.js running a behaviour probe", () => {
   const probe = {
     name: "catalog/actions/colours@arrows",
@@ -1509,6 +1470,46 @@ describe("capture.js with content wider than the preview", () => {
         sheets: document.styleSheets.length,
       })),
     ).toEqual({ width: 320, marked: 0, sheets: 0 });
+    await page.close();
+  });
+});
+
+// "12 months ago" at the end of a line of rich-text-date/mixed wraps after its first words, and the
+// middle of the box around both lines lies on neither (28 December 2026).
+describe("capture.js pointing at a link that wraps", () => {
+  // The words have set widths, so the link wraps between them in any font.
+  const WRAPPED = `<!doctype html><html><head><style>.word { display: inline-block }</style></head><body style="margin:0;font:16px/20px monospace">
+    <div class="p-bkb_preview__message" style="width:320px">
+      <span style="display:inline-block;width:230px">Opened</span>
+      <a class="c-link c-link--underline" href="#"><span class="word" style="width:60px">months</span> <span class="word" style="width:40px">ago</span></a>
+    </div>
+    <script>
+      window.adapter = {
+        load: async () => {}, theme: () => "light", setTheme: async () => {},
+        previewSize: () => "desktop", setPreviewSize: async () => {},
+      };
+    </script>
+  </body></html>`;
+
+  it("points at the text of its widest line, not between the lines", async () => {
+    const { page, output, seen } = await capture(
+      WRAPPED,
+      [{ name: "demo/date@hover-link-1", payload: {} }],
+      { timeout: 2000 },
+    );
+    const lines = await page.$eval("a", (a) =>
+      [...a.getClientRects()].map(({ x, right, y, bottom }) => ({ x, right, y, bottom })),
+    );
+    expect(lines).toHaveLength(2);
+    const { x, y } = seen[0]!;
+    const first = lines[0]!;
+    expect([x! > first.x, x! < first.right, y! > first.y, y! < first.bottom]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(meta(output.references["demo/date@hover-link-1"]).input.target).toBe("link-1");
     await page.close();
   });
 });
