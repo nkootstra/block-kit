@@ -136,6 +136,30 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  // The second press focuses nothing, as the field has the focus, so the next focus still counts as
+  // that press's and would open the list.
+  it("leaves the list closed as a chip's button hands the focus to a field that was clicked twice", async () => {
+    renderAccessory({ initial_options: [option("Alpha", "a"), option("Bravo", "b")] });
+    fireEvent.click(trigger("2 selected"));
+    const field = within(dialog()).getByRole("combobox");
+    for (let i = 0; i < 2; i++) {
+      await act(async () => {
+        fireEvent.pointerDown(field);
+        field.focus();
+        fireEvent.click(field);
+      });
+    }
+    const remove = within(dialog()).getByRole("button", { name: "Remove Bravo" });
+    await act(async () => void fireEvent.keyDown(field, { key: "Tab", shiftKey: true }));
+    await act(async () => remove.focus());
+    await act(async () => void fireEvent.click(remove, { detail: 0 }));
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    // With the list open, Tab would pick its gray first row instead of moving on.
+    expect(await keyDownAsync(field, "Tab")).toBe(true);
+    expect(within(dialog()).queryByRole("button", { name: "Remove Bravo" })).toBeNull();
+  });
+
   it("keeps the focus in the dialog when a press removes a chip", async () => {
     renderAccessory({ initial_options: [option("Alpha", "a")] });
     fireEvent.click(trigger("1 selected"));
