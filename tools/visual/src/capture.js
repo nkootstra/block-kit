@@ -1065,9 +1065,19 @@ async ({
   const center = (el) => {
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
     const r = el.getBoundingClientRect();
+    // A link that wraps has a box per line, and the middle of the box around them can lie on none.
+    const inside = (line) =>
+      line.left <= r.x + r.width / 2 &&
+      line.right >= r.x + r.width / 2 &&
+      line.top <= r.y + r.height / 2 &&
+      line.bottom >= r.y + r.height / 2;
+    const lines = [...el.getClientRects()];
+    const at = lines.some(inside)
+      ? r
+      : lines.reduce((widest, line) => (line.width > widest.width ? line : widest), lines[0] ?? r);
     return {
-      x: Math.round(r.x + r.width / 2),
-      y: Math.round(r.y + r.height / 2),
+      x: Math.round(at.x + at.width / 2),
+      y: Math.round(at.y + at.height / 2),
       box: {
         x: Math.round(r.x),
         y: Math.round(r.y),
