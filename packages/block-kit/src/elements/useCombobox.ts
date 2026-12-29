@@ -197,7 +197,8 @@ export function useCombobox({
     if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
-      if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active)) {
+      // Held after a pick that leaves the list open, it would pick the next row too.
+      if (open && !e.shiftKey && !e.repeat && highlighted && tabPicks?.(nav.active)) {
         e.preventDefault();
         onChoose(nav.active);
         if (tabPickCloses) setOpen(false);
@@ -210,6 +211,11 @@ export function useCombobox({
       e.preventDefault();
       // Still held after a pick, Enter would open the list it has just closed.
       if (!e.repeat) setOpenState(true);
+      return;
+    }
+    // So would Enter.
+    if (open && e.key === "Enter" && e.repeat) {
+      e.preventDefault();
       return;
     }
     // Typing highlights the first row, and with no rows left an effect takes that back: Enter right
@@ -382,11 +388,11 @@ export function useCombobox({
     /** Highlights the row at an index. */
     highlight: nav.setActive,
     /** Leaves no row highlighted, as Slack's selection dialog does after a click picks one. */
-    clearHighlight: () => nav.setActive(-1),
+    clearHighlight: () => nav.settle(-1),
     /** Puts an open list back to how a click opens it: at its top, with the first row grayed. */
     restart() {
       setTyped(true);
-      nav.setActive(0);
+      nav.settle(0);
       if (listRef.current) listRef.current.scrollTop = 0;
     },
     /** Whether the highlighted row is the typed highlight (with `typedHighlight`). */

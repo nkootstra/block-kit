@@ -1075,7 +1075,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 {...disabled}
                 className="sbk-select__input"
                 onClick={() => {
-                  if (pressCloses.current) combo.setOpen(false);
+                  // Escape may have closed it since, if the press was let go elsewhere.
+                  if (pressCloses.current && open) combo.setOpen(false);
                   else inputProps.onClick();
                   pressCloses.current = false;
                 }}

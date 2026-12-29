@@ -366,6 +366,15 @@ describe("<Select> multi-select picks", () => {
       expect(highlighted()).toBe("AlphaEnter");
     });
 
+    it.each(["Enter", "Tab"])("picks once while %s is held", async (key) => {
+      const { field, onAction } = renderOn(surface, { ...long, ...dispatches });
+      fireEvent.mouseMove(screen.getByRole("option", { name: "Charlie" }));
+      await keyDownAsync(field, key);
+      await act(async () => void fireEvent.keyDown(field, { key, repeat: true }));
+      expect(chips()).toEqual(["Remove Charlie"]);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
     // Slack's Tab stays on the row it has just picked until Escape, which traps the keyboard.
     it("lets Tab move on once the gray row is picked", async () => {
       const { field } = renderOn(surface, { ...long, ...dispatches });
@@ -460,6 +469,15 @@ describe("<Select> multi-select picks", () => {
           expect(highlighted()).toBe("AlphaEnter");
         },
       );
+
+      // A press released elsewhere sends no click, so nothing answers it.
+      it("opens on a click without a press after a press released elsewhere and Escape", async () => {
+        const { field } = renderOn(surface);
+        fireEvent.mouseDown(field);
+        await keyDownAsync(field, "Escape");
+        await clickAsync(field);
+        expect(screen.getByRole("listbox")).toBeTruthy();
+      });
 
       it("keeps the list open while something is typed", async () => {
         const { field } = renderOn(surface);

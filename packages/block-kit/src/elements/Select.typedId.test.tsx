@@ -140,26 +140,28 @@ describe.each(SOURCES)("typing into a $source select", (source) => {
       name: `${source.source}_select`,
       field: `selected_${source.one}`,
       sent: (id: string): unknown => id,
+      // Its list has closed, so Enter picks nothing more.
+      enters: (): unknown[] => [],
     },
     {
       kind: "multi",
       name: `multi_${source.source}_select`,
       field: `selected_${source.source}`,
       sent: (id: string): unknown => [id],
+      // In a message its list stays open on the gray first row, which Enter picks next
+      // (extra/input/multi-select-kinds@click-person).
+      enters: (id: string): unknown[] => [[id, directory[0]!.id]],
     },
-  ])("in the field of a $kind select", ({ name, field, sent }) => {
+  ])("in the field of a $kind select", ({ name, field, sent, enters }) => {
     const values = (onAction: ReturnType<typeof vi.fn>) =>
       onAction.mock.calls.map(([action]) => action[field]);
 
-    // In a message the multi-select's list stays open, on its gray first row: Enter picks that one next
-    // (extra/input/multi-select-kinds@click-person).
     it("sends the match after a click on it, and never the typed text after Enter", async () => {
       const { input, onAction } = open(name, "actions", directory);
       type(input, "gr");
       await clickAsync(screen.getByRole("option"));
       await press(input, "Enter");
-      expect(values(onAction)[0]).toEqual(sent(match));
-      expect(values(onAction).flat()).not.toContain("gr");
+      expect(values(onAction)).toEqual([sent(match), ...enters(match)]);
     });
 
     it("sends nothing for Enter past the last match", async () => {
