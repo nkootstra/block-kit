@@ -43,8 +43,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
-    in: /clear-confirm|multi_static_select\/modal-input@mark-pick/,
-    line: /field-1\.value: Slack "(Planning In review( Released)?|Option 1 Option 2)", ours "(PlanningIn review(Released)?|Option 1Option 2)"$/,
+    in: /clear-confirm|multi_static_select\/modal-input@mark-pick|second-picked@leave/,
+    line: /field-1\.value: Slack "(Planning In review( Released)?|Option 1 Option 2|Bravo Alpha)", ours "(PlanningIn review(Released)?|Option 1Option 2|BravoAlpha)"$/,
   },
   {
     reason:
@@ -99,6 +99,18 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "Enter picks but leaves the list open in this message's field, which has dispatch_action; ours closes it, as in the modals recorded.",
     in: /multi-static-select\/many-items@wheel/,
     line: /after step 4 \(key Enter\): (layers|field-1\.expanded|option-\d+\.selected): /,
+  },
+  {
+    reason:
+      "Slack leaves an input block's multi-select list open after a pick (29 December 2026); ours closes it.",
+    in: /multi-static-select@leave-(hovered|picked)|second-picked@leave/,
+    line: /: (layers: Slack \["popover listbox"\], ours \[\]|field-1\.expanded: Slack "true", ours "false"|option-\d\.selected: Slack "(true|false)", ours missing)$/,
+  },
+  {
+    reason:
+      "The same, and Tab then stays on the gray row Slack has just picked, so it never reaches the third select; Escape lets it go. Ours moves on. Its Tabs are also one ahead, as the Builder has a block options button before each select.",
+    in: /empty-multi-selects@tab-through/,
+    line: /after step ([4-9]|1[0-3]) .*: (focus\.\w+|layers|tooltip|field-\d\.expanded|option-\d\.selected): /,
   },
   {
     reason:

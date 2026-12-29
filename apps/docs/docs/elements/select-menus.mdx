@@ -245,7 +245,8 @@ The highlight works as in Slack. A multi-select's list opened with a click or by
 in an `input` block, and the first match while you type, start on a lighter highlight (gray) with an
 **Enter** key on the row; the first arrow key turns it into the keyboard highlight (blue). A list that
 an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. When
-the pointer leaves a multi-select's list, its first row is gray again. A long list scrolls to keep
+the pointer leaves a multi-select's list, its first row is gray again. A multi-select's list starts on
+its first row whichever options are picked, and the first arrow key stays on that row while it is gray. A long list scrolls to keep
 the highlighted row and the list's 12px padding below it in view, as Slack's does.
 
 Enter picks the highlighted row, gray or blue. In an `input` block's multi-select and in a section

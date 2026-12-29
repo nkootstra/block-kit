@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": {
+        "role": "combobox",
+        "name": "Select items"
+      }
+    },
+    {
+      "click": "option-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "leave": true
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "dialog-left-picked"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    }
+  ]
+}

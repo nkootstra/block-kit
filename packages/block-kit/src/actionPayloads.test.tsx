@@ -396,6 +396,7 @@ type ProbeStep =
   | { key: string }
   | { type: string }
   | { wheel: number }
+  | { leave: true }
   | { wait: number };
 
 function probeTarget(target: ProbeTarget): HTMLElement {
@@ -498,6 +499,8 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
       // jsdom lays nothing out, so the pointer goes to the row the recording saw highlighted.
       else if ("wheel" in step) fireEvent.mouseEnter(probeTarget(wheeledTo(name, i)));
+      else if ("leave" in step)
+        fireEvent.mouseLeave(document.querySelector<HTMLElement>('[role="listbox"]')!);
       else if ("key" in step) await pressKey(at(), step.key);
       else if ("type" in step) {
         const field = at() as HTMLInputElement;
@@ -651,6 +654,14 @@ const KNOWN_UNSENT: Record<string, string> = {
   "catalog/container/data-entry-form@pick": "an input block without dispatch_action sends nothing",
   "catalog/input/static-select@pick": "an input block without dispatch_action sends nothing",
   "catalog/input/multi-static-select@pick": "an input block without dispatch_action sends nothing",
+  "catalog/input/multi-static-select@leave-hovered":
+    "an input block without dispatch_action sends nothing",
+  "catalog/input/multi-static-select@leave-picked":
+    "an input block without dispatch_action sends nothing",
+  "extra/fidelity/multi-static-select/second-picked@leave":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/empty-multi-selects@tab-through":
+    "an input block without dispatch_action sends nothing",
   // The same in a modal's input blocks: the Builder dispatched block_actions there too.
   "extra/modal/required-multi-selects@pick": "an input block without dispatch_action sends nothing",
   "extra/input/more-selects@pick": "an input block without dispatch_action sends nothing",

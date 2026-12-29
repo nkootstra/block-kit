@@ -1,0 +1,133 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Color",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "color",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1",
+              "emoji": true
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2",
+              "emoji": true
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3",
+              "emoji": true
+            },
+            "value": "color-3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Size",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "size",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select sizes",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Size 1",
+              "emoji": true
+            },
+            "value": "size-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Size 2",
+              "emoji": true
+            },
+            "value": "size-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Size 3",
+              "emoji": true
+            },
+            "value": "size-3"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Shape",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "shape",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select shapes",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Shape 1",
+              "emoji": true
+            },
+            "value": "shape-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Shape 2",
+              "emoji": true
+            },
+            "value": "shape-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Shape 3",
+              "emoji": true
+            },
+            "value": "shape-3"
+          }
+        ]
+      }
+    }
+  ]
+}

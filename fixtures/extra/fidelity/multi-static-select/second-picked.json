@@ -1,0 +1,65 @@
+{
+  "blocks": [
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Letters",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "letters",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select letters",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Alpha",
+              "emoji": true
+            },
+            "value": "alpha"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Bravo",
+              "emoji": true
+            },
+            "value": "bravo"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Charlie",
+              "emoji": true
+            },
+            "value": "charlie"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Delta",
+              "emoji": true
+            },
+            "value": "delta"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Bravo",
+              "emoji": true
+            },
+            "value": "bravo"
+          }
+        ]
+      }
+    }
+  ]
+}

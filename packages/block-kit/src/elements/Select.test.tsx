@@ -1253,6 +1253,53 @@ describe("<Select> list states", () => {
     expect(input.getAttribute("aria-activedescendant")).toBeNull();
   });
 
+  // extra/fidelity/multi-static-select/second-picked@down and @escape-down.
+  it.each([
+    ["a click", async () => {}, "AlphaEnter"],
+    [
+      "an arrow key",
+      async (input: HTMLElement) => {
+        await keyDownAsync(input, "Escape");
+        await keyDownAsync(input, "ArrowDown");
+      },
+      "Alpha",
+    ],
+  ])("opens a multi-select on its first row by %s, with a pick below it", async (by, then, row) => {
+    renderSelect({
+      ...static3,
+      type: "multi_static_select",
+      initial_options: [opt("b", "Bravo")],
+    } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    await clickAsync(input);
+    await then(input);
+    expect(document.querySelector("[data-active]")?.textContent).toBe(row);
+    // The first arrow key after a click stays on the gray row.
+    await keyDownAsync(input, "ArrowDown");
+    expect(document.querySelector("[data-active]")?.textContent).toBe(
+      by === "a click" ? "Alpha" : "Bravo",
+    );
+  });
+
+  // extra/fidelity/multi-static-select/second-picked@leave.
+  it("goes to the gray first row on the first arrow key once the pointer has left, with a pick below it", async () => {
+    renderSelect({
+      ...static3,
+      type: "multi_static_select",
+      initial_options: [opt("b", "Bravo")],
+    } as unknown as SelectElement);
+    const input = screen.getByRole("combobox");
+    await clickAsync(input);
+    fireEvent.mouseMove(screen.getByRole("option", { name: "Charlie" }));
+    fireEvent.mouseLeave(screen.getByRole("listbox"));
+    await keyDownAsync(input, "ArrowDown");
+    expect(input.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { name: "Alpha" }).id,
+    );
+    await keyDownAsync(input, "Enter");
+    expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+  });
+
   it("keeps a single select's highlight when the pointer leaves its list", () => {
     renderSelect(static3);
     const input = screen.getByRole("combobox");
