@@ -286,12 +286,11 @@ describe("<Select> multi-select keyboard focus", () => {
     return trigger;
   }
 
-  it("opens its list when tabbed into in an input block, as a click does, as Slack's does", () => {
+  // catalog/input/multi-users-select@focus-field-1 (28 December 2026).
+  it("opens its list on a gray first row with an Enter key when tabbed into in an input block", () => {
     renderIn(true);
     expect(screen.getByRole("listbox")).toBeTruthy();
-    // No row highlighted and no Enter key, as when a click opens it.
-    expect(document.querySelector("[data-active]")).toBeNull();
-    expect(screen.queryByText("Enter")).toBeNull();
+    expect(document.querySelector("[data-typed]")?.textContent).toBe("AEnter");
   });
 
   it("stays closed when tabbed into outside an input block", () => {
@@ -1330,40 +1329,33 @@ describe("<Select> list states", () => {
     ).toBeNull();
   });
 
-  it("highlights no row on Tab after a touch on the multi-select that became a scroll", () => {
-    render(
-      <BlockKitProvider surface="modal">
-        <InputBlockContext.Provider value={true}>
-          <Select
-            element={{ ...static3, type: "multi_static_select" } as unknown as SelectElement}
-            blockId="b1"
-          />
-        </InputBlockContext.Provider>
-      </BlockKitProvider>,
-    );
-    const input = screen.getByRole("combobox");
-    fireEvent.pointerDown(input, { pointerType: "touch" });
-    fireEvent.pointerCancel(input, { pointerType: "touch" });
-    fireEvent.focus(input);
-    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
-    expect(document.querySelector("[data-active]")).toBeNull();
-  });
-
   // contexts/multi_static_select/modal-input@clicked-tab.
-  it("picks a clicked multi-select's gray first row on Tab, and moves on from one tabbed into", async () => {
-    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
-    const input = screen.getByRole("combobox");
-    fireEvent.focus(input);
-    expect(await keyDownAsync(input, "Tab")).toBe(true);
-    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  it.each([
+    ["clicked", (input: HTMLElement) => fireEvent.click(input, { detail: 1 })],
+    ["tabbed into", (input: HTMLElement) => fireEvent.focus(input)],
+  ])(
+    "picks the gray first row of a multi-select %s on Tab, and stays in the field",
+    async (_, reach) => {
+      render(
+        <BlockKitProvider surface="modal">
+          <InputBlockContext.Provider value={true}>
+            <Select
+              element={{ ...static3, type: "multi_static_select" } as unknown as SelectElement}
+              blockId="b1"
+            />
+          </InputBlockContext.Provider>
+        </BlockKitProvider>,
+      );
+      const input = screen.getByRole("combobox");
+      reach(input);
+      // Not prevented, Tab would move on.
+      expect(await keyDownAsync(input, "Tab")).toBe(false);
+      expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+      expect(screen.queryByRole("listbox")).toBeNull();
+    },
+  );
 
-    fireEvent.click(input, { detail: 1 });
-    expect(await keyDownAsync(input, "Tab")).toBe(false);
-    expect(screen.getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
-    expect(screen.queryByRole("listbox")).toBeNull();
-  });
-
-  it("highlights no row in a multi-select focused the moment it appears", () => {
+  it("grays the first row of a multi-select focused the moment it appears", () => {
     function Focused() {
       const ref = useRef<HTMLDivElement>(null);
       useLayoutEffect(() => ref.current!.querySelector("input")!.focus(), []);
@@ -1383,8 +1375,7 @@ describe("<Select> list states", () => {
         <Focused />
       </BlockKitProvider>,
     );
-    expect(rows()).toEqual(["Alpha", "Bravo", "Charlie"]);
-    expect(document.querySelector("[data-active]")).toBeNull();
+    expect(rows()).toEqual(["AlphaEnter", "Bravo", "Charlie"]);
   });
 
   // contexts/multi_static_select/modal-input@add-remove and @open: a click opens the list on a gray
