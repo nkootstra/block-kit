@@ -1,0 +1,156 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Colors"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "plain",
+      "label": {
+        "type": "plain_text",
+        "text": "Colors"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "plain",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3"
+            },
+            "value": "color-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 4"
+            },
+            "value": "color-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 5"
+            },
+            "value": "color-5"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "dispatched",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Colors, sent at once"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "dispatched",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3"
+            },
+            "value": "color-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 4"
+            },
+            "value": "color-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 5"
+            },
+            "value": "color-5"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          }
+        ]
+      }
+    }
+  ]
+}
