@@ -2447,6 +2447,18 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha"]);
   });
 
+  // As before the marks were shared with the selection dialog, whose list does close
+  // (contexts/multi_static_select/accessory@dialog-mark-open).
+  it("leaves a list ArrowDown opened open while Backspace takes the marked chip", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
   // contexts/multi_static_select/modal-input@mark-pick.
   it("keeps the mark through a pick, so the next Backspace takes that chip", async () => {
     const { chips, field } = renderField();

@@ -150,7 +150,9 @@ export function SelectDialog({
     typed: query,
     closeList: () => combo.setOpen(false),
     onMove: () => setRemoved(undefined),
-    remove: (id) => {
+    remove: (id, byTyping) => {
+      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there).
+      if (!byTyping) combo.setOpen(false);
       setRemoved(draft.find((d) => optionId(d) === id));
       setDraft((current) => current.filter((d) => optionId(d) !== id));
     },

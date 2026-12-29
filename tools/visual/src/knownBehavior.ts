@@ -54,7 +54,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "With the list of its selection dialog open, Slack's Escape closes only the list since 28 December 2026; until then it closed the dialog too, as ours does.",
+      "With the list of its selection dialog open, Slack's Escape closed only the list on 29 December 2026, and the dialog too on 25 December, as ours does.",
     in: /multi_static_select\/accessory@dialog-mark-type/,
     line: /after step 2[123] .*: (focus\.\w+: Slack ("layer"|null|"combobox"|"Select items"), ours "(preview|field-1|button|1 selected)"|layers: Slack \["dialog dialog"\], ours \[\])$/,
   },

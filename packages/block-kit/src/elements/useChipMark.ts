@@ -11,7 +11,7 @@ import { isShortcut } from "./isShortcut";
  * (@mark-moves). Backspace, Delete or a typed character takes the marked chip, as it would a
  * selection (@backspace-yes, @mark-delete, @mark-typed). Backspace then marks the one before it, so
  * the next press takes that (contexts/multi_static_select/modal-input@backspaces), if there is one
- * (@mark-pick there). A list ArrowDown opened closes as the chip goes (accessory@dialog-mark-open).
+ * (@mark-pick there).
  */
 export function useChipMark({
   ids,
@@ -24,6 +24,7 @@ export function useChipMark({
   ids: string[];
   /** What's typed in the field: the keys are the text's own while there is any. */
   typed: string;
+  /** Called as a key marks a chip. */
   closeList: () => void;
   /** Called as a key moves the mark or takes it away without removing a chip. */
   onMove: () => void;
@@ -52,11 +53,11 @@ export function useChipMark({
     if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
     // Holding the key to empty the field stops there.
     if (removes && e.repeat) return true;
-    closeList();
     if (removes && marked >= 0) {
       removeMarked();
       if (e.key === "Backspace") setMarkedId(ids[marked - 1]);
     } else {
+      closeList();
       onMove();
       setMarkedId(ids[(marked < 0 ? ids.length : marked) - 1]);
     }
