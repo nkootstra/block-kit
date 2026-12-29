@@ -44,7 +44,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       'The "x" on a chip in Slack\'s selection dialog only answers the pointer; ours is a button the keyboard reaches.',
     in: /multi_static_select\/accessory@dialog-chip-tab/,
-    line: /after step [78] .*: focus\.name: Slack "Close", ours "Remove Option 1"$/,
+    line: /after step [78] .*: focus\.(name: Slack "Close", ours "Remove Option 1"|target: Slack null, ours "remove-1")$/,
   },
   // How the two sides are observed.
   {

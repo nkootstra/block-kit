@@ -580,6 +580,7 @@ The other kinds cover what isn't a form control:
 | `scroller`           | a block that scrolls itself (below)                                   |
 | `video`              | a video block's player (the play overlay)                             |
 | `chip`               | a multi-select's chosen option, as a token in the field               |
+| `remove`             | a chip's "x", in the field or in the open selection dialog            |
 | `tooltip`            | a tooltip showing, after a hover; counted in the open layers          |
 
 `scroller` isn't a class: it's any element whose content overflows the way it scrolls
