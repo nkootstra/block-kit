@@ -248,8 +248,8 @@ an arrow key opens starts on blue, or on gray in a single select that still hold
 long list scrolls to keep
 the highlighted row and the list's 12px padding below it in view, as Slack's does.
 
-Enter picks the highlighted row, gray or blue. In an `input` block's multi-select, Tab does too. In a
-typed-into select, the blue row is the field's `aria-activedescendant`, so a screen reader announces it as
+Enter picks the highlighted row, gray or blue. In an `input` block's multi-select and in a section
+accessory's [selection dialog](#multi-select-as-a-section-accessory), Tab does too. In a field you type in, the blue row is the field's `aria-activedescendant`, so a screen reader announces it as
 the highlight moves. The gray row isn't, so a screen reader doesn't announce it before Enter or Tab picks
 it; the first arrow key turns it blue.
 
@@ -317,7 +317,9 @@ Typing filters the list by name, or by a person's full name, and grays the first
 shows the focus ring in place of its border, as in Slack. Tab closes the list and picks the
 first match of what you typed, the row the arrow keys highlighted or the grayed first row, and it never
 removes someone already picked. Press Shift+Tab to leave the field without a pick. Once something is
-picked, tabbing into the field leaves the list closed; a click, an arrow key or typing opens it. Picking with Enter or Tab
+picked, tabbing into the field leaves the list closed, so Tab doesn't add a pick on its way through the
+dialog; a click, an arrow key or typing opens it. Slack's list also stays closed the first time you tab in
+with picks, but later on it opens some of the time, and we don't know what decides that. Picking with Enter or Tab
 closes the list and clears what you typed; type again for the next pick.
 
 The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, the list moves
