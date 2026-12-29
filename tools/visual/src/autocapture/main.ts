@@ -49,7 +49,7 @@ import {
 import { exportFileName, type ExportKind } from "./export";
 import { collectGiveUps, formatGiveUps, summarizeGiveUps, writeGiveUps } from "./giveups";
 import { captureItems, holdForFile, needsPerson } from "./items";
-import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { importPartners, isEmpty, leftOut, notCompared, selectCaptured, toImport } from "./output";
 import { pixelKey, pixelReport, type SavedPixels } from "./pixels";
 import { captureLoop } from "./loop";
 import { askPerson } from "./person";
@@ -302,14 +302,17 @@ try {
   const capture = selectCaptured(everything, items);
   const references = await readReferences();
   const redactions = await readRedactions();
-  let report = compareCapture({
-    capture,
-    lock,
-    references,
-    payloads,
-    redactions,
-    prefixes: args.prefixes,
-  });
+  let report: DriftReport = {
+    ...compareCapture({
+      capture,
+      lock,
+      references,
+      payloads,
+      redactions,
+      prefixes: args.prefixes,
+    }),
+    leftOut: leftOut(everything, items),
+  };
   if (!args.markupOnly) {
     const { prepared } = prepareReferences(capture.references, payloads, redactions);
     report = await pixelCheck(

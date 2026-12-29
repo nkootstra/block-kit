@@ -768,7 +768,10 @@ refused before anything is captured:
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
-  running the probe again in it, only taking its snapshots.
+  running the probe again in it, only taking its snapshots. It takes all of them, also one with no
+  reference in that theme or width. The run keeps and imports only those that have one or that you
+  named; the drift report lists the others under "Left out". Capture such a reference by its whole
+  name (`<fixture>@<snapshot>+dark`) to add it.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
   state kept from an earlier payload, a preview that never took the new one, a keyboard focus an
   earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may

@@ -467,6 +467,31 @@ describe("withPixels", () => {
   });
 });
 
+describe("a report with captures the run left out", () => {
+  const report: DriftReport = {
+    unchanged: ["demo/section"],
+    drifted: [],
+    payloadChanged: [],
+    new: [],
+    leftOut: ["demo/section@card+dark"],
+    skipped: [],
+    notCaptured: [],
+  };
+
+  it("names and counts them on stdout", () => {
+    expect(formatText(report)).toBe(
+      "left out  demo/section@card+dark: captured with a probe's other snapshots, no committed reference\n" +
+        "1 unchanged, 0 drifted, 0 captured from another payload, 0 new, 1 left out, 0 skipped, 0 not captured\n",
+    );
+  });
+
+  it("lists them in the Markdown report with how to keep one", () => {
+    expect(formatMarkdown(report)).toContain(
+      "## Left out: capture one by its whole name to keep it (1)\n\n- `demo/section@card+dark`",
+    );
+  });
+});
+
 describe("pixelResults", () => {
   it("keeps a drifted reference that either comparison left out, and only drifted ones", () => {
     const stored = [result("demo/a", 0.5), result("demo/b", 0.5), result("demo/open", 0.5)];
