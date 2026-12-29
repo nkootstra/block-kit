@@ -59,6 +59,14 @@
     "colors": [],
     "sizes": []
   },
+  "@dialog-left-hovered": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-left-picked": {
+    "colors": [],
+    "sizes": []
+  },
   "@dialog-press-confirm-1": {
     "colors": [],
     "sizes": []
@@ -72,6 +80,10 @@
     "sizes": []
   },
   "@dialog-press-deny-1+dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-pressed-picked": {
     "colors": [],
     "sizes": []
   },

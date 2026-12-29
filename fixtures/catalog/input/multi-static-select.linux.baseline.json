@@ -19,6 +19,14 @@
     "colors": [],
     "sizes": []
   },
+  "@left-hovered": {
+    "colors": [],
+    "sizes": []
+  },
+  "@left-picked": {
+    "colors": [],
+    "sizes": []
+  },
   "@mobile": {
     "colors": [],
     "sizes": []
