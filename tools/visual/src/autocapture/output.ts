@@ -7,18 +7,33 @@ import type { Item } from "./items";
 const pick = <T>(record: Record<string, T>, keep: Set<string>) =>
   Object.fromEntries(Object.entries(record).filter(([name]) => keep.has(name)));
 
+/** The references a run asked for: a probe item's are the ones it lists. */
+const askedFor = (items: Item[]) => new Set(items.flatMap((i) => i.references ?? [i.name]));
+
 /**
  * The part of what the page recorded that this run asked for. capture.js keys an Actions Preview
  * recording by the reference name without its theme and width.
  */
 export function selectCaptured(output: CaptureFile, items: Item[]): CaptureFile {
-  const names = new Set(items.flatMap((i) => i.references ?? [i.name]));
+  const names = askedFor(items);
   const recordings = new Set(items.map((i) => i.name.replace(/\+(mobile|full|dark)/g, "")));
   return {
     references: pick(output.references, names),
     actions: pick(output.actions, recordings),
     behaviour: pick(output.behaviour, recordings),
   };
+}
+
+/**
+ * The references the page recorded that selectCaptured drops, for the report to name. A probe run
+ * in another theme or width takes all its snapshots there, also one that has a reference only in
+ * light at desktop width, or none yet.
+ */
+export function leftOut(output: CaptureFile, items: Item[]): string[] {
+  const names = askedFor(items);
+  return Object.keys(output.references)
+    .filter((name) => !names.has(name))
+    .toSorted();
 }
 
 /**

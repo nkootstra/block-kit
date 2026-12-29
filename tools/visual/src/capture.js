@@ -1065,9 +1065,19 @@ async ({
   const center = (el) => {
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
     const r = el.getBoundingClientRect();
+    // A link that wraps has a box per line, and the middle of the box around them can lie on none.
+    const inside = (line) =>
+      line.left <= r.x + r.width / 2 &&
+      line.right >= r.x + r.width / 2 &&
+      line.top <= r.y + r.height / 2 &&
+      line.bottom >= r.y + r.height / 2;
+    const lines = [...el.getClientRects()];
+    const at = lines.some(inside)
+      ? r
+      : lines.reduce((widest, line) => (line.width > widest.width ? line : widest), lines[0] ?? r);
     return {
-      x: Math.round(r.x + r.width / 2),
-      y: Math.round(r.y + r.height / 2),
+      x: Math.round(at.x + at.width / 2),
+      y: Math.round(at.y + at.height / 2),
       box: {
         x: Math.round(r.x),
         y: Math.round(r.y),
@@ -1944,6 +1954,16 @@ async ({
         if (hiddenImages().length > 0)
           throw new Error(`${name}: an image an earlier item hid stays hidden`);
       }
+
+      // A hover on a citation of a message has Slack look the message up, and the page then draws the
+      // citation gray with a trash can in every preview, a neutral one between them or not, until it
+      // reloads: rich-text-citation/known-types@hover-link-3 showed it on link 2 after @hover-link-2
+      // (28 December 2026). A fresh page never draws it before a hover.
+      if (preview()?.querySelector('svg[data-qa="trash"][aria-label="Deleted message"]'))
+        throw new Error(
+          `${name}: the preview still marks a message as deleted that an earlier item's hover ` +
+            "looked up; reload the Builder and resume",
+        );
 
       await hideScrollbars();
       // Without its scrollbar, and before an interaction or `@full` changes the width, which the

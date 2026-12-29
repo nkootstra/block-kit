@@ -602,7 +602,8 @@ counts its own (`catalog/agents/message-feedback@tooltip-over-icon-1`).
 in page order: both sides portal them out of the message, and only the open layer has any. An
 alert block has no close button in Block Kit Builder's preview, so its links are `link`s and
 nothing else of it is addressable. Block Kit Builder shows neither a section's Show more (not
-even for a 980-character section) nor a message hover toolbar, so `more` and `action` can't be
+even for a 980-character section in a message or a 2990-character one in App Home) nor a message
+hover toolbar, so `more` and `action` can't be
 captured there; their Slack selectors stay guesses (targets.ts `UNVERIFIED`), and ours doesn't draw
 the toolbar yet. The Builder draws the message header's `sender` and `time` as plain text, which
 takes no focus (targets.ts `UNFOCUSABLE`): a `@focus-sender-1` stops with "can't take focus", and
@@ -768,7 +769,10 @@ refused before anything is captured:
   for at the terminal (do it in the window, press Enter); without a terminal the run stops. Add
   its steps to `interactions.ts` instead, to the same state `src/states.ts` replays on ours.
 - A probe's references in another theme or width (`<fixture>@<snapshot>+dark`) are captured by
-  running the probe again in it, only taking its snapshots.
+  running the probe again in it, only taking its snapshots. It takes all of them, also one with no
+  reference in that theme or width. The run keeps and imports only those that have one or that you
+  named; the drift report lists the others under "Left out". Capture such a reference by its whole
+  name (`<fixture>@<snapshot>+dark`) to add it.
 - When `capture.js` stops on something a reload fixes (a stylesheet that reorders the cascade,
   state kept from an earlier payload, a preview that never took the new one, a keyboard focus an
   earlier item marked), the runner reloads the Builder and resumes; after a slipped focus or held state it retries in place. One item may
@@ -935,7 +939,9 @@ runner automates, and it still works where the runner can't go.
    does by itself. Nor does a rest or hover capture start with an earlier item's keyboard focus
    marked: Slack keeps its `--focus-visible` class on a link or button after the focus leaves,
    across payloads, so the run stops with "the
-   preview still marks an earlier item's keyboard focus", and the reload clears it. What was
+   preview still marks an earlier item's keyboard focus", and the reload clears it. The page also
+   remembers a message a hovered citation looked up and didn't find, and draws the citation gray with
+   a trash can from then on: any item that starts with one stops the run for the same reload. What was
    captured is kept: besides `window.sbkCaptureOutput`, each reference, payload and behavior
    recording is written to the page's IndexedDB (database `sbk-capture`, store `records`, one
    record each) as it's recorded, and the item's writes are awaited before the next item starts.
@@ -1021,6 +1027,9 @@ holds after the snapshot and stops with an error when it doesn't. A pressed stat
 by a probe's `press` step (below); a rest capture records it as state styles. `real: false` dispatches scripted events
 for clicks, keys and typing instead (a quick run; React's handlers see them, the browser's default
 actions don't).
+
+`x`, `y` is the middle of the control, or of its widest line when a link wraps and the middle of the
+box around its lines lies on none of them.
 
 A hover counts only once the pointer moves onto the control after the instruction appears (a
 pointer resting there from an earlier item doesn't), and on the control or any wrapper drawing the
@@ -1115,7 +1124,10 @@ numbers them by their Slack ID rather than by where they appear: the signed-in m
 "User One", the rest follow in the order of their IDs, and `import.ts` reads the IDs from every
 reference of the capture first, so a picked token without an ID, or a list showing only some of
 them, gets the same placeholder as the open list. The IDs are only held in memory while
-importing. References captured before this numbered members as they appeared, and nothing in them
+importing. So a number depends on who else the capture shows: the member the probes find with
+"slackbot" is "User One" in a capture of only that list and "User Five" in a full run. A replay of a
+list that shows one member takes the name from the reference (`searchShownMember` in
+`src/states.ts`). References captured before this numbered members as they appeared, and nothing in them
 says who is who any more, so they keep their numbering until they are captured again. The comparison
 reads both from the reference's open list (`directoryOrder.ts`) and passes them to the render page
 as `&directory=User One,channel-one:private,…`, which lists its placeholder directory the same
@@ -1517,6 +1529,10 @@ size. A step in the name (`@open-field-1+hover-option-2`) would have needed a se
 interaction grammar in names.ts, compare.ts, import.ts and the inventory, and still couldn't say
 "after typing" or "after two arrow presses"; a probe already says all of that, so the label only
 names the result.
+
+A key step only works while the Builder's own page has the focus. A click on a video's play button
+moves it into the embedded player, which takes every key after that: the step waits for a key press
+the page never sees and times out, so end such a probe with the click.
 
 A probe item named in another theme or width (`<fixture>@<probe>+dark`, `+mobile`), or with
 `snapshotOnly: true`, only takes its snapshots, in that theme and width: behavior and payloads

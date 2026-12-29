@@ -155,6 +155,56 @@ describe("the filtered conversations pick", () => {
   });
 });
 
+/**
+ * A stand-in for our users select, on its own or in a selection dialog. Its list opens on click with
+ * `names`, and typing leaves the names that hold what was typed.
+ */
+const USERS = (names: string[], label: string, inDialog: boolean) => `<!doctype html><body>
+  ${inDialog ? `<button type="button">${label}</button>` : ""}
+  <div ${inDialog ? 'role="dialog"' : ""}><input role="combobox" aria-label="${label}"></div>
+  <div role="listbox" hidden>${names.map((n) => `<div role="option">${n}</div>`).join("")}</div>
+  <script>
+    const field = document.querySelector("input");
+    const options = [...document.querySelectorAll("[role=option]")];
+    field.addEventListener("click", () => {
+      document.querySelector("[role=listbox]").hidden = false;
+    });
+    field.addEventListener("input", () => {
+      for (const o of options) o.hidden = !o.textContent.includes(field.value);
+    });
+    for (const o of options)
+      o.addEventListener("click", () => (document.body.dataset.picked = o.textContent));
+  </script>
+</body>`;
+
+// Ours lists the members the reference shows, so the one the probe found by "slackbot" is there under
+// whatever number the redaction gave it: One in a capture of its own, Five in a full run.
+describe("a search for the member a reference shows", () => {
+  it.each([
+    ["contexts/users_select/actions@typed-user", "Select a user", false],
+    ["extra/fidelity/multi-users-select/initial-value@typed-user", "Label", false],
+    ["contexts/multi_users_select/accessory@dialog-found-user", "Select users", true],
+    ["catalog/section/multi-conversations-select@dialog-found-user", "Select conversations", true],
+  ])("finds them under any number: %s", async (name, label, inDialog) => {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(2000);
+    await page.setContent(USERS(["User Five", "channel-one"], label, inDialog));
+    await stateFor(name)!.ours(page);
+    expect(await page.getByRole("option").allInnerTexts()).toEqual(["User Five"]);
+    expect(await page.getByRole("combobox").inputValue()).toBe("slackbot");
+    await page.close();
+  });
+
+  it("picks them in the dialog under any number", async () => {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(2000);
+    await page.setContent(USERS(["User Five"], "Select users", true));
+    await stateFor("contexts/multi_users_select/accessory@dialog-picked-user")!.ours(page);
+    expect(await page.evaluate(() => document.body.dataset.picked)).toBe("User Five");
+    await page.close();
+  });
+});
+
 /** Our carousel: one card at a time, the next one shown by the Next slide button. */
 const ONE_CARD_CAROUSEL = `<!doctype html><body><div class="sbk-carousel">
   <button aria-label="Previous slide" aria-disabled="true" type="button">Previous</button>

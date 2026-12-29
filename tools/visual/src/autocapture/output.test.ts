@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { DriftReport } from "../drift";
 import type { Behaviour } from "../probes";
-import { importPartners, isEmpty, notCompared, selectCaptured, toImport } from "./output";
+import { importPartners, isEmpty, leftOut, notCompared, selectCaptured, toImport } from "./output";
 
 const payload = { blocks: [] };
 const behaviour = {} as Behaviour;
@@ -42,6 +42,22 @@ describe("selectCaptured with a probe's snapshots", () => {
       "t@filter-match": "<m>",
       "t@filter-empty": "<e>",
     });
+  });
+});
+
+describe("leftOut", () => {
+  it("names the snapshots a probe took in a theme no item asks for", () => {
+    const output = {
+      references: { "t@details+dark": "<d>", "t@card": "<c>", "t@card+dark": "<cd>" },
+      actions: {},
+      behaviour: {},
+    };
+    const probe = { steps: [] };
+    const items = [
+      { name: "t@details", payload, probe, references: ["t@card"] },
+      { name: "t@details+dark", payload, probe, references: ["t@details+dark"] },
+    ];
+    expect(leftOut(output, items)).toEqual(["t@card+dark"]);
   });
 });
 

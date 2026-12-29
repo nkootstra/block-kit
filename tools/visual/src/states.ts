@@ -152,11 +152,11 @@ export const STATES: Record<string, State> = {
   }),
   "contexts/multi_static_select/accessory@pick": dialogPick("Select items", /^Option 1$/),
   "contexts/multi_users_select/accessory@pick": dialogPick("Select users", /User One/),
-  // The probe filters on "slackbot", so no one from the workspace is picked. Redaction names the
-  // one it picks User One.
+  // The probe filters on "slackbot", so no one from the workspace is picked. Redaction numbers the
+  // one it picks among everyone the capture shows; ours lists only them (listsPicked).
   "contexts/multi_users_select/accessory@dialog-picked-user": {
     ours: async (p) => {
-      await pickInDialog(p, "Select users", /User One/);
+      await pickInDialog(p, "Select users", MEMBER);
       await p.keyboard.press("Tab");
     },
     listsPicked: true,
@@ -166,7 +166,7 @@ export const STATES: Record<string, State> = {
     ours: async (p) => {
       const field = p.getByRole("combobox", { name: "Select a user", exact: true });
       await field.click();
-      await searchUserOne(p, field);
+      await searchShownMember(p, field);
     },
   },
   "catalog/section/multi-conversations-select@dialog-found-user":
@@ -183,7 +183,7 @@ export const STATES: Record<string, State> = {
     ours: async (p) => {
       const field = p.getByRole("combobox", { name: "Label", exact: true });
       await field.click();
-      await searchUserOne(p, field);
+      await searchShownMember(p, field);
     },
   },
   "extra/fidelity/checkboxes/long-content@pick": {
@@ -328,14 +328,21 @@ async function pickInDialog(p: Page, button: string | RegExp, option: RegExp): P
   await p.getByRole("option", { name: option }).first().click();
 }
 
+/** A member's name after redaction (redact.ts). */
+const MEMBER = /\bUser \w+/;
+
 /**
  * Types a search for the member the probe finds with "slackbot" in the focused `field`. Redaction
- * names that member User One and leaves the typed text, so ours searches for User One, and its
- * field then shows the text the reference shows.
+ * leaves the typed text and renames the member, "User One" in a capture that shows no one else and
+ * "User Five" in one that shows four before them. Ours lists the members the reference shows
+ * (compare.ts), so it searches for the first one in its list, and its field then shows the text the
+ * reference shows.
  */
-async function searchUserOne(p: Page, field: Locator) {
-  await p.keyboard.type("User One");
-  await p.getByRole("option", { name: /User One/ }).waitFor();
+async function searchShownMember(p: Page, field: Locator) {
+  const member = p.getByRole("option", { name: MEMBER }).first();
+  const name = MEMBER.exec(await member.innerText())?.[0] ?? "";
+  await p.keyboard.type(name);
+  await p.getByRole("option", { name }).waitFor();
   await field.evaluate((input: HTMLInputElement) => {
     input.value = "slackbot";
   });
@@ -348,7 +355,7 @@ function dialogSearch(button: string): State {
       await p.getByRole("button", { name: button, exact: true }).click();
       const field = p.getByRole("dialog").getByRole("combobox");
       await field.click();
-      await searchUserOne(p, field);
+      await searchShownMember(p, field);
     },
   };
 }
