@@ -244,10 +244,11 @@ list's padding mid-word, with no ellipsis, as Slack cuts it.
 The highlight works as in Slack. A multi-select's list opened with a click or by tabbing into its field
 in an `input` block, and the first match while you type, start on a lighter highlight (gray) with an
 **Enter** key on the row; the first arrow key turns it into the keyboard highlight (blue). A list that
-an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. When
-the pointer leaves a multi-select's list, its first row is gray again. In an `input` block and in the
-selection dialog, a multi-select's list starts on its first row whichever options are picked, and the
-first arrow key stays on that row while it is gray. A long list scrolls to keep the highlighted row and the list's 12px padding below it in view, as Slack's does.
+an arrow key opens starts on blue, or on gray in a single select that still holds what you typed. In
+an `input` block and in the selection dialog, a multi-select's list starts on its first row whichever
+options are picked, and that row is gray again when the pointer leaves the list. The first arrow key stays
+on it while it is gray. The list of a `multi_external_select` beside a section starts on the first option
+that is already picked, and keeps its highlight when the pointer leaves. A long list scrolls to keep the highlighted row and the list's 12px padding below it in view, as Slack's does.
 
 Enter picks the highlighted row, gray or blue. In an `input` block's multi-select and in a section
 accessory's [selection dialog](#multi-select-as-a-section-accessory), Tab does too. In a field you type in, the blue row is the field's `aria-activedescendant`, so a screen reader announces it as
