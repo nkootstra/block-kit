@@ -180,7 +180,7 @@ describe("<Plan>", () => {
 
   it("keeps the tasks on screen while it animates shut, like Slack's height transition", () => {
     const style = document.head.appendChild(document.createElement("style"));
-    style.textContent = ".sbk-collapse { transition-duration: 0.25s; }";
+    style.textContent = ".sbk-collapse { transition-duration: 0.24s; }";
     // jsdom lays nothing out, and content without a height has nothing to slide.
     const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
     try {

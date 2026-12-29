@@ -20,7 +20,8 @@
 Pass it the [Block Kit](https://docs.slack.dev/block-kit/) `blocks` your app sends to
 `chat.postMessage` or `views.open` and it draws the message, modal or Home tab, with working
 buttons, menus, date pickers and inputs. That includes the blocks a Slack AI agent posts, such as
-`plan` and `task_card`, so you can preview your agent's messages outside Slack.
+`plan` and `task_card`, so you can preview your agent's messages outside Slack. Both blocks slide open and
+closed in 240 ms. With reduced motion on, they open and close immediately.
 
 **Checked against Slack itself.** The rendering is compared, pixel by pixel, against captures of
 Slack's own rendering from Block Kit Builder, in its light and dark themes and in its mobile

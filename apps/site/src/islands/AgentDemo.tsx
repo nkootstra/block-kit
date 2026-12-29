@@ -16,7 +16,7 @@ const TASKS = [
   { title: "Roll out to 10% of traffic", ms: 1700, output: "Error rate 0.02%, holding" },
 ];
 const DONE = TASKS.length;
-/** A beat after the plan opens (the package animates that over 250ms) before the first task starts. */
+/** A beat after the plan opens before the first task starts. */
 const FIRST_DELAY_MS = 400;
 
 function text(value: string) {

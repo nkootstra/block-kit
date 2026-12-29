@@ -10,6 +10,8 @@ To try it without installing anything, paste your JSON into the [Block Kit playg
 
 Hover over a [table block](https://docs.block-kit.dev/blocks/table) to download a CSV (the button shows a down arrow above a line, as a chart's Download chart data does) or copy the cells. The buttons stay at the right edge of the message, even when the table is narrow. A table of more than ten rows shows the first ten, except in a modal; click it to open all of them.
 
+A `plan` or `task_card` slides open and closed in 240 ms. With reduced motion on, it opens and closes immediately.
+
 ## Install
 
 The package needs React 18 or later.

@@ -4,7 +4,7 @@ import { useClientLayoutEffect } from "../useClientLayoutEffect";
 
 /**
  * Slack's toggle-bar blocks (plan, task_card) slide open and shut: the block's height transitions
- * over 0.25s while its overflow is clipped. This does the same for the content under the toggle. It
+ * over 0.24s while its overflow is clipped. This does the same for the content under the toggle. It
  * keeps the content mounted until the closing transition ends, and skips the animation when the
  * stylesheet sets no transition (reduced motion, or no CSS loaded).
  */
