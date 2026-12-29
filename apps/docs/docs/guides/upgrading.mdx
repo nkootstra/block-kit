@@ -497,6 +497,10 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   removes it and sends the action. It did nothing there. The mark stays through ArrowDown, Escape and a pick,
   so a Backspace after those removes the chip too; a pick that a `confirm` asks about takes the mark away.
   ArrowLeft marks a chip as well, and Delete or typing removes the marked one.
+- **Moving the mouse off the list:** after 0.13.1, grays the first row again, as Slack does, so Enter then picks
+  that row and not the one the mouse was last on.
+- **Opening the list with options picked:** after 0.13.1, highlights the first row, as Slack does. It highlighted the
+  first picked one, and the first ArrowDown after a click moved on from that row.
 - **ArrowUp:** no longer opens the closed list.
 - **A click on an option it already has:** does nothing. It closed the list, and asked for the `confirm` without an
   effect. Press Escape to close the list.
@@ -509,6 +513,9 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   it picks nothing in 0.13.0 and 0.13.1, and the gray first row after that, as Slack now does. Press Shift+Tab
   to leave the field without a pick. Picking with Enter or Tab closes the list and clears what you typed; the dialog stays
   open. Pressing Enter again then does nothing: type for the next option first.
+- After 0.13.1, a click or Enter on an option that is already picked leaves it picked, as in Slack. Remove a pick
+  with the "x" on its chip.
+- After 0.13.1, moving the mouse off the list grays its first row again, so Enter then picks that row.
 - A click on the page beside the dialog closes it, but only the list while that is open. The picks stay in the
   dialog and aren't sent, as with Escape.
 - After Confirm, its [`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) appears in that

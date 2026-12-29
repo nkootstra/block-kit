@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "click": "option-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "field-1"
+    },
+    {
+      "hover": "option-3"
+    },
+    {
+      "leave": true
+    },
+    {
+      "wait": 300
+    },
+    {
+      "snapshot": "left-picked"
+    },
+    {
+      "key": "ArrowDown"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

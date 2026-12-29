@@ -1,0 +1,91 @@
+{
+  "type": "block_actions",
+  "user": {
+    "id": "U00000000",
+    "username": "user",
+    "name": "user",
+    "team_id": "T00000000"
+  },
+  "api_app_id": "<api_app_id>",
+  "token": "<token>",
+  "container": {
+    "type": "message",
+    "text": "The contents of the original message where the action originated"
+  },
+  "trigger_id": "<trigger_id>",
+  "team": {
+    "id": "T00000000",
+    "domain": "workspace"
+  },
+  "enterprise": null,
+  "is_enterprise_install": false,
+  "state": {
+    "values": {
+      "<block_id>": {
+        "letters": {
+          "type": "multi_static_select",
+          "selected_options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Bravo",
+                "emoji": true
+              },
+              "value": "bravo"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "Alpha",
+                "emoji": true
+              },
+              "value": "alpha"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response_url": "<response_url>",
+  "actions": [
+    {
+      "type": "multi_static_select",
+      "block_id": "<block_id>",
+      "action_id": "letters",
+      "selected_options": [
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Bravo",
+            "emoji": true
+          },
+          "value": "bravo"
+        },
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Alpha",
+            "emoji": true
+          },
+          "value": "alpha"
+        }
+      ],
+      "initial_options": [
+        {
+          "text": {
+            "type": "plain_text",
+            "text": "Bravo",
+            "emoji": true
+          },
+          "value": "bravo"
+        }
+      ],
+      "placeholder": {
+        "type": "plain_text",
+        "text": "Select letters",
+        "emoji": true
+      },
+      "action_ts": "<action_ts>"
+    }
+  ]
+}

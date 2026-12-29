@@ -2072,6 +2072,20 @@ describe("probes that capture a state reached in more than one step, and scroll 
     await page.close();
   });
 
+  it("moves the pointer off the control it hovered, with real input", async () => {
+    const { page, output, seen } = await capture(BUILDER, [
+      {
+        name: "catalog/actions/colours@leave",
+        payload: {},
+        probe: { steps: [{ hover: "field-1" }, { leave: true }] },
+      },
+    ]);
+    expect(seen.map((s) => s.do)).toEqual(["hover", "move-away"]);
+    expect(await page.evaluate(() => document.querySelector('[role="combobox"]:hover'))).toBeNull();
+    expect(output.behaviour["catalog/actions/colours@leave"].observations).toHaveLength(3);
+    await page.close();
+  });
+
   it("scrolls a block that scrolls itself and observes its offset", async () => {
     const { page, output } = await capture(
       WIDE,

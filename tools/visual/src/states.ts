@@ -554,7 +554,7 @@ export const SCROLLED_END: State = { ours: scrollOursToEnd };
 /** The control the pointer rests on after `steps`: the last step that moves it is a hover. */
 function hoveredLast(steps: Step[]): TargetSpec | undefined {
   const moved = steps.findLast(
-    (s) => "hover" in s || "press" in s || "click" in s || "scroll" in s,
+    (s) => "hover" in s || "press" in s || "click" in s || "scroll" in s || "leave" in s,
   );
   return moved && "hover" in moved ? moved.hover : undefined;
 }
@@ -575,7 +575,7 @@ export function stateFor(name: string, probes?: Map<string, Probe>): State | und
   if (own) return own;
   const steps = probes && probeSnapshots(probes).get(`${fixture}@${interaction}`);
   if (steps) {
-    // A hover is part of the state until a click or scroll moves the pointer; a wait or a key
+    // A hover is part of the state until a click, scroll or leave moves the pointer; a wait or a key
     // after it (hover → wait for the tooltip → snapshot) leaves it where it is.
     const hovered = hoveredLast(steps);
     const last = steps.at(-1);

@@ -39,6 +39,7 @@ export function useCombobox({
   holdFirstArrow = true,
   keyOpenTyped = true,
   tabPicks,
+  leaveGraysFirst = false,
   chosenAsPlaceholder = true,
   wheelClears,
   enterOpens = false,
@@ -116,6 +117,12 @@ export function useCombobox({
    * `contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
   tabPicks?: (index: number) => boolean;
+  /**
+   * Whether the typed highlight goes back to the first row when the pointer leaves the list, as in
+   * Slack's multi-selects (`contexts/multi_static_select/accessory@open-pick-option-1`). The list stays
+   * scrolled as it is; the first arrow key goes to that row.
+   */
+  leaveGraysFirst?: boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
@@ -232,6 +239,7 @@ export function useCombobox({
       // The first arrow key only turns the typed highlight into the keyboard one, on the same row.
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && nav.active >= 0 && holdFirstArrow) {
         e.preventDefault();
+        nav.reveal();
         return;
       }
     }
@@ -299,6 +307,12 @@ export function useCombobox({
       id: listId,
       ...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": label }),
       "aria-multiselectable": multi,
+      onMouseLeave: leaveGraysFirst
+        ? () => {
+            setTyped(true);
+            nav.leaveToFirst();
+          }
+        : undefined,
     };
   }
 

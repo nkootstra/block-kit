@@ -613,10 +613,13 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     onQueryChange: setQuery,
     count: flatOptions.length,
     // Slack's typed-into select opens on its first row even with an option chosen (Block Kit
-    // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead.
-    initialIndex: typeable
-      ? 0
-      : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
+    // Builder, `extra/modal/form@open`); the chosen one is marked with a check instead. So does its
+    // multi-select field, by a click or a key
+    // (`extra/fidelity/multi-static-select/second-picked@down` and `@escape-down`).
+    initialIndex:
+      typeable || fieldTyped
+        ? 0
+        : (openedAt.current ?? Math.max(0, flatOptions.findIndex(isSelected))),
     // Opened with a click, Slack's multi-select grays a row and shows its Enter key
     // (`catalog/input/multi-static-select@open`). An arrow key opens any select on the blue highlight
     // (`contexts/multi_static_select/modal-input@escape-down`, `contexts/static_select/actions@escape-down`),
@@ -624,9 +627,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // single select it's the gray one, as while typing (`contexts/static_select/actions@typed-escape-down`).
     clickedTyped: multi,
     keyOpenTyped: !multi && query.trim() !== "",
-    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). After
-    // a click on a multi-select that's inferred from the list a key opens.
-    holdFirstArrow: flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
+    // Opened on a chosen option, Slack's first arrow key moves on from it (Block Kit Builder). Its
+    // multi-select field's stays on the gray first row, also with picks
+    // (`extra/fidelity/multi-static-select/second-picked@down` and `@leave`).
+    holdFirstArrow: fieldTyped || flatOptions.findIndex(isSelected) < 0 || query.trim() !== "",
     onChoose: async (i) => {
       const option = flatOptions[i];
       // Enter on an option the field already has leaves it picked, and the list open.
@@ -662,6 +666,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
+    leaveGraysFirst: fieldTyped,
     // The button's list opens on the blue highlight, however it's opened.
     typedHighlight: !buttonSelect,
     chosenAsPlaceholder: !typeable,
