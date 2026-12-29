@@ -1528,6 +1528,10 @@ interaction grammar in names.ts, compare.ts, import.ts and the inventory, and st
 "after typing" or "after two arrow presses"; a probe already says all of that, so the label only
 names the result.
 
+A key step only works while the Builder's own page has the focus. A click on a video's play button
+moves it into the embedded player, which takes every key after that: the step waits for a key press
+the page never sees and times out, so end such a probe with the click.
+
 A probe item named in another theme or width (`<fixture>@<probe>+dark`, `+mobile`), or with
 `snapshotOnly: true`, only takes its snapshots, in that theme and width: behavior and payloads
 don't depend on them, so they're recorded once, from the light desktop run. Every snapshot's meta
