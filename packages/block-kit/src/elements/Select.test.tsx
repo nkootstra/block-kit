@@ -1253,6 +1253,19 @@ describe("<Select> list states", () => {
     expect(input.getAttribute("aria-activedescendant")).toBeNull();
   });
 
+  // Two events of one quick movement, with no render between them.
+  it("grays the first row when the pointer crosses a row and leaves before the list is drawn again", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    await clickAsync(screen.getByRole("combobox"));
+    const [first, , last] = screen.getAllByRole("option");
+    act(() => {
+      fireEvent.mouseMove(last!);
+      fireEvent.mouseLeave(screen.getByRole("listbox"));
+    });
+    expect(first!.textContent).toBe("AlphaEnter");
+    expect(last!.textContent).toBe("Charlie");
+  });
+
   // extra/fidelity/multi-static-select/second-picked@down and @escape-down.
   it.each([
     ["a click", async () => {}, "AlphaEnter"],
