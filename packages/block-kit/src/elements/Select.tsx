@@ -657,8 +657,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     keepQueryOnEscape: fieldTyped,
     // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
     // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
-    // `@pointed-tab`), as in the selection dialog. Unlike there, it picks the gray first row the
-    // list opened on too (`@clicked-tab`). A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // `@pointed-tab`), and so does the gray first row the list opened on (`@clicked-tab`), as in
+    // the selection dialog. A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),

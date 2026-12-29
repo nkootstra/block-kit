@@ -110,13 +110,12 @@ export function useCombobox({
    * Whether Tab on the highlighted row at an index picks it and closes the list, leaving the focus
    * where it is. Without it, or where it says no, Tab closes the list and moves on. Slack's
    * multi-select and its selection dialog do for the blue highlight, whether the keys or the mouse
-   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), and for
-   * the match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`).
-   * `untouched` says the row is the grey first one with nothing typed, which the multi-select's field
-   * picks (`contexts/multi_static_select/modal-input@clicked-tab`) and the dialog doesn't
-   * (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+   * moved it there (`contexts/multi_static_select/modal-input@arrow-tab` and `@pointed-tab`), for the
+   * match of what's typed (`contexts/multi_users_select/accessory@dialog-find-user-tab`) and for the
+   * gray first row the list opened on (`contexts/multi_static_select/modal-input@clicked-tab`,
+   * `contexts/multi_static_select/accessory@dialog-focus-tab-3`).
    */
-  tabPicks?: (index: number, untouched: boolean) => boolean;
+  tabPicks?: (index: number) => boolean;
   /**
    * Whether the chosen value stays visible as the placeholder while the list is open. Slack's
    * single static select empties the field to its own placeholder instead.
@@ -185,8 +184,7 @@ export function useCombobox({
     if (isComposing(e) || (open && isShortcut(e))) return;
     if (e.key === "Tab") {
       const highlighted = nav.active >= 0 && nav.active < count;
-      const untouched = typedHighlight && typed && query.trim() === "";
-      if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active, untouched)) {
+      if (open && !e.shiftKey && highlighted && tabPicks?.(nav.active)) {
         e.preventDefault();
         onChoose(nav.active);
         setOpen(false);

@@ -113,7 +113,7 @@ export function SelectDialog({
     clickedTyped: true,
     typedHighlight: true,
     // Tab adds a pick and never takes one away.
-    tabPicks: (i, untouched) => !untouched && !!rows[i] && !chosen(rows[i]),
+    tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
     // A key that picks also closes the list and clears what's typed, as in Slack
     // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
@@ -277,8 +277,8 @@ export function SelectDialog({
               )}
               <input
                 {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
-                // Slack's field opens its list when it takes the focus, on a greyed first row that
-                // Tab leaves unpicked (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
+                // Slack's field opens its list when it takes the focus, on a gray first row that the
+                // next Tab picks (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
                 onPointerDown={() => {
                   pressed.current = true;
                 }}
@@ -287,7 +287,9 @@ export function SelectDialog({
                   pressed.current = false;
                   if (combo.open) return;
                   if (byPress) combo.openAsClicked();
-                  else combo.setOpen(true);
+                  // With picks, Slack's stays closed as you first tab in (28 December 2026; later on
+                  // it opens some of the time). Open, the next Tab would add a pick.
+                  else if (draft.length === 0) combo.setOpen(true);
                 }}
                 placeholder=""
                 className="sbk-select-dialog__input"

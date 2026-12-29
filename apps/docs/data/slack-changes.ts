@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-29-selection-dialog-tab-picks-gray-row",
+    date: "2026-12-29",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "Tab picks the grayed row in a selection dialog's list again",
+    description:
+      "In a section accessory's selection dialog, Tab on the grayed first row picks it, closes the list and stays in the field.",
+    before: "Tab closed the list and picked nothing",
+    after: "Tab picks the grayed first row",
+    note: "Block Kit Builder left the row unpicked on 17 December 2026 and picked it on 28 December 2026.",
+    prs: [pr(1174)],
+  },
+  {
     id: "2026-12-29-multi-select-tab-first-row",
     date: "2026-12-29",
     area: "multi-selects",
@@ -230,7 +243,7 @@ export const slackChanges: SlackChange[] = [
       "In a section accessory's selection dialog, Tab on the greyed first row closes the list without picking it.",
     before: "Tab picked the greyed first row",
     after: "Tab closes the list and picks nothing",
-    note: "Block Kit Builder's recaptured `@dialog-focus-tab-3` shows the placeholder after that Tab, on 16 December 2026. Whether Tab still picks a row the arrow keys highlighted isn't shown by any reference; the package keeps picking it.",
+    note: "Block Kit Builder's recaptured `@dialog-focus-tab-3` shows the placeholder after that Tab, on 16 December 2026. Later that month Tab picked the row again.",
     prs: [pr(575)],
   },
   {

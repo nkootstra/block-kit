@@ -303,10 +303,9 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
-  // `contexts/multi_static_select/accessory@dialog-focus-tab-3` (recaptured December 2026): Tab onto
-  // the field opens its list on a greyed first row, and the next Tab closes the list without
-  // picking that row.
-  it("leaves the greyed first row unpicked on Tab", async () => {
+  // `contexts/multi_static_select/accessory@dialog-focus-tab-3` (28 December 2026): Tab onto the
+  // field opens its list on a gray first row, and the next Tab picks that row and closes the list.
+  it("picks the gray first row on Tab", async () => {
     renderAccessory();
     await act(async () => fireEvent.click(trigger()));
     const field = within(dialog()).getByRole("combobox");
@@ -314,7 +313,18 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.getByRole("option", { name: /Alpha/ }).hasAttribute("data-typed")).toBe(true);
     await keyDownAsync(field, "Tab");
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(within(dialog()).queryByText("Alpha")).toBeNull();
+    expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+  });
+
+  // Block Kit Builder, 28 December 2026. Tabbing through the dialog would add a pick otherwise.
+  it("leaves the list closed when Tab reaches the field of a select with picks, until ArrowDown", async () => {
+    renderAccessory({ initial_options: [option("Bravo", "b")] });
+    await act(async () => fireEvent.click(trigger("1 selected")));
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => fireEvent.focus(field));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
   // The row the arrow keys highlighted is the picked one: Tab on it still picks and closes.
@@ -512,7 +522,7 @@ describe("a multi_users_select section accessory's list", () => {
       state: "open, nothing typed, on the gray first row",
       reach: () => {},
       before: [],
-      tab: { picked: [], stays: false },
+      tab: { picked: ["ada"], stays: true },
       enter: ["ada"],
     },
     {
@@ -594,7 +604,10 @@ describe("a multi_users_select section accessory's list", () => {
     },
     {
       state: "closed, nothing picked",
-      reach: press("Tab"),
+      reach: (input) => {
+        input.focus();
+        fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
+      },
       before: [],
       tab: { picked: [], stays: false },
       enter: [],
