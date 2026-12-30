@@ -1,0 +1,30 @@
+{
+  "": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-clicked": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-typed-backspaces": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-typed-closed": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-typed-down": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-typed-on": {
+    "colors": [],
+    "sizes": []
+  },
+  "@dialog-chip-typed-open": {
+    "colors": [],
+    "sizes": []
+  }
+}

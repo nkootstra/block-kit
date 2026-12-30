@@ -6,5 +6,9 @@
   "@backspaced": {
     "colors": [],
     "sizes": []
+  },
+  "@chip-clicked": {
+    "colors": [],
+    "sizes": []
   }
 }
