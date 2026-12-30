@@ -402,6 +402,12 @@ describe("a multi_static_select section accessory", () => {
         "The *release* 🌱 &amp; https://example.com/plan",
         "The *release* :seedling: &amp; https://example.com/plan",
       ],
+      [
+        // extra/actions/multi-confirm-ampersands@plain-asks.
+        "plain_text",
+        "Costs & time, 1 < 2 > 0, https://example.com/?a=1&b=2.",
+        "Costs &amp; time, 1 &lt; 2 &gt; 0, https://example.com/?a=1&amp;b=2.",
+      ],
     ])("shows its %s as Slack stores it, with nothing drawn", async (type, text, shown) => {
       renderAccessory({ confirm: { ...confirm, text: { type, text } } });
       await act(async () => fireEvent.click(trigger()));
