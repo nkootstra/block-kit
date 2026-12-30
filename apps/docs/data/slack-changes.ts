@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-30-confirm-dialog-spacing",
+    date: "2026-12-30",
+    area: "confirm",
+    kind: "visual",
+    title: "Confirm dialogs are taller, with wider margins",
+    description:
+      "A `confirm` dialog's title, text and buttons stand 28px from its sides, its header is 76px and its footer 84px tall, and its text gets at least 50px.",
+    before: "167px tall for one line of text, with 24px at the sides",
+    after: "210px tall for one line of text, with 28px at the sides",
+    note: "Block Kit Builder changed on 29 December 2026.",
+    prs: [pr(1191)],
+  },
+  {
     id: "2026-12-29-selection-dialog-tab-picks-gray-row",
     date: "2026-12-29",
     area: "multi-selects",
