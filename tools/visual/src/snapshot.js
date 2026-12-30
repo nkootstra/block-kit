@@ -640,7 +640,9 @@ async (win = window, options = {}) => {
     const overlay = content.closest(".ReactModal__Overlay");
     // Slack's confirm dialog carries the role on the modal content itself.
     const DIALOG = '[role="dialog"], [role="alertdialog"]';
-    const dialog = content.matches(DIALOG) ? content : content.querySelector(DIALOG);
+    // A selection dialog hands the role to the question it asks, which lies over it.
+    const inside = content.matches(DIALOG) ? content : content.querySelector(DIALOG);
+    const dialog = inside?.matches(".c-modal_speed_bump") ? content : inside;
     const kind = /popover/.test(overlay?.className ?? "") || !dialog ? "popover" : "dialog";
     const src = kind === "dialog" ? dialog : visual(content);
     const r = src.getBoundingClientRect();

@@ -38,8 +38,10 @@ function renderAccessory(extra: Record<string, unknown> = {}, onAction = vi.fn()
 const trigger = (name: string | RegExp = "Select options") => screen.getByRole("button", { name });
 const dialog = () => screen.getByRole("dialog", { name: "Select options" });
 
+const field = () => within(dialog()).getByRole("combobox");
+
 async function pick(...labels: string[]) {
-  fireEvent.click(within(dialog()).getByRole("combobox"));
+  fireEvent.click(field());
   for (const label of labels) await clickAsync(screen.getByRole("option", { name: label }));
 }
 
@@ -82,7 +84,8 @@ describe("a multi_static_select section accessory", () => {
     const onAction = renderAccessory();
     fireEvent.click(trigger());
     await pick("Bravo");
-    await keyDownAsync(dialog(), "Escape");
+    await keyDownAsync(field(), "Escape");
+    await keyDownAsync(field(), "Escape");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(trigger("1 selected")).toBeTruthy();
     fireEvent.click(trigger("1 selected"));
@@ -93,11 +96,56 @@ describe("a multi_static_select section accessory", () => {
     expect(onAction).not.toHaveBeenCalled();
   });
 
+  // contexts/multi_static_select/accessory@dialog-escape, @dialog-escape-tab (29 December 2026).
+  it.each([
+    ["opened with a click", () => pick("Bravo")],
+    ["opened with an arrow key", () => keyDownAsync(field(), "ArrowDown")],
+  ])("closes only a list %s on Escape, and the dialog on the next one", async (_, open) => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    act(() => field().focus());
+    await keyDownAsync(field(), "Escape");
+    await open();
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    await keyDownAsync(field(), "Escape");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(dialog()).toBeTruthy();
+    expect(document.activeElement).toBe(field());
+    await keyDownAsync(field(), "Escape");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  // contexts/multi_static_select/accessory@dialog-escape-typed.
+  it("keeps what's typed when Escape closes the list, for the next time it opens", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    fireEvent.change(field(), { target: { value: "br" } });
+    await keyDownAsync(field(), "Escape");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect((field() as HTMLInputElement).value).toBe("br");
+    await keyDownAsync(field(), "ArrowDown");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Bravo"]);
+  });
+
+  // contexts/multi_static_select/accessory@dialog-escape-typed-tab.
+  it("clears what Escape left in the field when Tab leaves it", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    act(() => field().focus());
+    fireEvent.change(field(), { target: { value: "br" } });
+    await keyDownAsync(field(), "Escape");
+    act(() => within(dialog()).getByRole("button", { name: "Cancel" }).focus());
+    expect((field() as HTMLInputElement).value).toBe("");
+    act(() => field().focus());
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
+
   it("goes back to the picks it opened with on Cancel", async () => {
     const onAction = renderAccessory();
     fireEvent.click(trigger());
     await pick("Alpha");
-    await keyDownAsync(dialog(), "Escape");
+    await keyDownAsync(field(), "Escape");
+    await keyDownAsync(field(), "Escape");
     fireEvent.click(trigger("1 selected"));
     await pick("Bravo");
     expect(trigger("2 selected")).toBeTruthy();
@@ -160,6 +208,49 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).queryByRole("button", { name: "Remove Bravo" })).toBeNull();
   });
 
+  /** A press of the mouse, as the browser does it: the focus moves unless the press is prevented. */
+  async function press(button: HTMLElement) {
+    await act(async () => {
+      if (fireEvent.mouseDown(button)) button.focus();
+      fireEvent.mouseUp(button);
+      fireEvent.click(button, { detail: 1 });
+    });
+  }
+
+  // contexts/multi_static_select/accessory@dialog-remove.
+  it("only closes the open list on a press on a chip's button, and removes the chip on the next", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Alpha", "Bravo");
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => field.focus());
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await press(remove);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+
+    await press(remove);
+    expect(within(dialog()).queryByRole("button", { name: "Remove Alpha" })).toBeNull();
+    expect(within(dialog()).getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it("removes a chip with a key while the list is open, and closes the list", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Alpha");
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await act(async () => remove.focus());
+    await act(async () => void fireEvent.click(remove, { detail: 0 }));
+    expect(within(dialog()).queryByRole("button", { name: "Remove Alpha" })).toBeNull();
+    expect(document.activeElement).toBe(within(dialog()).getByRole("combobox"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   it("keeps the focus in the dialog when a press removes a chip", async () => {
     renderAccessory({ initial_options: [option("Alpha", "a")] });
     fireEvent.click(trigger("1 selected"));
@@ -211,6 +302,17 @@ describe("a multi_static_select section accessory", () => {
     expect(active && document.getElementById(active)?.textContent).toBe("Alpha");
   });
 
+  // contexts/multi_static_select/accessory@dialog-escape-tab.
+  it("opens its list on an arrow key with the first row in blue", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    act(() => field().focus());
+    await keyDownAsync(field(), "Escape");
+    await keyDownAsync(field(), "ArrowDown");
+    const active = field().getAttribute("aria-activedescendant");
+    expect(active && document.getElementById(active)?.textContent).toBe("Alpha");
+  });
+
   // `extra/actions/multi-confirm@side-asks`, `@side-yes` and `@side-no`.
   describe("with a confirm", () => {
     const confirm = {
@@ -224,13 +326,15 @@ describe("a multi_static_select section accessory", () => {
       const onAction = renderAccessory({ confirm });
       await act(async () => fireEvent.click(trigger()));
       await pick("Alpha");
+      // A real press on Confirm closes the list; a scripted click doesn't.
+      await keyDownAsync(field(), "Escape");
       await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
       return onAction;
     }
 
     it("asks in the dialog itself, starting on the deny button", async () => {
       const onAction = await askAboutAlpha();
-      expect(within(question()).getByText("release plan").tagName).toBe("B");
+      expect(within(question()).getByText("This changes the *release plan*.")).toBeTruthy();
       expect(document.activeElement).toBe(
         within(question()).getByRole("button", { name: "Keep it" }),
       );
@@ -249,21 +353,23 @@ describe("a multi_static_select section accessory", () => {
       expect(onAction).toHaveBeenCalledTimes(1);
     });
 
-    it("goes back to the picks after a no, with the focus on Confirm", async () => {
+    it("goes back to the picks after a no, with the focus on the dialog", async () => {
       const onAction = await askAboutAlpha();
       await clickAsync(screen.getByRole("button", { name: "Keep it" }));
       expect(screen.queryByRole("alertdialog")).toBeNull();
-      expect(document.activeElement).toBe(
-        within(dialog()).getByRole("button", { name: "Confirm" }),
-      );
+      expect(document.activeElement).toBe(dialog());
       expect(document.querySelector("[inert]")).toBeNull();
       expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
       expect(onAction).not.toHaveBeenCalled();
     });
 
-    it("closes on Escape and keeps the picks unsent", async () => {
+    it("goes back to the picks on Escape, and closes unsent on the next one", async () => {
       const onAction = await askAboutAlpha();
       await keyDownAsync(document.activeElement!, "Escape");
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(document.activeElement).toBe(dialog());
+      expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+      await keyDownAsync(dialog(), "Escape");
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(document.activeElement).toBe(trigger("1 selected"));
       expect(onAction).not.toHaveBeenCalled();
@@ -284,22 +390,26 @@ describe("a multi_static_select section accessory", () => {
       expect(onAction).not.toHaveBeenCalled();
     });
 
-    it("reaches a link in the question with Tab", async () => {
-      renderAccessory({
-        confirm: {
-          ...confirm,
-          text: { type: "mrkdwn", text: "Read <https://example.com|the plan> first." },
-        },
-      });
+    // extra/actions/multi-confirm-marks@marks-ask and @plain-asks.
+    it.each([
+      [
+        "mrkdwn",
+        "The _release_ :seedling: 🌱 for <@U0123456789> & Q&amp;A.\nRead https://example.com/plan & <https://example.com|the notes>.",
+        "The _release_ :seedling: :seedling: for <@U0123456789> &amp; Q&amp;A.\nRead <https://example.com/plan> &amp; <https://example.com|the notes>.",
+      ],
+      [
+        "plain_text",
+        "The *release* 🌱 &amp; https://example.com/plan",
+        "The *release* :seedling: &amp; https://example.com/plan",
+      ],
+    ])("shows its %s as Slack stores it, with nothing drawn", async (type, text, shown) => {
+      renderAccessory({ confirm: { ...confirm, text: { type, text } } });
       await act(async () => fireEvent.click(trigger()));
       await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
-      const link = within(question()).getByRole("link", { name: "the plan" });
-      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
-      yes.focus();
-      await keyDownAsync(yes, "Tab");
-      expect(document.activeElement).toBe(link);
-      await act(async () => fireEvent.keyDown(link, { key: "Tab", shiftKey: true }));
-      expect(document.activeElement).toBe(yes);
+      const description = document.getElementById(question().getAttribute("aria-describedby")!)!;
+      expect(description.textContent).toBe(shown);
+      expect(description.children).toHaveLength(0);
+      expect(description.dataset.text).toBe(text);
     });
 
     it("keeps Tab between the question's buttons", async () => {
@@ -879,6 +989,8 @@ describe("a multi_users_select section accessory's list", () => {
 
     it("Escape", async () => {
       const input = await arrive();
+      // An open list goes first.
+      if (screen.queryByRole("listbox")) await keyDownAsync(input, "Escape");
       await keyDownAsync(input, "Escape");
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(

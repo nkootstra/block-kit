@@ -337,16 +337,16 @@ with picks, but later on it opens some of the time, and we don't know what decid
 closes the list and clears what you typed; type again for the next pick.
 
 The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, and a click on it
-doesn't take it away again. The "x" on its chip does, and so does Backspace in the empty field: the first one closes
+doesn't take it away again. The "x" on its chip does. While the list is open, a click on that "x" only closes the list,
+as in Slack, and the next one removes the chip. Backspace in the empty field removes chips too: the first one closes
 the list and marks the last chip, and the second one removes it, as in an `input` block. Once the pointer leaves the list, the first row is grayed again. The list moves
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
 it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with
 every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).
-Escape, the close button and a click outside the dialog (once its list is closed) keep the picks
-without sending them, and the dialog opens with them next
-time; **Cancel** goes back to the picks the dialog opened with. With a `confirm`, **Confirm** asks
-[in the same dialog](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) first; Escape on that question also
-leaves the picks on the button, unsent, so it still reads "1 selected". Focus moves to the dialog itself
+Escape, the close button and a click outside the dialog keep the picks without sending them, and the
+dialog opens with them next time. While the list is open, Escape and a click outside close only the list; **Cancel** goes back to the picks the dialog opened with. With a `confirm`, **Confirm** asks
+[in the same dialog](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) first; Escape on that question
+goes back to the picks. Focus moves to the dialog itself
 rather than to its field, as it does in Slack, stays in the dialog until it closes, and returns to
 the button when it does. Removing a chip with Enter or Space on its "x" moves the focus to the field and
 leaves the list closed.
@@ -789,7 +789,7 @@ each option its position ("2 of 5"), as Slack's does. The name is the select's p
 | Backspace, ArrowLeft | A multi-select in an `input` block or in the selection dialog, with nothing typed | Closes the list and marks the last chip. ArrowLeft then marks the one before it, ArrowRight none                                                                                                                                        |
 | Backspace, Delete    | A marked chip                                                                     | Removes it and fires the action; in the selection dialog the action waits for Confirm. Backspace then marks the chip before it. Typing removes a marked chip too; what you type stays in the field                                      |
 | Enter, Space         | A focused chip's "x"                                                              | Removes the chip and fires the action. In a section accessory's dialog the action waits for Confirm, and the focus moves to the field                                                                                                   |
-| Escape               | A section-accessory multi-select's dialog                                         | Closes it, keeping the picks without sending them                                                                                                                                                                                       |
+| Escape               | A section-accessory multi-select's dialog                                         | Closes the open list first, then the dialog, keeping the picks without sending them                                                                                                                                                     |
 | Tab                  | A section-accessory multi-select's dialog                                         | Moves from the close button to the field, then Cancel and Confirm, and wraps back to the close button. With nothing picked yet, the field opens its list on the gray first row, and the next Tab picks that row                         |
 
 A screen reader hears which chip is marked and that one was removed. Slack says neither.

@@ -1011,6 +1011,7 @@
   "contexts/multi_static_select/accessory@pick+mobile": 0,
   "contexts/multi_static_select/accessory@pick+mobile+dark": 0,
   "contexts/multi_static_select/modal-input": 0,
+  "contexts/multi_static_select/modal-input@backspace-next": 0,
   "contexts/multi_static_select/modal-input@dark": 0,
   "contexts/multi_static_select/modal-input@escape-down": 0,
   "contexts/multi_static_select/modal-input@mark-pick": 0,

@@ -11,8 +11,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "../context";
-import { ConfirmActions, ConfirmText } from "../confirm/ConfirmDialog";
-import { shortcodeText, typedText } from "../emoji/EmojiText";
+import { ConfirmActions } from "../confirm/ConfirmDialog";
+import { shortcodeText, storedText, typedText } from "../emoji/EmojiText";
 import { CloseIcon } from "../icons";
 import { inertProp } from "../inertProp";
 import { TextKeepingEmoji } from "../Text";
@@ -36,15 +36,15 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * Slack's selection dialog, which a multi-select in a section accessory opens instead of an inline
  * menu, titled with the select's placeholder. The option list stays open while choosing, and each
  * pick reaches the accessory's button at once (`onChange`), as in the Slack client; nothing is sent
- * until Confirm. Escape, the close button and a click on the overlay keep the picks (`onClose`); Cancel goes back to what
+ * until Confirm. Escape and a click on the overlay close an open list first; then they, and the close button, close the dialog and keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
  * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
  * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
  * holds before its remove button.
  *
  * With a `confirm`, Slack asks in this same dialog, over the picks and under its grayed title
- * (`extra/actions/multi-confirm@side-asks`). The deny button has the focus then and goes back to the
- * picks (`@side-no`); Escape closes the dialog and keeps them unsent, as before the question.
+ * (`extra/actions/multi-confirm@side-asks`). The deny button has the focus then. It goes back to the
+ * picks, with the focus on the dialog (`@side-no`), and so does Escape.
  */
 export function SelectDialog({
   options,
@@ -119,6 +119,8 @@ export function SelectDialog({
     // Tab adds a pick and never takes one away.
     tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
     leaveGraysFirst: true,
+    // (`contexts/multi_static_select/accessory@dialog-escape-typed`)
+    keepQueryOnEscape: true,
     // A key that picks also closes the list and clears what's typed, as in Slack
     // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
@@ -167,11 +169,20 @@ export function SelectDialog({
   // Set while a removed chip hands the focus to the field, which then leaves its list closed.
   const handedFocus = useRef(false);
 
+  // Set by a press on a chip's button while the list is open. Slack's only closes the list then, and
+  // the chip stays (`contexts/multi_static_select/accessory@dialog-remove`).
+  const closesList = useRef(false);
+
   /**
    * Takes a chip away. Its button goes with it, and a focus left there would go to the page behind
    * the dialog, where Escape and Tab no longer reach the dialog.
    */
   function removeChip(option: PlainTextOption, e: MouseEvent<HTMLButtonElement>) {
+    const onlyCloses = closesList.current;
+    closesList.current = false;
+    if (e.detail !== 0 && onlyCloses) return;
+    // A chip's button is reached with Shift+Tab, which closes the list; a script's click may not.
+    combo.setOpen(false);
     if (e.currentTarget === document.activeElement) {
       // Enter and Space click with no pointer behind it (`detail` 0). After a press the focus goes to
       // the dialog, as when it opens: in the field, it would bring up a phone's keyboard.
@@ -193,7 +204,6 @@ export function SelectDialog({
   const questionId = useId();
   const questionTextId = useId();
   const denyRef = useRef<HTMLButtonElement>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
   // The question keeps its texts, and the select it was asked for, when an update puts another one
   // in its place meanwhile.
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
@@ -209,7 +219,7 @@ export function SelectDialog({
     if (asking) {
       // Scrolled into view, the button would pull the question up in its frame before it slides in.
       denyRef.current?.focus({ preventScroll: true });
-    } else if (asked.current) confirmRef.current?.focus();
+    } else if (asked.current) dialogRef.current?.focus();
     asked.current = !!asking;
   }, [asking]);
 
@@ -286,7 +296,12 @@ export function SelectDialog({
             if (e.key !== "Escape" || isComposing(e)) return;
             e.preventDefault();
             e.stopPropagation();
-            onClose();
+            // One layer at a time: the question (extra/actions/multi-confirm@side-asks), the list,
+            // which the field closes itself (contexts/multi_static_select/accessory@dialog-escape),
+            // then the dialog.
+            if (asking) setAsking(undefined);
+            else if (!combo.open) onClose();
+            else if (e.target !== combo.inputRef.current) combo.setOpen(false);
           }}
         >
           <div className="sbk-select-dialog__header" {...inertProp(!!asking)}>
@@ -318,6 +333,12 @@ export function SelectDialog({
                     type="button"
                     className="sbk-select__chip-remove"
                     aria-label={`Remove ${option.text.text}`}
+                    onMouseDown={(e) => {
+                      // The focus stays in the field, as in Slack (`@dialog-remove`).
+                      e.preventDefault();
+                      closesList.current = combo.open && e.button === 0;
+                      if (closesList.current) combo.setOpen(false);
+                    }}
                     onClick={(e) => removeChip(option, e)}
                   >
                     <CloseIcon />
@@ -343,7 +364,6 @@ export function SelectDialog({
                 onCompositionEnd={(e) => {
                   if (e.currentTarget.value) mark.removeMarked(true);
                 }}
-                onBlur={mark.clear}
                 // Slack's field opens its list when it takes the focus, on a gray first row that the
                 // next Tab picks (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
                 onPointerDown={() => {
@@ -356,6 +376,14 @@ export function SelectDialog({
                   // With picks, Slack's stays closed as you first tab in (28 December 2026; later on
                   // it opens some of the time). Open, the next Tab would add a pick.
                   if (byPress || draft.length === 0) combo.openAsClicked();
+                }}
+                // What Escape left in the field goes with the focus
+                // (`contexts/multi_static_select/accessory@dialog-escape-typed-tab`).
+                onBlur={(e) => {
+                  mark.clear();
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!combo.open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
                 placeholder=""
                 className="sbk-select-dialog__input"
@@ -423,7 +451,6 @@ export function SelectDialog({
               Cancel
             </button>
             <button
-              ref={confirmRef}
               type="button"
               className="sbk-modal__button sbk-modal__button--primary"
               onClick={() => {
@@ -466,9 +493,10 @@ export function SelectDialog({
                     // Not a Tab stop where it fits, but it keeps the focus when the window grows.
                     // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region
                     tabIndex={scrolls ? 0 : -1}
+                    dir="auto"
+                    data-text={asking.confirm.text?.text}
                   >
-                    {/* Unlike in its other confirm dialogs, Slack draws *bold* here. */}
-                    <ConfirmText confirm={asking.confirm} formatting />
+                    {storedText(asking.confirm.text)}
                   </div>
                   <ConfirmActions
                     confirm={asking.confirm}

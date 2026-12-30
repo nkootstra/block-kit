@@ -199,12 +199,18 @@
     },
     {
       "focus": {
-        "target": "field-1",
-        "role": "button",
+        "target": null,
+        "role": "combobox",
         "name": "Select conversations",
-        "where": "preview"
+        "where": "layer"
       },
-      "layers": [],
+      "layers": [
+        {
+          "kind": "dialog",
+          "role": "dialog",
+          "scrollTop": 0
+        }
+      ],
       "activeOption": null,
       "tooltip": null,
       "busy": false,

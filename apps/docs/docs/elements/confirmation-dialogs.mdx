@@ -61,7 +61,7 @@ changes.
     text: {
       type: "PlainTextElement | MrkdwnElement",
       description:
-        "The explanatory body text. Maximum length is 300 characters. In `mrkdwn`, links, mentions, dates and emoji are drawn, but `*bold*`, `_italic_`, `~strike~`, code and quotes stay as typed, as in Slack. A multi-select beside a section [does draw them](#in-a-multi-selects-selection-dialog).",
+        "The explanatory body text. Maximum length is 300 characters. In `mrkdwn`, links, mentions, dates and emoji are drawn, but `*bold*`, `_italic_`, `~strike~`, code and quotes stay as typed, as in Slack. A multi-select beside a section [draws none of these](#in-a-multi-selects-selection-dialog).",
       required: true,
     },
     confirm: {
@@ -235,8 +235,10 @@ the role WAI-ARIA gives a dialog that interrupts to ask for confirmation.
 A multi-select beside a section asks in its own [selection dialog](/elements/select-menus), as in Slack:
 after Confirm, the question covers the picks, under the grayed title. It starts on its deny button, which
 goes back to the picks. The second click of a double click on Confirm or on the deny button does
-nothing. Escape closes the dialog and keeps the picks, but sends nothing. In `mrkdwn`, `*bold*` and other
-formatting is drawn here, unlike in the other dialogs. A long question reaches above the dialog, as in
+nothing. Escape goes back to the picks too, and pressed again it closes the dialog and keeps them, but sends
+nothing. As in Slack, nothing in its `text` is
+drawn: `*bold*`, a link such as `<https://example.com|the plan>`, a mention and `:tada:` all show as they are
+written, so use plain words. A long question reaches above the dialog, as in
 Slack. In a window too small for it, its text scrolls between the title and the buttons.
 
 ## Related

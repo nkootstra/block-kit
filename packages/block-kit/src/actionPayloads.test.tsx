@@ -374,6 +374,7 @@ const OURS: Record<string, string> = {
   video: "a.sbk-video__frame",
   tooltip: ".sbk-tooltip",
   chip: ".sbk-select__chip",
+  remove: ".sbk-select__chip-remove",
   entity: ".sbk-rich-text__slug",
   date: ".sbk-mrkdwn__date",
   emoji: ".sbk-emoji",

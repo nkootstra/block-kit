@@ -524,18 +524,26 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   to leave the field without a pick. Picking with Enter or Tab closes the list and clears what you typed; the dialog stays
   open. Pressing Enter again then does nothing: type for the next option first.
 - After 0.13.1, a click or Enter on an option that is already picked leaves it picked, as in Slack. Remove a pick
-  with the "x" on its chip, or with Backspace.
+  with the "x" on its chip, or with Backspace. While the list is open, a click on that "x" only closes the list; the
+  next one removes the chip.
 - After 0.13.1, Backspace and ArrowLeft in the empty field mark a chip, and Backspace, Delete or typing removes the
   marked one, as in an `input` block. They did nothing there. An arrow key opens the closed list on the blue first row.
 - After 0.13.1, moving the mouse off the list grays its first row again, so Enter then picks that row.
 - A click on the page beside the dialog closes it, but only the list while that is open. The picks stay in the
   dialog and aren't sent, as with Escape.
+- After 0.13.1, Escape closes only the list while that is open, as Slack now does, and the next one closes the
+  dialog. It closed both at once: a test that leaves the dialog with Escape after a pick needs a second one.
 - After Confirm, its [`confirm`](/elements/confirmation-dialogs#in-a-multi-selects-selection-dialog) appears in that
   same dialog, as an `alertdialog` inside the `dialog` and no longer a `.sbk-confirm` element, with the focus on the
   deny button. The deny button goes back to the picks; Cancel closes the dialog and takes the new picks away.
-  Escape closes the dialog and keeps the picks on the button, without sending them.
+  Escape goes back to the picks too, and pressed again it closes the dialog and keeps them on the button, without
+  sending them. In 0.13.1 and before the first Escape closed the dialog.
 - In a real browser, a click in the first 0.3 seconds after that question appears or goes, or the second one of a
   double click, does nothing. Clicks from a script always count.
+- After 0.13.1, the text of that question shows as it is written, as Slack now does: `*bold*` keeps its asterisks, a
+  link its `<https://example.com|label>`, and an emoji its `:name:`. Write it without markup. A test that looks for
+  the bold text or the link finds the written text instead.
+- After 0.13.1, the dialog is 16px taller and has 28px of room at its sides, as Slack now draws it.
 - `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with nothing open and nothing picked.
 
 ### Date and time pickers
