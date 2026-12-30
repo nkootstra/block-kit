@@ -167,11 +167,20 @@ export function SelectDialog({
   // Set while a removed chip hands the focus to the field, which then leaves its list closed.
   const handedFocus = useRef(false);
 
+  // Set by a press on a chip's button while the list is open. Slack's only closes the list then, and
+  // the chip stays (`contexts/multi_static_select/accessory@dialog-remove`).
+  const closesList = useRef(false);
+
   /**
    * Takes a chip away. Its button goes with it, and a focus left there would go to the page behind
    * the dialog, where Escape and Tab no longer reach the dialog.
    */
   function removeChip(option: PlainTextOption, e: MouseEvent<HTMLButtonElement>) {
+    const onlyCloses = closesList.current;
+    closesList.current = false;
+    if (e.detail !== 0 && onlyCloses) return;
+    // A chip's button is reached with Shift+Tab, which closes the list; a script's click may not.
+    combo.setOpen(false);
     if (e.currentTarget === document.activeElement) {
       // Enter and Space click with no pointer behind it (`detail` 0). After a press the focus goes to
       // the dialog, as when it opens: in the field, it would bring up a phone's keyboard.
@@ -318,6 +327,12 @@ export function SelectDialog({
                     type="button"
                     className="sbk-select__chip-remove"
                     aria-label={`Remove ${option.text.text}`}
+                    onMouseDown={(e) => {
+                      // The focus stays in the field, as in Slack (`@dialog-remove`).
+                      e.preventDefault();
+                      closesList.current = combo.open && e.button === 0;
+                      if (closesList.current) combo.setOpen(false);
+                    }}
                     onClick={(e) => removeChip(option, e)}
                   >
                     <CloseIcon />

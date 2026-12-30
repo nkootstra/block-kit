@@ -160,6 +160,49 @@ describe("a multi_static_select section accessory", () => {
     expect(within(dialog()).queryByRole("button", { name: "Remove Bravo" })).toBeNull();
   });
 
+  /** A press of the mouse, as the browser does it: the focus moves unless the press is prevented. */
+  async function press(button: HTMLElement) {
+    await act(async () => {
+      if (fireEvent.mouseDown(button)) button.focus();
+      fireEvent.mouseUp(button);
+      fireEvent.click(button, { detail: 1 });
+    });
+  }
+
+  // contexts/multi_static_select/accessory@dialog-remove.
+  it("only closes the open list on a press on a chip's button, and removes the chip on the next", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Alpha", "Bravo");
+    const field = within(dialog()).getByRole("combobox");
+    await act(async () => field.focus());
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await press(remove);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(within(dialog()).getByRole("button", { name: "Remove Alpha" })).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+
+    await press(remove);
+    expect(within(dialog()).queryByRole("button", { name: "Remove Alpha" })).toBeNull();
+    expect(within(dialog()).getByRole("button", { name: "Remove Bravo" })).toBeTruthy();
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await keyDownAsync(field, "ArrowDown");
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it("removes a chip with a key while the list is open, and closes the list", async () => {
+    renderAccessory();
+    fireEvent.click(trigger());
+    await pick("Alpha");
+    const remove = within(dialog()).getByRole("button", { name: "Remove Alpha" });
+    await act(async () => remove.focus());
+    await act(async () => void fireEvent.click(remove, { detail: 0 }));
+    expect(within(dialog()).queryByRole("button", { name: "Remove Alpha" })).toBeNull();
+    expect(document.activeElement).toBe(within(dialog()).getByRole("combobox"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
   it("keeps the focus in the dialog when a press removes a chip", async () => {
     renderAccessory({ initial_options: [option("Alpha", "a")] });
     fireEvent.click(trigger("1 selected"));

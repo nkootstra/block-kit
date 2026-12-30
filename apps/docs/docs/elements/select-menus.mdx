@@ -336,7 +336,8 @@ with picks, but later on it opens some of the time, and we don't know what decid
 closes the list and clears what you typed; type again for the next pick.
 
 The list stays open while you pick with the pointer: a picked option stays in it with Slack's tick, and a click on it
-doesn't take it away again. The "x" on its chip does, and so does Backspace in the empty field: the first one closes
+doesn't take it away again. The "x" on its chip does. While the list is open, a click on that "x" only closes the list,
+as in Slack, and the next one removes the chip. Backspace in the empty field removes chips too: the first one closes
 the list and marks the last chip, and the second one removes it, as in an `input` block. Once the pointer leaves the list, the first row is grayed again. The list moves
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
 it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with

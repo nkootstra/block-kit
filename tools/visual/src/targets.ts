@@ -73,6 +73,7 @@ export const KINDS = [
   "video",
   "tooltip",
   "chip",
+  "remove",
   "entity",
   "date",
   "emoji",
@@ -168,6 +169,8 @@ export const SLACK: Record<Kind, string> = {
   tooltip: '[role="tooltip"], .c-tooltip',
   // A multi-select's chosen option, as a token in the field.
   chip: ".c-token",
+  // Its "x" has no role or name. Counted on the whole page, for the selection dialog's chips.
+  remove: '.c-token [data-qa="token_remove_icon"]',
   // A rich text entity drawn as a pill: a file, canvas, list record, message, work object or
   // workflow. (An attachment mention and a citation are links; a canvas user mention a mention.)
   entity: ".p-rich_text_slug",
@@ -228,6 +231,7 @@ export const OURS: Record<Kind, string> = {
   video: "a.sbk-video__frame",
   tooltip: ".sbk-tooltip",
   chip: ".sbk-select__chip",
+  remove: ".sbk-select__chip-remove",
   entity: ".sbk-rich-text__slug",
   date: ".sbk-mrkdwn__date",
   emoji: ".sbk-emoji",
@@ -242,6 +246,7 @@ export const LAYER_KINDS: readonly Kind[] = [
   "deny",
   "close",
   "tooltip",
+  "remove",
 ];
 
 /** Kinds whose Slack selector no reference has confirmed yet. */
@@ -251,10 +256,11 @@ export const UNVERIFIED: readonly Kind[] = ["more", "action", "tooltip"];
  * Kinds that take no keyboard focus themselves in Block Kit Builder's preview: the message header's
  * app name and time are plain spans there (the Slack client makes them a button and a link), and a
  * card is a container whose first focusable part is one of its buttons (ours is the same), and a
- * data table's cell is a box whose only control, its expand button, Slack adds once it's hovered. A
+ * data table's cell is a box whose only control, its expand button, Slack adds once it's hovered. The
+ * "x" of a chip is a plain span (ours is a button). A
  * `focus-<kind>-<n>` capture of one can't hold, so the capture plan doesn't ask for it.
  */
-export const UNFOCUSABLE: readonly Kind[] = ["sender", "time", "card", "cell"];
+export const UNFOCUSABLE: readonly Kind[] = ["sender", "time", "card", "cell", "remove"];
 
 /** Where a kind's controls are counted on our side: the message, or the whole page. */
 export const ourRoot = (kind: Kind): string | null =>
