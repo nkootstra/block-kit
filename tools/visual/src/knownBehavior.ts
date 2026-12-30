@@ -334,20 +334,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "Escape in Slack's selection dialog closes only its list, or its question; ours closes the dialog too.",
-    in: /@dialog-find-user|accessory@(dialog-chosen|dialog-press-picked|open-(focus|hover|pick))|multi-confirm(-long|-marks)?@(side-asks|marks-ask|plain-asks)/,
-    line: /after step \d+ \((key Escape|wait 300)\): (focus\.\w+: Slack .*|layers: Slack \["dialog dialog"\], ours \[\]$)/,
-    until: "the pull request of fix/selection-dialog-escape-list",
-  },
-  {
-    reason:
-      "After a no in the selection dialog, Slack focuses the dialog and ours its Confirm button.",
-    in: /multi-confirm@side-no/,
-    line: /focus\.(target: Slack null, ours "confirm-1"|role: Slack "dialog", ours "button"|name: Slack "Pick stages", ours "Confirm")$/,
-    until: "the pull request of fix/selection-dialog-escape-list",
-  },
-  {
-    reason:
       "Escape in a select's confirm dialog leaves nothing focused in Slack; ours gives the focus back to the field, as both do for a checkbox.",
     in: /(select|input)-confirm@pick-asks/,
     line: /\(key Escape\): focus\.\w+: Slack missing, ours /,

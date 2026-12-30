@@ -102,9 +102,9 @@ export function useCombobox({
    */
   holdFirstArrow?: boolean;
   /**
-   * Whether a list opened without a click or typing starts on the typed highlight, as in Slack's
-   * selection dialog. Its selects open on a keyboard-highlighted row instead, except a single one that
-   * still holds typed text.
+   * Whether a list opened without a click or typing starts on the typed highlight. Slack's selects and
+   * its selection dialog open on a keyboard-highlighted row instead, except a single one that still
+   * holds typed text.
    */
   keyOpenTyped?: boolean;
   /**
