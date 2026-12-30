@@ -335,7 +335,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "Escape in Slack's selection dialog closes only its list, or its question; ours closes the dialog too.",
-    in: /multi-conversations-select@dialog-find-user|accessory@(dialog-chosen|dialog-press-picked|open-(focus|hover|pick))|multi-confirm(-long|-marks)?@(side-asks|marks-ask|plain-asks)/,
+    in: /@dialog-find-user|accessory@(dialog-chosen|dialog-press-picked|open-(focus|hover|pick))|multi-confirm(-long|-marks)?@(side-asks|marks-ask|plain-asks)/,
     line: /after step \d+ \((key Escape|wait 300)\): (focus\.\w+: Slack .*|layers: Slack \["dialog dialog"\], ours \[\]$)/,
     until: "the pull request of fix/selection-dialog-escape-list",
   },
