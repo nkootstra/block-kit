@@ -44,19 +44,13 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       'The "x" on a chip in Slack\'s selection dialog only answers the pointer; ours is a button the keyboard reaches.',
     in: /multi_static_select\/accessory@dialog-chip-tab/,
-    line: /after step [78] .*: focus\.name: Slack "Close", ours "Remove Option 1"$/,
+    line: /after step [78] .*: focus\.(name: Slack "Close", ours "Remove Option 1"|target: Slack null, ours "remove-1")$/,
   },
   {
     reason:
       "Tabbing back into the field of Slack's selection dialog selects all of it, so one Backspace removes every pick. Ours marks the last one, as on the first visit: nobody loses all their picks to one key.",
     in: /multi_static_select\/accessory@dialog-mark-leave/,
     line: /after step (2[3-9]|30) .*: (field-1\.value|focus\.name): Slack "Select items", ours "[12] selected"$/,
-  },
-  {
-    reason:
-      "With the list of its selection dialog open, Slack's Escape closed only the list on 29 December 2026, and the dialog too on 25 December, as ours does.",
-    in: /multi_static_select\/accessory@dialog-mark-type/,
-    line: /after step 2[123] .*: (focus\.\w+: Slack ("layer"|null|"combobox"|"Select items"), ours "(preview|field-1|button|1 selected)"|layers: Slack \["dialog dialog"\], ours \[\])$/,
   },
   // How the two sides are observed.
   {
@@ -370,8 +364,14 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The recording has no kind for the deny button of the question in a multi-select's selection dialog; its role and name are the same as ours.",
-    in: /multi-confirm(-long)?@side-(asks|no|yes)/,
-    line: /after step (9|10|11) .*: focus\.target: Slack null, ours "deny-2"$/,
+    in: /multi-confirm(-long|-marks|-ampersands)?@(side-(asks|no|yes)|marks-ask|plain-asks)/,
+    line: /after step \d+ .*: focus\.target: Slack null, ours "deny-2"$/,
+  },
+  {
+    reason:
+      "While a multi-select's selection dialog asks its question, Slack's dialog has the role presentation; ours stays the dialog that holds the alertdialog.",
+    in: /multi-confirm(-long|-marks|-ampersands)?@(side-(asks|no|yes)|marks-ask|plain-asks)/,
+    line: /layers: Slack \["dialog alertdialog"\], ours \["dialog dialog"\]$/,
   },
   {
     reason:

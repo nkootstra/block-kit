@@ -15,20 +15,14 @@ export interface ConfirmDialogProps {
   onDeny: () => void;
 }
 
-/** The text of a `confirm`. `formatting` draws *bold* and the like instead of leaving it as typed. */
-export function ConfirmText({
-  confirm,
-  formatting,
-}: {
-  confirm: ConfirmationDialog;
-  formatting: boolean;
-}) {
+/** The text of a `confirm`. Slack leaves *bold* and the like as typed (extra/actions/button-confirm@confirm). */
+function ConfirmText({ confirm }: { confirm: ConfirmationDialog }) {
   return confirm.text?.type === "mrkdwn" ? (
     <MrkdwnSpan
       text={confirm.text.text}
       verbatim={confirm.text.verbatim}
       dir="auto"
-      formatting={formatting}
+      formatting={false}
     />
   ) : (
     <Text text={confirm.text} />
@@ -140,8 +134,7 @@ export function ConfirmDialog({ confirm, onConfirm, onDeny }: ConfirmDialogProps
           </button>
         </div>
         <div id={textId} className="sbk-confirm__text">
-          {/* Slack leaves *bold* and the like as typed here (extra/actions/button-confirm@confirm). */}
-          <ConfirmText confirm={confirm} formatting={false} />
+          <ConfirmText confirm={confirm} />
         </div>
         <ConfirmActions confirm={confirm} onConfirm={onConfirm} onDeny={onDeny} />
       </div>

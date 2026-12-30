@@ -1,0 +1,27 @@
+{
+  "": {
+    "payload": "b316ce18e6a46243a0b39edb4700194f2f1f7f06808887a4af49013d4e35299a",
+    "reference": "b2e328d6c8b4af9a8145725081d86ad4143db8ead43defdf765a179187625915",
+    "captured": "2026-12-29"
+  },
+  "@dark": {
+    "payload": "b316ce18e6a46243a0b39edb4700194f2f1f7f06808887a4af49013d4e35299a",
+    "reference": "274653022d655cae2247f6a9344a0a1f76782d2f6227eb77afcef6c0f030f8bc",
+    "captured": "2026-12-29"
+  },
+  "@marks-ask": {
+    "payload": "b316ce18e6a46243a0b39edb4700194f2f1f7f06808887a4af49013d4e35299a",
+    "reference": "a4bd8dc90a70a21b126e5935126d9476040ff65d0eeef8f5f332b8910a2bcd3c",
+    "captured": "2026-12-29"
+  },
+  "@marks-ask+dark": {
+    "payload": "b316ce18e6a46243a0b39edb4700194f2f1f7f06808887a4af49013d4e35299a",
+    "reference": "85a8f5d60fe658feb6bd9497b55d03c74c09e336ae42f0286b0aa5acc10c55a2",
+    "captured": "2026-12-29"
+  },
+  "@plain-asks": {
+    "payload": "b316ce18e6a46243a0b39edb4700194f2f1f7f06808887a4af49013d4e35299a",
+    "reference": "42a77890caffb2efdd4e688588d8701a85c3a6e7e7d87b7c13fd0fa539d5db1d",
+    "captured": "2026-12-29"
+  }
+}

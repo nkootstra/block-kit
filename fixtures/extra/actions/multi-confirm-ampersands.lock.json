@@ -1,0 +1,17 @@
+{
+  "": {
+    "payload": "4869e47a23371ab6c839fd60ac9818f465bfbbc4cfcf573708ac1203ec50d29e",
+    "reference": "f4a78b08985102e14b11720426fb21822971ac353191830d2b4be389404838ed",
+    "captured": "2026-12-30"
+  },
+  "@marks-ask": {
+    "payload": "4869e47a23371ab6c839fd60ac9818f465bfbbc4cfcf573708ac1203ec50d29e",
+    "reference": "926d7d8034d3824470630c17cf311cf0539af597eb2a2fb1f9926f9499d199f4",
+    "captured": "2026-12-30"
+  },
+  "@plain-asks": {
+    "payload": "4869e47a23371ab6c839fd60ac9818f465bfbbc4cfcf573708ac1203ec50d29e",
+    "reference": "48b618e8cce13ce1e50aabe4b21b7942195105b1df000b5d0608b04b6b28f9f3",
+    "captured": "2026-12-30"
+  }
+}

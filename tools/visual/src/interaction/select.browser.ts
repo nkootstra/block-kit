@@ -284,10 +284,10 @@ inEachEngine((engine, harness) => {
       expect(focused).toEqual(["4px", "rgba(0, 0, 0, 0)"]);
     });
 
-    // Captured in Block Kit Builder (`catalog/section/multi-static-select@dialog`): a 520 x 208
-    // dialog with a 68px header, the field 14px below it (468 x 36, 8px corners), and a 76px
+    // Captured in Block Kit Builder (`catalog/section/multi-static-select@dialog`): a 520 x 224
+    // dialog with a 76px header, the field 14px below it (464 x 36, 8px corners), and an 84px
     // footer of 36px modal buttons.
-    it("lays the selection dialog out at Slack's 520 x 208", async () => {
+    it("lays the selection dialog out at Slack's 520 x 224", async () => {
       const page = await harness.open({
         blocks: [
           {
@@ -329,10 +329,10 @@ inEachEngine((engine, harness) => {
         };
       });
       expect(geometry).toEqual({
-        dialog: [520, 208],
-        header: [0, 0, 520, 68],
-        close: [468, 16, 36, 36],
-        field: [24, 82, 468, 36],
+        dialog: [520, 224],
+        header: [0, 0, 520, 76],
+        close: [464, 20, 36, 36],
+        field: [28, 90, 464, 36],
         fieldRadius: "8px",
         buttons: [
           ["80px", 36, "15px", "8px"],
@@ -366,6 +366,79 @@ inEachEngine((engine, harness) => {
       expect(await page.locator('[role="option"]').count()).toBe(0);
       await page.keyboard.press("Escape");
       expect(await page.locator('[role="dialog"]').count()).toBe(0);
+    });
+
+    // contexts/multi_static_select/accessory@dialog-remove.
+    it("only closes the dialog's open list on a click on a chip's x, and removes the chip on the next", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const field = page.locator(".sbk-select-dialog__input");
+      const state = async () => ({
+        chips: await page.locator(".sbk-select-dialog__field .sbk-select__chip").allInnerTexts(),
+        lists: await page.locator('[role="listbox"]').count(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+      });
+      await field.click();
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 1, focused: true });
+
+      const remove = page.getByRole("button", { name: "Remove Alpha" });
+      await remove.click();
+      await page.locator('[role="listbox"]').waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 0, focused: true });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Bravo"], lists: 0, focused: true });
+    });
+
+    // The click leaves the focus in the field, so no blur drops the mark.
+    it.each([
+      ["another chip", "Alpha", ["Bravo", "Charlie"]],
+      ["the marked chip", "Charlie", ["Alpha", "Bravo"]],
+    ])("leaves no chip marked after a click on the x of %s", async (_, name, left) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const marked = page.locator(".sbk-select__chip--marked");
+      const chips = page.locator(".sbk-select-dialog__field .sbk-select__chip");
+      await page.locator(".sbk-select-dialog__input").click();
+      await page.keyboard.press("Backspace");
+      expect(await marked.allInnerTexts()).toEqual(["Charlie"]);
+      const remove = page.getByRole("button", { name: `Remove ${name}` });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await chips.allInnerTexts()).toEqual(left);
+      expect(await marked.count()).toBe(0);
+
+      // Picked again, it comes back without a mark.
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("option", { name }).click();
+      await remove.waitFor();
+      expect(await marked.count()).toBe(0);
     });
 
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
@@ -683,8 +756,8 @@ inEachEngine((engine, harness) => {
       });
     }
 
-    // contexts/multi_static_select/accessory@dialog-focus-tab-3(+dark): Slack's header keeps 6px
-    // between a 438px title and the close button, whose icon is in the secondary color, and a
+    // contexts/multi_static_select/accessory@dialog-focus-tab-3(+dark): Slack's header keeps 8px
+    // between a 428px title and the close button, whose icon is in the secondary color, and a
     // keyboard-focused Cancel shows the focus ring without its border.
     for (const [theme, icon] of [
       ["light", CONTENT_SEC],
@@ -711,7 +784,7 @@ inEachEngine((engine, harness) => {
         const title = (await page.locator(".sbk-select-dialog__title").boundingBox())!;
         const close = (await page.locator(".sbk-select-dialog__close").boundingBox())!;
         expect([Math.round(title.width), Math.round(close.x - title.x - title.width)]).toEqual([
-          438, 6,
+          428, 8,
         ]);
         expect((await style(page, ".sbk-select-dialog__close")).color).toBe(icon);
 
@@ -805,7 +878,7 @@ inEachEngine((engine, harness) => {
         overflow: "hidden",
         fieldHeight: 36,
         wraps: true,
-        dialogHeight: 208,
+        dialogHeight: 224,
       });
     });
 
@@ -869,11 +942,7 @@ inEachEngine((engine, harness) => {
       type Size = { width: number; height: number };
       const openDialog = async (
         reducedMotion: boolean,
-        {
-          long = false,
-          text,
-          ...options
-        }: { long?: boolean; text?: object; viewport?: Size; touch?: boolean } = {},
+        { long = false, ...options }: { long?: boolean; viewport?: Size; touch?: boolean } = {},
       ) => {
         const page = await harness.open(
           {
@@ -890,9 +959,9 @@ inEachEngine((engine, harness) => {
                     title: plain(
                       long ? "Change the stage of this? ".repeat(4).trim() : "Change it?",
                     ),
-                    text:
-                      text ??
-                      plain(long ? "People see this. ".repeat(18).trim() : "People will see this."),
+                    text: plain(
+                      long ? "People see this. ".repeat(18).trim() : "People will see this.",
+                    ),
                     confirm: plain("Yes, change it"),
                     deny: plain("Keep it"),
                   },
@@ -1031,7 +1100,7 @@ inEachEngine((engine, harness) => {
         await becomes(stop, "-1");
       });
 
-      it("keeps the focus on its text when the window grows, so that Escape still closes", async () => {
+      it("keeps the focus on its text when the window grows, so that Escape still works", async () => {
         const page = await openDialog(true, { long: true, viewport: { width: 320, height: 340 } });
         await page.click(CONFIRM);
         await settle(page);
@@ -1045,7 +1114,7 @@ inEachEngine((engine, harness) => {
         await settle(page);
         expect(await focused()).toBe(true);
         await page.keyboard.press("Escape");
-        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+        await becomes(() => isAsking(page), 0);
       });
 
       it("is answered a second after it appears by a click of a series that began before", async () => {
@@ -1059,22 +1128,6 @@ inEachEngine((engine, harness) => {
         await page.mouse.down({ clickCount: 2 });
         await page.mouse.up({ clickCount: 2 });
         await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
-      });
-
-      // The scrolling text clips what stands outside its box.
-      it("leaves room for the focus ring of a link at the edge of its text", async () => {
-        const page = await openDialog(true, {
-          text: { type: "mrkdwn", text: "<https://example.com|Read this> first." },
-        });
-        await page.click(CONFIRM);
-        await settle(page);
-        const room = await page.evaluate((question) => {
-          const text = document.querySelector(`${question}-text`)!.getBoundingClientRect();
-          const link = document.querySelector(`${question}-text a`)!.getBoundingClientRect();
-          return Math.min(link.left - text.left, link.top - text.top, text.bottom - link.bottom);
-        }, QUESTION);
-        // --sbk-focus-shadow reaches 5px out.
-        expect(room).toBeGreaterThanOrEqual(5);
       });
 
       it("counts both clicks of a double click that begins after it went", async () => {
@@ -1985,18 +2038,26 @@ inEachEngine((engine, harness) => {
             ? { blocks }
             : { view: { type: "modal", title: plain("Task"), blocks } },
         );
-        const list = page.locator(".sbk-select__menu");
+        const rows = page.locator('[role="option"]');
+        const active = () =>
+          rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
         await page.locator(".sbk-select__input").click();
-        const box = (await list.boundingBox())!;
-        await page.mouse.move(box.x + 40, box.y + 100);
+        await rows.nth(2).hover();
+        await becomes(active, 2);
         await page.mouse.wheel(0, 600);
-        await page.waitForFunction(
-          () => document.querySelector(".sbk-select__menu")!.scrollTop === 600,
-        );
-        await page.waitForFunction(() => {
-          const row = document.querySelector("[data-active]")?.textContent;
-          return row && row !== "Color 1 of the longest listEnter";
-        });
+        // WebKit scrolls smoothly, and can name the row under the mouse from before the end. So wait
+        // until the list and the highlight stand still, wherever that is.
+        const top = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
+        let now = { top: 0, active: 2 };
+        for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
+          await page.waitForTimeout(50);
+          const next = { top: await top(), active: await active() };
+          still =
+            next.top === now.top && next.active === now.active && next.active > 2 ? still + 1 : 0;
+          now = next;
+        }
+        expect(now.top).toBeGreaterThan(0);
+        expect(now.active).toBeGreaterThan(2);
         await page.mouse.down();
         await page.mouse.up();
         const chips = page.locator(".sbk-select__chip");
@@ -2548,7 +2609,7 @@ inEachEngine((engine, harness) => {
             remove: getComputedStyle(field.querySelector(".sbk-select__chip-remove")!).color,
           };
         });
-        expect(chip).toEqual({ left: 9, width: 430, remove: TEXT });
+        expect(chip).toEqual({ left: 9, width: 426, remove: TEXT });
       });
 
       it("tints a chip's remove button under the pointer in the dialog as in the field", async () => {

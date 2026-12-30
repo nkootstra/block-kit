@@ -598,6 +598,23 @@ describe("snapshot.js", () => {
       expect(dialog).toEqual({ width: 520, height: 164, text: "Are you sure?" });
     });
 
+    // While Slack's selection dialog asks its `confirm`, the question over it has the dialog role and
+    // the dialog has none (extra/actions/multi-confirm@side-asks, 29 December 2026).
+    it("freezes the whole selection dialog while it asks, not only its question", async () => {
+      await page.setContent(`<!doctype html><body style="margin:0;font:15px sans-serif">
+        <div class="p-bkb_preview__message" style="width:400px;height:60px"></div>
+        <div class="c-sk-modal_portal"><div class="ReactModal__Overlay" style="position:fixed;inset:0">
+          <div class="ReactModal__Content c-sk-modal" style="position:absolute;left:300px;top:200px;width:520px;height:228px;background:#fff">
+            <h1>Pick stages</h1>
+            <div role="alertdialog" class="c-modal_speed_bump" style="position:absolute;left:0;bottom:0;width:520px;height:146px">Change the stage?</div>
+          </div>
+        </div></div>
+      </body>`);
+      const html = await snapshot(page);
+      expect(metaOf(html).layers).toMatchObject([{ kind: "dialog", width: 520, height: 228 }]);
+      expect(html).toContain("Pick stages");
+    });
+
     // Measured on a chart's "View as table" in Block Kit Builder: a fullscreen Slack Kit modal in
     // its own portal (.c-sk-modal_portal), not a .ReactModalPortal, sized by the window.
     it("freezes a fullscreen modal, with the window it was sized by", async () => {

@@ -317,7 +317,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],
@@ -341,7 +341,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],

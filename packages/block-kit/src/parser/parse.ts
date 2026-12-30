@@ -380,6 +380,53 @@ function addressFinder(text: string, mark?: string): (i: number) => Address | un
 
 const noAddress = () => undefined;
 
+/** Text as Slack stores it: a `<`, a `>` and a `&` that doesn't start one of Slack's entities are escaped. */
+export function storeText(text: string): string {
+  return storeAmpersands(text).replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function storeAmpersands(text: string): string {
+  return text.replace(/&(?!(?:amp|lt|gt);)/g, "&amp;");
+}
+
+/**
+ * Mrkdwn as Slack stores it, for where it shows the source instead of drawing it: a bare address goes
+ * between `<` and `>`, a `<` or `>` that isn't markup is escaped, and so is a `&`, inside a link or an
+ * address too (extra/actions/multi-confirm-marks@marks-ask,
+ * extra/actions/multi-confirm-ampersands@marks-ask).
+ */
+export function storeMrkdwn(
+  text: string,
+  { verbatim }: Pick<ParseOptions, "verbatim"> = {},
+): string {
+  const nextIndex = indexFinder(text);
+  const addressAt = verbatim ? noAddress : addressFinder(text);
+  let stored = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i] as string;
+    const end = ch === "<" ? nextIndex(">", i + 1) : -1;
+    if (end !== -1 && parseAngle(text.slice(i + 1, end), {})) {
+      stored += text.slice(i, end + 1);
+      i = end + 1;
+      continue;
+    }
+    const address = addressAt(i);
+    if (address) {
+      const { typed, kind } = address;
+      if (followsEscapedBracket(text, i)) stored += typed;
+      else if (kind === "url") stored += `<${typed}>`;
+      else stored += `<${SCHEMES[kind]}${typed}|${typed}>`;
+      i += typed.length;
+      continue;
+    }
+    stored += ch === "<" || ch === ">" ? storeText(ch) : ch;
+    i++;
+  }
+  // The `&lt;` and `&gt;` written above are entities already, so this leaves them.
+  return storeAmpersands(stored);
+}
+
 /** Slack links no address right after an escaped `<` or `>` (extra/section/urls-in-code). */
 function followsEscapedBracket(text: string, i: number): boolean {
   return i >= 4 && (text.startsWith("&lt;", i - 4) || text.startsWith("&gt;", i - 4));
