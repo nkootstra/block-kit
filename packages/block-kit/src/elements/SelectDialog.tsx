@@ -36,15 +36,15 @@ const optionId = (option: PlainTextOption) => option.value ?? option.text.text;
  * Slack's selection dialog, which a multi-select in a section accessory opens instead of an inline
  * menu, titled with the select's placeholder. The option list stays open while choosing, and each
  * pick reaches the accessory's button at once (`onChange`), as in the Slack client; nothing is sent
- * until Confirm. Escape, the close button and a click on the overlay keep the picks (`onClose`); Cancel goes back to what
+ * until Confirm. Escape and a click on the overlay close an open list first; then they, and the close button, close the dialog and keep the picks (`onClose`); Cancel goes back to what
  * the dialog opened with (`onCancel`). Tab stays inside the dialog, and the field opens its list when it takes the focus. A users, conversations or channels select lists its `resolvers.directory` entries, and
  * `matches` says which of them the typed text finds. `addTyped` turns a typed id no entry matches
  * into a chip on Enter; while an entry matches, what's typed is a search and Enter adds nothing. `rowLabel` draws a person's or a channel's row, and `chipLabel` what a chip
  * holds before its remove button.
  *
  * With a `confirm`, Slack asks in this same dialog, over the picks and under its grayed title
- * (`extra/actions/multi-confirm@side-asks`). The deny button has the focus then and goes back to the
- * picks (`@side-no`); Escape closes the dialog and keeps them unsent, as before the question.
+ * (`extra/actions/multi-confirm@side-asks`). The deny button has the focus then. It goes back to the
+ * picks, with the focus on the dialog (`@side-no`), and so does Escape.
  */
 export function SelectDialog({
   options,
@@ -119,6 +119,8 @@ export function SelectDialog({
     // Tab adds a pick and never takes one away.
     tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
     leaveGraysFirst: true,
+    // (`contexts/multi_static_select/accessory@dialog-escape-typed`)
+    keepQueryOnEscape: true,
     // A key that picks also closes the list and clears what's typed, as in Slack
     // (`contexts/multi_users_select/accessory@dialog-pick-user`); a click leaves both.
     onChoose: (i) => {
@@ -202,7 +204,6 @@ export function SelectDialog({
   const questionId = useId();
   const questionTextId = useId();
   const denyRef = useRef<HTMLButtonElement>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
   // The question keeps its texts, and the select it was asked for, when an update puts another one
   // in its place meanwhile.
   const [asking, setAsking] = useState<{ confirm: ConfirmationDialog; send: () => void }>();
@@ -218,7 +219,7 @@ export function SelectDialog({
     if (asking) {
       // Scrolled into view, the button would pull the question up in its frame before it slides in.
       denyRef.current?.focus({ preventScroll: true });
-    } else if (asked.current) confirmRef.current?.focus();
+    } else if (asked.current) dialogRef.current?.focus();
     asked.current = !!asking;
   }, [asking]);
 
@@ -295,7 +296,12 @@ export function SelectDialog({
             if (e.key !== "Escape" || isComposing(e)) return;
             e.preventDefault();
             e.stopPropagation();
-            onClose();
+            // One layer at a time: the question (extra/actions/multi-confirm@side-asks), the list,
+            // which the field closes itself (contexts/multi_static_select/accessory@dialog-escape),
+            // then the dialog.
+            if (asking) setAsking(undefined);
+            else if (!combo.open) onClose();
+            else if (e.target !== combo.inputRef.current) combo.setOpen(false);
           }}
         >
           <div className="sbk-select-dialog__header" {...inertProp(!!asking)}>
@@ -358,7 +364,6 @@ export function SelectDialog({
                 onCompositionEnd={(e) => {
                   if (e.currentTarget.value) mark.removeMarked(true);
                 }}
-                onBlur={mark.clear}
                 // Slack's field opens its list when it takes the focus, on a gray first row that the
                 // next Tab picks (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
                 onPointerDown={() => {
@@ -371,6 +376,14 @@ export function SelectDialog({
                   // With picks, Slack's stays closed as you first tab in (28 December 2026; later on
                   // it opens some of the time). Open, the next Tab would add a pick.
                   if (byPress || draft.length === 0) combo.openAsClicked();
+                }}
+                // What Escape left in the field goes with the focus
+                // (`contexts/multi_static_select/accessory@dialog-escape-typed-tab`).
+                onBlur={(e) => {
+                  mark.clear();
+                  // Switching to another window leaves the field the document's active element.
+                  const input = e.currentTarget;
+                  if (!combo.open && input.ownerDocument.activeElement !== input) setQuery("");
                 }}
                 placeholder=""
                 className="sbk-select-dialog__input"
@@ -438,7 +451,6 @@ export function SelectDialog({
               Cancel
             </button>
             <button
-              ref={confirmRef}
               type="button"
               className="sbk-modal__button sbk-modal__button--primary"
               onClick={() => {

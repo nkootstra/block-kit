@@ -1100,7 +1100,7 @@ inEachEngine((engine, harness) => {
         await becomes(stop, "-1");
       });
 
-      it("keeps the focus on its text when the window grows, so that Escape still closes", async () => {
+      it("keeps the focus on its text when the window grows, so that Escape still works", async () => {
         const page = await openDialog(true, { long: true, viewport: { width: 320, height: 340 } });
         await page.click(CONFIRM);
         await settle(page);
@@ -1114,7 +1114,7 @@ inEachEngine((engine, harness) => {
         await settle(page);
         expect(await focused()).toBe(true);
         await page.keyboard.press("Escape");
-        await becomes(() => page.locator(".sbk-select-dialog").count(), 0);
+        await becomes(() => isAsking(page), 0);
       });
 
       it("is answered a second after it appears by a click of a series that began before", async () => {

@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2026-12-30-selection-dialog-escape-closes-list",
+    date: "2026-12-30",
+    area: "multi-selects",
+    kind: "behaviour",
+    title: "Escape closes only the open list in a selection dialog",
+    description:
+      "In a section accessory's selection dialog, Escape closes the open list or a `confirm` question first, and the dialog on the next press.",
+    before: "Escape closed the dialog at once",
+    after: "Escape closes the list or the question, then the dialog",
+    note: "Seen in Block Kit Builder on 29 December 2026.",
+    prs: [pr(1192)],
+  },
+  {
     id: "2026-12-30-selection-dialog-spacing",
     date: "2026-12-30",
     area: "multi-selects",

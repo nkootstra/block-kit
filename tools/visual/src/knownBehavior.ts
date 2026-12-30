@@ -52,12 +52,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     in: /multi_static_select\/accessory@dialog-mark-leave/,
     line: /after step (2[3-9]|30) .*: (field-1\.value|focus\.name): Slack "Select items", ours "[12] selected"$/,
   },
-  {
-    reason:
-      "With the list of its selection dialog open, Slack's Escape closed only the list on 29 December 2026, and the dialog too on 25 December, as ours does.",
-    in: /multi_static_select\/accessory@dialog-mark-type/,
-    line: /after step 2[123] .*: (focus\.\w+: Slack ("layer"|null|"combobox"|"Select items"), ours "(preview|field-1|button|1 selected)"|layers: Slack \["dialog dialog"\], ours \[\])$/,
-  },
   // How the two sides are observed.
   {
     reason: "Slack's side reads a space between two chips; the chips are drawn alike.",
@@ -378,20 +372,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
       "While a multi-select's selection dialog asks its question, Slack's dialog has the role presentation; ours stays the dialog that holds the alertdialog.",
     in: /multi-confirm(-long|-marks|-ampersands)?@(side-(asks|no|yes)|marks-ask|plain-asks)/,
     line: /layers: Slack \["dialog alertdialog"\], ours \["dialog dialog"\]$/,
-  },
-  {
-    reason:
-      "Escape in Slack's selection dialog closes only its list, or its question; ours closes the dialog too.",
-    in: /@dialog-find-user|accessory@(dialog-chosen|dialog-press-picked|open-(focus|hover|pick))|multi-confirm(-long|-marks|-ampersands)?@(side-asks|marks-ask|plain-asks)/,
-    line: /after step \d+ \((key Escape|wait 300)\): (focus\.\w+: Slack .*|layers: Slack \["dialog dialog"\], ours \[\]$)/,
-    until: "the pull request of fix/selection-dialog-escape-list",
-  },
-  {
-    reason:
-      "After a no in the selection dialog, Slack focuses the dialog and ours its Confirm button.",
-    in: /multi-confirm@side-no/,
-    line: /focus\.(target: Slack null, ours "confirm-1"|role: Slack "dialog", ours "button"|name: Slack "Pick stages", ours "Confirm")$/,
-    until: "the pull request of fix/selection-dialog-escape-list",
   },
   {
     reason:
