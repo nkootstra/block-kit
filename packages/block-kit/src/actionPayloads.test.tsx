@@ -641,6 +641,12 @@ const KNOWN_DIFFERENCES: Record<string, string[]> = {
   // Block Kit Builder leaves a link button's url out of the action, but Bolt's ButtonAction
   // declares `url?: string`, so real Slack may send it. Kept until a real app's payload settles it.
   "extra/payloads/buttons@click-url": ['actions.0.url: Slack missing, ours "https://example.com"'],
+  // In a modal Block Kit Builder sends nothing as the last chip goes, so its last payload is from the
+  // chip before. Ours sends the empty selection, as Slack does in a message and on App Home.
+  "extra/modal/multi-select-backspace@backspace-dispatch": [
+    'actions.0.selected_options.0: Slack {"text":{"type":"plain_text","text":"Color 1","emoji":true},"value":"color-1"}, ours missing',
+    'state.values.dispatched.dispatched.selected_options.0: Slack {"text":{"type":"plain_text","text":"Color 1","emoji":true},"value":"color-1"}, ours missing',
+  ],
 };
 
 /**
@@ -670,6 +676,20 @@ const KNOWN_UNSENT: Record<string, string> = {
   "extra/fidelity/multi-channels-select/empty@pick":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@add-remove":
+    "an input block without dispatch_action sends nothing",
+  "extra/home/multi-select-backspace@backspace":
+    "an input block without dispatch_action sends nothing",
+  "extra/modal/multi-select-backspace@backspace":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@backspace":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@backspace-tab":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@chip-click":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@delete":
+    "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@type-over":
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@clicked-tab":
     "an input block without dispatch_action sends nothing",

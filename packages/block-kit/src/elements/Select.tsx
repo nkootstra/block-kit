@@ -483,7 +483,18 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     typed: query,
     closeList: () => combo.setOpen(false),
     onMove: () => setRemoved(undefined),
-    remove: (id, byTyping) => void removeItem(id, byTyping),
+    remove(id, byTyping) {
+      void removeItem(id, byTyping);
+      if (!pickRestarts || element.confirm || byTyping) return;
+      // Where a pick leaves the list open, a key that takes a chip opens it again, but in a modal the
+      // last chip closes it (extra/{input,modal,home}/multi-select-backspace@backspace-dispatch). A
+      // character typed over the chip opens it by itself.
+      if (surface === "modal" && items.length === 1) combo.setOpen(false);
+      else {
+        combo.openAsClicked();
+        combo.restart();
+      }
+    },
   });
   // Ours: Slack's mark is only a color, and a chip goes without a word.
   const markedItem = items[mark.marked];

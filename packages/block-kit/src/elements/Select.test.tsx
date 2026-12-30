@@ -327,6 +327,10 @@ describe("<Select> multi-select picks", () => {
   }
   const chips = () =>
     screen.queryAllByRole("button", { name: /^Remove/ }).map((b) => b.getAttribute("aria-label"));
+  const withTwoPicks = {
+    ...long,
+    initial_options: [opt("a", "Alpha"), opt("b", "Bravo")],
+  } as unknown as SelectElement;
   /** The highlighted row, whose "Enter" key says it's the gray one; undefined without one. */
   const highlighted = () => document.querySelector("[data-active]")?.textContent;
 
@@ -355,6 +359,27 @@ describe("<Select> multi-select picks", () => {
       expect(onAction).toHaveBeenCalledTimes(1);
       await keyDownAsync(field, "ArrowDown");
       expect(highlighted()).toBe("Alpha");
+    });
+
+    // extra/{input,modal,home}/multi-select-backspace@backspace-dispatch, and @backspace in a message.
+    it.each(["Backspace", "Delete"])("opens the list again after %s takes a chip", async (key) => {
+      const { field, onAction } = renderOn(surface, { ...withTwoPicks, ...dispatches });
+      await keyDownAsync(field, "Backspace");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      await keyDownAsync(field, key);
+      expect(chips()).toEqual(["Remove Alpha"]);
+      expect(onAction).toHaveBeenCalledTimes(1);
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      expect(highlighted()).toBe("AlphaEnter");
+      expect(document.activeElement).toBe(field);
+    });
+
+    // The same recordings: a modal doesn't open the list of a field left empty.
+    it("does what Slack does with the list as Backspace takes the last chip", async () => {
+      const { field } = renderOn(surface, { ...withTwoPicks, ...dispatches });
+      for (let press = 0; press < 3; press++) await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual([]);
+      expect(!!screen.queryByRole("listbox")).toBe(surface !== "modal");
     });
 
     it("lists every option again after a pick from what's typed", async () => {
@@ -400,6 +425,15 @@ describe("<Select> multi-select picks", () => {
   });
 
   describe.each(["modal", "home"] as const)("on the surface %s", (surface) => {
+    // extra/{modal,home}/multi-select-backspace@backspace.
+    it("leaves the list closed after Backspace takes a chip", async () => {
+      const { field } = renderOn(surface, withTwoPicks);
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual(["Remove Alpha"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
     it.each(["Enter", "Tab"])("closes the list after a pick with %s", async (key) => {
       const { field, onAction } = renderOn(surface);
       expect(await keyDownAsync(field, key)).toBe(false);

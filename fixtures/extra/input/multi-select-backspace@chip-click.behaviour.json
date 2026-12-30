@@ -1,0 +1,317 @@
+{
+  "steps": [
+    {
+      "click": "chip-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": {
+        "type": "block_actions",
+        "user": {
+          "id": "U00000000",
+          "username": "user",
+          "name": "user",
+          "team_id": "T00000000"
+        },
+        "api_app_id": "<api_app_id>",
+        "token": "<token>",
+        "container": {
+          "type": "message",
+          "text": "The contents of the original message where the action originated"
+        },
+        "trigger_id": "<trigger_id>",
+        "team": {
+          "id": "T00000000",
+          "domain": "workspace"
+        },
+        "enterprise": null,
+        "is_enterprise_install": false,
+        "state": {
+          "values": {
+            "plain": {
+              "plain": {
+                "type": "multi_static_select",
+                "selected_options": [
+                  {
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Color 2",
+                      "emoji": true
+                    },
+                    "value": "color-2"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "response_url": "<response_url>",
+        "actions": [
+          {
+            "type": "multi_static_select",
+            "block_id": "plain",
+            "action_id": "plain",
+            "selected_options": [
+              {
+                "text": {
+                  "type": "plain_text",
+                  "text": "Color 2",
+                  "emoji": true
+                },
+                "value": "color-2"
+              }
+            ],
+            "initial_options": [
+              {
+                "text": {
+                  "type": "plain_text",
+                  "text": "Color 1",
+                  "emoji": true
+                },
+                "value": "color-1"
+              },
+              {
+                "text": {
+                  "type": "plain_text",
+                  "text": "Color 2",
+                  "emoji": true
+                },
+                "value": "color-2"
+              }
+            ],
+            "placeholder": {
+              "type": "plain_text",
+              "text": "Select colors",
+              "emoji": true
+            },
+            "action_ts": "<action_ts>"
+          }
+        ]
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "false"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}
