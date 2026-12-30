@@ -6,13 +6,13 @@
   },
   "@confirm": {
     "payload": "f1c2ad29212e8ccb47d329e6243a1e085a3240661693c41522cfe271c102fca6",
-    "reference": "c978010e148da32b8d05e40bc78f8c8deef91a420c592b041d06951c3e93c84c",
-    "captured": "2026-12-23"
+    "reference": "0ad1cfccff652d56dc6fbaa12e7def23991001f9b5402b62d0d3f7cf972a408c",
+    "captured": "2026-12-30"
   },
   "@confirm+dark": {
     "payload": "f1c2ad29212e8ccb47d329e6243a1e085a3240661693c41522cfe271c102fca6",
-    "reference": "5190c68daba9c97838fc7256221f07d3f588a16e20764cbc832eb022c0a9c1c1",
-    "captured": "2026-12-23"
+    "reference": "9fec3f88493f73b064db007cc4e3dbedb4836e9308f2cd0055715ee88dd80a1d",
+    "captured": "2026-12-30"
   },
   "@dark": {
     "payload": "f1c2ad29212e8ccb47d329e6243a1e085a3240661693c41522cfe271c102fca6",

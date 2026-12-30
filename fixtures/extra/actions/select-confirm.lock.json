@@ -6,8 +6,8 @@
   },
   "@check-asks": {
     "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
-    "reference": "d0e445a9cba4634e42ab35affd27ce8c053490dc29831fe3fbc679a3b8f638f5",
-    "captured": "2026-12-24"
+    "reference": "e90e6634de1c999f56e73b831a878798c32e45acaa67ffd24675bbbf2e86edd5",
+    "captured": "2026-12-30"
   },
   "@dark": {
     "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
@@ -36,12 +36,12 @@
   },
   "@pick-asks": {
     "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
-    "reference": "c9fd4b8c857731cfa2b6e19e8756c2f7fbdfa562323b876fca4841cb7b4dc730",
-    "captured": "2026-12-24"
+    "reference": "a56de0c99eb2b7246d80ea5c6bf892a51305311e36e99f104ad072e652357258",
+    "captured": "2026-12-30"
   },
   "@pick-asks+dark": {
     "payload": "d6b118580419d5d478194b1e974d8763bc77f9e00dfe0449d624ec08f44bcb68",
-    "reference": "5275b4e99166d40bf9e4afcc897fb67e692c90bab27407b32e95a991cd927165",
-    "captured": "2026-12-24"
+    "reference": "29c522492cd2cbc5a6631640da3a959b93a02d5d5a0cf1e6d6d1adcc2dc7fd31",
+    "captured": "2026-12-30"
   }
 }
