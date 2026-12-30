@@ -377,7 +377,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       "Slack's field reads as its chips with spaces between them and with what's typed; ours has no spaces and leaves the typed text out.",
     in: /multi-select-backspace@/,
-    line: /field-\d\.value: Slack "Color (1 Color 2|2 Color 1|[12] 4)", ours "Color (1Color 2|2Color 1|[12])"$/,
+    line: /field-\d\.value: Slack "Color (1 Color 2( 4)?|2 Color 1|[12] 4)", ours "Color (1Color 2|2Color 1|[12])"$/,
   },
   {
     reason:

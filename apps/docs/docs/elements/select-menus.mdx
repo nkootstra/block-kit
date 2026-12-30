@@ -286,11 +286,13 @@ does. A name too long for the field is cut off with an ellipsis, so its "x" stay
 chip with its "x" fires the action with the remaining `selected_options`, after its `confirm` if it has
 one. So does a second Backspace in the empty field, which removes the last chip; as in Slack, the first
 only closes the list and marks that chip in blue. As the chip goes, the list opens again in a message and
-in a block with `dispatch_action`; in a modal not after the last chip. Removing the last chip sends an empty
-`selected_options`, so your app hears that nothing is selected. A click on a chip marks that one, for
-Backspace, Delete or a typed character to remove; while the list is open, it only closes the list and
-clears what you typed. The
-[keys](#keyboard) below say how to mark one without the mouse:
+in a block with `dispatch_action`; in a modal not after the last chip. Its first row is gray, and Enter or Tab
+picks it: to move on after removing a chip, press Escape first. Removing the last chip sends an empty
+`selected_options`, so your app hears that nothing is selected.
+
+A click on a chip marks that one, for Backspace, Delete or a typed character to remove. While the list is open,
+it only closes the list and clears what you typed. The [keys](#keyboard) below say how to mark one without the
+mouse:
 
 <Preview
   payload={{
