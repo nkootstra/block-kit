@@ -376,14 +376,8 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "Slack's field reads as its chips with spaces between them and with what's typed; ours has no spaces and leaves the typed text out.",
-    in: /multi-select-backspace@(?!chip-click)/,
-    line: /field-\d\.value: Slack "Color (1 Color 2|2 Color 1|1 4)", ours "Color (1Color 2|2Color 1|1)"$/,
-  },
-  {
-    reason:
-      "A click on a chip marks it in Slack and leaves the list closed, so Backspace takes that chip; ours opens the list, and Backspace starts at the last chip.",
-    in: /multi-select-backspace@chip-click/,
-    line: /(layers|field-\d\.(expanded|value)|option-\d\.selected): Slack /,
+    in: /multi-select-backspace@/,
+    line: /field-\d\.value: Slack "Color (1 Color 2|2 Color 1|[12] 4)", ours "Color (1Color 2|2Color 1|[12])"$/,
   },
   {
     reason:

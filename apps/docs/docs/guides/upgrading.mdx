@@ -504,6 +504,9 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   as in Slack, so a third one removes that at once. A test that pressed twice for each chip now removes too many.
   In a message and in a block with `dispatch_action` the list opens again as the chip goes, so Enter then picks its
   first row and Escape closes it. In a modal it closes with the last chip.
+- **A click on a chip:** after 0.13.1, marks that chip, so Backspace, Delete or typing removes it, and leaves the list
+  closed. It opened the list. While the list is open, the click only closes it. The selection dialog of a
+  multi-select beside a section does the same.
   The mark stays through ArrowDown, Escape and a pick, so a Backspace after those removes the chip too; a pick that
   a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the
   marked one.

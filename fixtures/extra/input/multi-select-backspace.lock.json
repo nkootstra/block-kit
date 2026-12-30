@@ -8,5 +8,10 @@
     "payload": "68b29b1cb3385b5aef99fbd0e36646fc691db8854395f8c54eeab1fdc53eaddf",
     "reference": "c7616a1ecbefe67d1fa38e09c63f41f92fb0feab0196f65277131fdb210ddc4b",
     "captured": "2026-12-29"
+  },
+  "@chip-clicked": {
+    "payload": "68b29b1cb3385b5aef99fbd0e36646fc691db8854395f8c54eeab1fdc53eaddf",
+    "reference": "ee07acda6dd77a97329b0b5ecb75e4fe184281884830dc499cd258191b2b3235",
+    "captured": "2026-12-30"
   }
 }

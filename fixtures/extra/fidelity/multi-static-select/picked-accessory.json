@@ -1,0 +1,72 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Pick the colors for the chart"
+      },
+      "accessory": {
+        "type": "multi_static_select",
+        "action_id": "colors",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3"
+            },
+            "value": "color-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 4"
+            },
+            "value": "color-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 5"
+            },
+            "value": "color-5"
+          }
+        ],
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          }
+        ]
+      }
+    }
+  ]
+}

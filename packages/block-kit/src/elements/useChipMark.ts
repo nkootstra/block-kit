@@ -11,7 +11,8 @@ import { isShortcut } from "./isShortcut";
  * (@mark-moves). Backspace, Delete or a typed character takes the marked chip, as it would a
  * selection (@backspace-yes, @mark-delete, @mark-typed). Backspace then marks the one before it, so
  * the next press takes that (contexts/multi_static_select/modal-input@backspaces), if there is one
- * (@mark-pick there).
+ * (@mark-pick there). A click on a chip marks that one while the list is
+ * closed (extra/input/multi-select-backspace@chip-click).
  */
 export function useChipMark({
   ids,
@@ -64,7 +65,19 @@ export function useChipMark({
     return true;
   }
 
-  return { marked, clear, removeMarked, onKey };
+  /**
+   * Marks the chip a press landed on, and says whether it did. Not on its "x", which takes the chip at
+   * once, and not with text in the field, whose keys are the text's own.
+   */
+  function onPress(target: Element): boolean {
+    const chip = target.closest(".sbk-select__chip");
+    if (typed !== "" || !chip || target.closest(".sbk-select__chip-remove")) return false;
+    onMove();
+    setMarkedId(ids[[...chip.parentElement!.querySelectorAll(".sbk-select__chip")].indexOf(chip)]);
+    return true;
+  }
+
+  return { marked, clear, removeMarked, onKey, onPress };
 }
 
 /** What a screen reader hears of the chip that went and the one that is marked. */

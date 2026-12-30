@@ -274,12 +274,19 @@ function findNamed([selector, name]: readonly [string, string | null]): Element 
 export async function locate(page: Page, spec: TargetSpec) {
   if (typeof spec === "string") {
     const target = parseTarget(spec)!;
-    const handle = await page.evaluateHandle(findTarget, [
-      OURS[target.kind],
-      target.index,
-      ourRoot(target.kind),
-    ] as [string, number, string | null]);
-    const el = handle.asElement();
+    const find = async (index: number, root: string | null) =>
+      (
+        await page.evaluateHandle(findTarget, [OURS[target.kind], index, root] as [
+          string,
+          number,
+          string | null,
+        ])
+      ).asElement();
+    const root = ourRoot(target.kind);
+    let el = await find(target.index, root);
+    // A section accessory's multi-select shows its chips only in its selection dialog.
+    if (!el && target.kind === "chip" && !(await find(1, root)))
+      el = await find(target.index, null);
     if (!el) throw new Error(`our rendering has no ${spec}`);
     return el;
   }
