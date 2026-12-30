@@ -1,0 +1,119 @@
+{
+  "blocks": [
+    {
+      "type": "section",
+      "block_id": "marks",
+      "text": {
+        "type": "plain_text",
+        "text": "Marks"
+      },
+      "accessory": {
+        "type": "multi_static_select",
+        "action_id": "marks",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick marked stages"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "mrkdwn",
+            "text": "Costs & time: <https://example.com/?a=1&b=2>, <https://example.com/?c=3&d=4|plans & costs>, https://example.com/?e=5&f=6, example.com/?g=7&h=8 and ada@example.com."
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    },
+    {
+      "type": "section",
+      "block_id": "plain",
+      "text": {
+        "type": "plain_text",
+        "text": "Plain text"
+      },
+      "accessory": {
+        "type": "multi_static_select",
+        "action_id": "plain",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Pick plain stages"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Planning"
+            },
+            "value": "planning"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "In review"
+            },
+            "value": "review"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Released"
+            },
+            "value": "released"
+          }
+        ],
+        "confirm": {
+          "title": {
+            "type": "plain_text",
+            "text": "Change the stage?"
+          },
+          "text": {
+            "type": "plain_text",
+            "text": "Costs & time, 1 < 2 > 0, https://example.com/?a=1&b=2.",
+            "emoji": true
+          },
+          "confirm": {
+            "type": "plain_text",
+            "text": "Change it"
+          },
+          "deny": {
+            "type": "plain_text",
+            "text": "Keep it"
+          }
+        }
+      }
+    }
+  ]
+}

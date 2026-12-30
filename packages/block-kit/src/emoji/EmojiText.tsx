@@ -5,7 +5,7 @@ import { BREAKS, drawBreaks, trimBreaks } from "../lineBreaks";
 import type { DrawnNode } from "../textLimits";
 import { asString } from "../payloadValues";
 import { parsePlainTextEmoji } from "../parser";
-import { storeMrkdwn } from "../parser/parse";
+import { storeMrkdwn, storeText } from "../parser/parse";
 import { RestText } from "../RestText";
 import { Emoji, InlineEmoji } from "./Emoji";
 import { isEmojiIn, resolveEmoji } from "./lookup";
@@ -167,11 +167,12 @@ export function typedText(text: PlainTextElement | undefined): string | undefine
 
 /**
  * A text object as Slack stores it, which the question in the selection dialog shows as it is: with
- * shortcodes for typed emoji, and the markup of `mrkdwn` (extra/actions/multi-confirm-marks).
+ * shortcodes for typed emoji, `&`, `<` and `>` escaped, and the markup of `mrkdwn`
+ * (extra/actions/multi-confirm-marks, extra/actions/multi-confirm-ampersands).
  */
 export function storedText(text: PlainTextElement | MrkdwnElement | undefined): string {
   const value = asString(text?.text) ?? "";
-  if (text?.type !== "mrkdwn") return shortcodeText(text) ?? "";
+  if (text?.type !== "mrkdwn") return storeText(shortcodeText(text) ?? "");
   return splitTypedEmoji(storeMrkdwn(value, { verbatim: text.verbatim }))
     .map((piece) => (typeof piece === "string" ? piece : shortcodeOf(piece)))
     .join("");

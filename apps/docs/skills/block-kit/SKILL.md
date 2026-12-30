@@ -317,7 +317,7 @@ expect(payload.view.state.values).toMatchObject({
   dialog itself. `*bold*` and `` `code` `` in its `text` stay as typed, as in Slack; links, mentions and
   emoji work. A multi-select beside a section asks inside its selection dialog instead: there the deny
   button has the focus and goes back to the picks, and its `text` shows as written: no formatting, links,
-  mentions or emoji.
+  mentions or emoji, a `&` as `&amp;` and a line break as a space.
 - **Line breaks in `mrkdwn`, `plain_text`**, `rich_text` and table cells start a new line, as in Slack,
   and each blank line leaves a gap of 8px (in a mrkdwn quote or code block it is a whole line).
   In `plain_text` with `emoji: false` they stay a space.
