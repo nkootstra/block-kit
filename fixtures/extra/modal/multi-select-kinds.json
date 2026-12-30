@@ -1,0 +1,257 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Catalog",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Submit",
+    "emoji": true
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Pick from the <https://example.com|catalog>."
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Colors",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "colors",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1",
+              "emoji": true
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2",
+              "emoji": true
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3",
+              "emoji": true
+            },
+            "value": "color-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 4",
+              "emoji": true
+            },
+            "value": "color-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 5",
+              "emoji": true
+            },
+            "value": "color-5"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 6",
+              "emoji": true
+            },
+            "value": "color-6"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 7",
+              "emoji": true
+            },
+            "value": "color-7"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 8",
+              "emoji": true
+            },
+            "value": "color-8"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 9",
+              "emoji": true
+            },
+            "value": "color-9"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 10",
+              "emoji": true
+            },
+            "value": "color-10"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 11",
+              "emoji": true
+            },
+            "value": "color-11"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 12",
+              "emoji": true
+            },
+            "value": "color-12"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 13",
+              "emoji": true
+            },
+            "value": "color-13"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 14",
+              "emoji": true
+            },
+            "value": "color-14"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 15",
+              "emoji": true
+            },
+            "value": "color-15"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 16",
+              "emoji": true
+            },
+            "value": "color-16"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 17",
+              "emoji": true
+            },
+            "value": "color-17"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 18",
+              "emoji": true
+            },
+            "value": "color-18"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 19",
+              "emoji": true
+            },
+            "value": "color-19"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 20",
+              "emoji": true
+            },
+            "value": "color-20"
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "People",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_users_select",
+        "action_id": "people",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select people",
+          "emoji": true
+        }
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Conversations",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_conversations_select",
+        "action_id": "conversations",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select conversations",
+          "emoji": true
+        }
+      }
+    },
+    {
+      "type": "input",
+      "label": {
+        "type": "plain_text",
+        "text": "Channels",
+        "emoji": true
+      },
+      "element": {
+        "type": "multi_channels_select",
+        "action_id": "channels",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select channels",
+          "emoji": true
+        }
+      }
+    }
+  ]
+}

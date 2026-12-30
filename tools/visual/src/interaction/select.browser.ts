@@ -436,7 +436,7 @@ inEachEngine((engine, harness) => {
       expect(await page.locator(typed).textContent()).toBe("AlphaEnter");
     });
 
-    // Block Kit Builder, 29 December 2026 (`extra/fidelity/multi-static-select/many-items`).
+    // Recorded for an input block's list (`extra/fidelity/multi-static-select/far-picked@leave`).
     it("stays scrolled when the pointer leaves the list, until an arrow key goes to the first row", async () => {
       const page = await harness.open({
         blocks: [
@@ -1922,19 +1922,23 @@ inEachEngine((engine, harness) => {
     });
 
     // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
-    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+    it("picks in a modal's multi-select on Tab, and clears the text Escape left", async () => {
       const page = await harness.open({
-        blocks: [
-          {
-            type: "input",
-            label: plain("Multi"),
-            element: {
-              type: "multi_static_select",
-              action_id: "m",
-              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+        view: {
+          type: "modal",
+          title: plain("Task"),
+          blocks: [
+            {
+              type: "input",
+              label: plain("Multi"),
+              element: {
+                type: "multi_static_select",
+                action_id: "m",
+                options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              },
             },
-          },
-        ],
+          ],
+        },
       });
       const field = page.locator(".sbk-select__input");
       const state = async () => ({
@@ -1954,6 +1958,93 @@ inEachEngine((engine, harness) => {
       await page.keyboard.press("Tab");
       expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
     });
+
+    // extra/input/multi-select-kinds@click-far and @click-tab. Slack's Tab stays on the picked row
+    // until Escape; ours moves on.
+    it("keeps the list of a message's multi-select open and at its top after a pick, and lets Tab leave", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: Array.from({ length: 60 }, (_, i) => option(`Option ${i + 1}`)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const list = page.locator(".sbk-select__menu");
+      await field.click();
+      await page.getByRole("option", { name: "Option 40", exact: true }).click();
+      await page.mouse.move(890, 5);
+      expect(await page.locator(".sbk-select__chip").allInnerTexts()).toHaveLength(1);
+      expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+      expect(await page.locator("[data-active]").innerText()).toStartWith("Option 1");
+
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(() => document.querySelectorAll(".sbk-select__chip").length === 2);
+      expect(await list.count()).toBe(1);
+      await page.keyboard.press("Tab");
+      expect(await list.count()).toBe(0);
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(false);
+    });
+
+    // A wheel hands the highlight to the row it brings under the mouse. A pick ends that, or the row
+    // that lies there once the list is back at its top would be the next one Tab picks.
+    it.each([
+      ["a message", "Color 1 of the longest listEnter"],
+      // There the list stays where it was, and moves down as the field grows with its chips.
+      ["a modal", undefined],
+    ])(
+      "leaves no row under a resting mouse highlighted after a wheel and a click in %s",
+      async (where, gray) => {
+        const color = (n: number) => option(`Color ${n} of the longest list`);
+        const blocks = [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              // Long names, so that the chip of the pick starts a second line in the field.
+              options: Array.from({ length: 60 }, (_, i) => color(i + 1)),
+              initial_options: [color(59), color(60)],
+            },
+          },
+        ];
+        const page = await harness.open(
+          where === "a message"
+            ? { blocks }
+            : { view: { type: "modal", title: plain("Task"), blocks } },
+        );
+        const list = page.locator(".sbk-select__menu");
+        await page.locator(".sbk-select__input").click();
+        const box = (await list.boundingBox())!;
+        await page.mouse.move(box.x + 40, box.y + 100);
+        await page.mouse.wheel(0, 600);
+        await page.waitForFunction(
+          () => document.querySelector(".sbk-select__menu")!.scrollTop === 600,
+        );
+        await page.waitForFunction(() => {
+          const row = document.querySelector("[data-active]")?.textContent;
+          return row && row !== "Color 1 of the longest listEnter";
+        });
+        await page.mouse.down();
+        await page.mouse.up();
+        const chips = page.locator(".sbk-select__chip");
+        await chips.nth(2).waitFor();
+        // Browsers tell a row that has come under the mouse only once it's drawn.
+        await page.waitForTimeout(300);
+        expect(await page.locator("[data-active]").allTextContents()).toEqual(gray ? [gray] : []);
+        await page.keyboard.press("Tab");
+        await page.waitForTimeout(100);
+        expect(await chips.count()).toBe(gray ? 4 : 3);
+        if (gray) expect(await chips.allTextContents()).toContain("Color 1 of the longest list");
+      },
+    );
 
     // The list narrows under the mouse, which stays where it was.
     it("picks the first match on Tab with the mouse at rest on the list", async () => {

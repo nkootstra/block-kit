@@ -30,6 +30,8 @@ describe("states", () => {
     expect(keeps([{ hover: "option-2" }, { key: "ArrowDown" }])).toBe(true);
     expect(keeps([{ hover: "option-2" }])).toBe(true);
     expect(keeps([{ hover: "field-1" }, { click: "field-1" }, { wait: 300 }])).toBe(false);
+    // contexts/multi_static_select/accessory@dialog-leave-hovered.
+    expect(keeps([{ hover: "option-2" }, { leave: true }, { wait: 300 }])).toBe(false);
     expect(keeps([{ key: "Tab" }])).toBe(false);
     expect(keeps([{ hover: "button-1" }, { press: "button-2" }])).toBe(true);
   });
@@ -41,6 +43,7 @@ describe("states", () => {
     expect(hovered({ click: "pill-1" }, { hover: "link-1" }, { wait: 1500 })).toBe("link-1");
     expect(hovered({ hover: "link-1" }, { hover: "link-2" })).toBe("link-2");
     expect(hovered({ hover: "link-1" }, { click: "pill-1" })).toBeUndefined();
+    expect(hovered({ hover: "link-1" }, { leave: true })).toBeUndefined();
     expect(hovered({ hover: { role: "link", name: "Docs" } })).toBeUndefined();
   });
 

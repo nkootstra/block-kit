@@ -1,5 +1,6 @@
 import type { ConfirmationDialog, PlainTextOption } from "@slack/types";
 import {
+  Fragment,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -20,6 +21,7 @@ import { HiddenBlockContext } from "../openLayers";
 import { useOverlayClose } from "../useOverlayClose";
 import { MENU_GAP, Popover } from "./Popover";
 import { SelectCheck } from "./SelectCheck";
+import { chipStatusText, useChipMark } from "./useChipMark";
 import { useCombobox } from "./useCombobox";
 import { useOverflows } from "../useOverflows";
 
@@ -112,6 +114,8 @@ export function SelectDialog({
     // a hovered row turns blue and takes its place (`contexts/multi_static_select/accessory@open-hover-option-1`).
     clickedTyped: true,
     typedHighlight: true,
+    // An arrow key opens it on the blue row (`contexts/multi_static_select/accessory@dialog-mark-open`).
+    keyOpenTyped: false,
     // Tab adds a pick and never takes one away.
     tabPicks: (i) => !!rows[i] && !chosen(rows[i]),
     leaveGraysFirst: true,
@@ -136,6 +140,25 @@ export function SelectDialog({
       : undefined,
     listRef,
   });
+
+  /** The chip a key took last, for the status a screen reader hears. */
+  const [removed, setRemoved] = useState<PlainTextOption>();
+  // The same keys as in an input block's field. The chip stays marked through ArrowDown
+  // (`contexts/multi_static_select/accessory@dialog-mark-open`), until the focus leaves the field.
+  const mark = useChipMark({
+    ids: draft.map(optionId),
+    typed: query,
+    closeList: () => combo.setOpen(false),
+    onMove: () => setRemoved(undefined),
+    remove: (id, byTyping) => {
+      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there).
+      if (!byTyping) combo.setOpen(false);
+      setRemoved(draft.find((d) => optionId(d) === id));
+      setDraft((current) => current.filter((d) => optionId(d) !== id));
+    },
+  });
+  // Ours: Slack's mark is only a color, and a chip goes without a word.
+  const chipStatus = chipStatusText(removed?.text.text, draft[mark.marked]?.text.text);
 
   const overlay = useOverlayClose(onClose, combo.open);
 
@@ -238,6 +261,8 @@ export function SelectDialog({
     target.focus();
   }
 
+  const inputProps = combo.inputProps(undefined, placeholder, spokenPlaceholder);
+
   if (typeof document === "undefined") return null;
   return createPortal(
     // It stays open when a message update hides the block it was opened from, and so does its list.
@@ -285,9 +310,18 @@ export function SelectDialog({
             </button>
           </div>
           <div className="sbk-select-dialog__body" {...inertProp(!!asking)}>
-            <div className="sbk-select-dialog__field" ref={fieldRef}>
-              {draft.map((option) => (
-                <span className="sbk-select__chip" key={optionId(option)}>
+            {/* A press anywhere in the field drops the mark, as in an input block's. */}
+            <div className="sbk-select-dialog__field" ref={fieldRef} onMouseDown={mark.clear}>
+              {/* Always there: a screen reader only hears a status change in an element it knows. */}
+              <span className="sbk-visually-hidden" role="status">
+                {/* A new text node for each chip, or a second one of the same name would go unheard. */}
+                <Fragment key={removed && optionId(removed)}>{chipStatus}</Fragment>
+              </span>
+              {draft.map((option, i) => (
+                <span
+                  className={`sbk-select__chip${i === mark.marked ? " sbk-select__chip--marked" : ""}`}
+                  key={optionId(option)}
+                >
                   {chipLabel(option)}
                   <button
                     type="button"
@@ -312,7 +346,19 @@ export function SelectDialog({
                 </span>
               )}
               <input
-                {...combo.inputProps(undefined, placeholder, spokenPlaceholder)}
+                {...inputProps}
+                onKeyDown={(e) => {
+                  if (!mark.onKey(e)) combo.onKeyDown(e);
+                }}
+                onChange={(e) => {
+                  inputProps.onChange(e);
+                  const { isComposing: composes } = e.nativeEvent as InputEvent;
+                  if (e.target.value && !composes) mark.removeMarked(true);
+                }}
+                onCompositionEnd={(e) => {
+                  if (e.currentTarget.value) mark.removeMarked(true);
+                }}
+                onBlur={mark.clear}
                 // Slack's field opens its list when it takes the focus, on a gray first row that the
                 // next Tab picks (`contexts/multi_static_select/accessory@dialog-focus-tab-3`).
                 onPointerDown={() => {
@@ -322,10 +368,9 @@ export function SelectDialog({
                   const byPress = pressed.current;
                   pressed.current = false;
                   if (combo.open || handedFocus.current) return;
-                  if (byPress) combo.openAsClicked();
                   // With picks, Slack's stays closed as you first tab in (28 December 2026; later on
                   // it opens some of the time). Open, the next Tab would add a pick.
-                  else if (draft.length === 0) combo.setOpen(true);
+                  if (byPress || draft.length === 0) combo.openAsClicked();
                 }}
                 placeholder=""
                 className="sbk-select-dialog__input"

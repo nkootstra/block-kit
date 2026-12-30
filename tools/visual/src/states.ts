@@ -120,11 +120,11 @@ export const STATES: Record<string, State> = {
   "catalog/container/data-entry-form@pick": pick((p) => p.getByPlaceholder("Select priority"), {
     option: "High",
   }),
-  "catalog/input/multi-static-select@pick": pick(
+  "catalog/input/multi-static-select@pick": multiPick(
     (p) => p.locator(".sbk-input .sbk-select__control").first(),
     { option: "*plain_text option 1*" },
   ),
-  "catalog/input/multi-users-select@pick": pick(
+  "catalog/input/multi-users-select@pick": multiPick(
     (p) => p.locator(".sbk-input .sbk-select__control").first(),
     { option: /User One/ },
   ),
@@ -208,7 +208,7 @@ export const STATES: Record<string, State> = {
       }).ours(p);
     },
   },
-  "extra/fidelity/multi-channels-select/empty@pick": pick(
+  "extra/fidelity/multi-channels-select/empty@pick": multiPick(
     (p) => p.locator(".sbk-input .sbk-select__control").first(),
     { option: /channel-one/ },
   ),
@@ -228,7 +228,7 @@ export const STATES: Record<string, State> = {
     (p) => p.getByRole("combobox", { name: "Conversation", exact: true }),
     { option: /User One/ },
   ),
-  "extra/modal/required-multi-selects@pick": pick(
+  "extra/modal/required-multi-selects@pick": multiPick(
     (p) => p.locator(".sbk-input .sbk-select__control").first(),
     { option: "Option 1" },
   ),
@@ -306,6 +306,16 @@ function pick(opener: Find, choice: Choice): State {
           .getByText(choice.text, { exact: exact(choice.text) })
           .first()
           .click();
+    },
+  };
+}
+
+/** Picks in a multi-select, whose list stays open after a click, and closes it as the capture does. */
+function multiPick(opener: Find, choice: Choice): State {
+  return {
+    ours: async (p) => {
+      await pick(opener, choice).ours(p);
+      await p.keyboard.press("Escape");
     },
   };
 }

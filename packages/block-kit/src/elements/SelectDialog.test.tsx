@@ -136,6 +136,30 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  // The second press focuses nothing, as the field has the focus, so the next focus still counts as
+  // that press's and would open the list.
+  it("leaves the list closed as a chip's button hands the focus to a field that was clicked twice", async () => {
+    renderAccessory({ initial_options: [option("Alpha", "a"), option("Bravo", "b")] });
+    fireEvent.click(trigger("2 selected"));
+    const field = within(dialog()).getByRole("combobox");
+    for (let i = 0; i < 2; i++) {
+      await act(async () => {
+        fireEvent.pointerDown(field);
+        field.focus();
+        fireEvent.click(field);
+      });
+    }
+    const remove = within(dialog()).getByRole("button", { name: "Remove Bravo" });
+    await act(async () => void fireEvent.keyDown(field, { key: "Tab", shiftKey: true }));
+    await act(async () => remove.focus());
+    await act(async () => void fireEvent.click(remove, { detail: 0 }));
+    expect(document.activeElement).toBe(field);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    // With the list open, Tab would pick its gray first row instead of moving on.
+    expect(await keyDownAsync(field, "Tab")).toBe(true);
+    expect(within(dialog()).queryByRole("button", { name: "Remove Bravo" })).toBeNull();
+  });
+
   /** A press of the mouse, as the browser does it: the focus moves unless the press is prevented. */
   async function press(button: HTMLElement) {
     await act(async () => {
@@ -390,6 +414,144 @@ describe("a multi_static_select section accessory", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
     await keyDownAsync(field, "ArrowDown");
     expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  // contexts/multi_static_select/accessory@dialog-backspace, @dialog-mark-moves, @dialog-mark-open and
+  // @dialog-mark-type.
+  describe("with picks and nothing typed", () => {
+    async function openWithPicks() {
+      const onAction = renderAccessory({
+        initial_options: [option("Alpha", "a"), option("Bravo", "b"), option("Charlie", "c")],
+      });
+      await act(async () => fireEvent.click(trigger("3 selected")));
+      const field = within(dialog()).getByRole<HTMLInputElement>("combobox");
+      await act(async () => field.focus());
+      return { field, onAction };
+    }
+    const chips = () =>
+      within(dialog())
+        .queryAllByRole("button", { name: /^Remove/ })
+        .map((b) => b.getAttribute("aria-label")!.replace("Remove ", ""));
+    const marked = () => document.querySelector(".sbk-select__chip--marked")?.textContent;
+
+    it("marks the last pick with Backspace, and removes it with the next, unsent", async () => {
+      const { field, onAction } = await openWithPicks();
+      await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual(["Alpha", "Bravo", "Charlie"]);
+      expect(marked()).toBe("Charlie");
+      expect(within(dialog()).getByRole("status").textContent).toContain("Charlie marked");
+      await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual(["Alpha", "Bravo"]);
+      expect(marked()).toBe("Bravo");
+      expect(within(dialog()).getByRole("status").textContent).toBe(
+        "Charlie removed. Bravo marked, press Backspace to remove",
+      );
+      expect(document.activeElement).toBe(field);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it("closes the open list with the first Backspace, and keeps the mark as ArrowDown opens it", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "ArrowDown");
+      await keyDownAsync(field, "Backspace");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(marked()).toBe("Charlie");
+      // An arrow key opens the list on its blue first row.
+      await keyDownAsync(field, "ArrowDown");
+      expect(field.getAttribute("aria-activedescendant")).toBe(
+        screen.getByRole("option", { name: "Alpha" }).id,
+      );
+      await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual(["Alpha", "Bravo"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("moves the mark with ArrowLeft, clears it with ArrowRight, and removes the chip with Delete", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "ArrowLeft");
+      await keyDownAsync(field, "ArrowLeft");
+      expect(marked()).toBe("Bravo");
+      await keyDownAsync(field, "Delete");
+      expect(chips()).toEqual(["Alpha", "Charlie"]);
+      await keyDownAsync(field, "ArrowLeft");
+      await keyDownAsync(field, "ArrowRight");
+      expect(marked()).toBeUndefined();
+      await keyDownAsync(field, "Delete");
+      expect(chips()).toEqual(["Alpha", "Charlie"]);
+    });
+
+    it("replaces the marked chip with what's typed", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "Backspace");
+      await act(async () => void fireEvent.change(field, { target: { value: "ch" } }));
+      expect(chips()).toEqual(["Alpha", "Bravo"]);
+      expect(field.value).toBe("ch");
+      expect(screen.getAllByRole("option")).toHaveLength(1);
+    });
+
+    it("keeps the picks while Backspace takes typed text, or is held", async () => {
+      const { field } = await openWithPicks();
+      await act(async () => void fireEvent.change(field, { target: { value: "ch" } }));
+      await keyDownAsync(field, "Backspace");
+      expect(marked()).toBeUndefined();
+      await act(async () => void fireEvent.change(field, { target: { value: "" } }));
+      await act(async () => void fireEvent.keyDown(field, { key: "Backspace", repeat: true }));
+      expect(marked()).toBeUndefined();
+      expect(chips()).toHaveLength(3);
+    });
+
+    // As in an input block's field: whoever clicks to search on isn't replacing the chip.
+    it("drops the mark on a press in the field, so typing removes nothing", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "Backspace");
+      fireEvent.mouseDown(field);
+      await clickAsync(field);
+      expect(marked()).toBeUndefined();
+      await act(async () => void fireEvent.change(field, { target: { value: "d" } }));
+      expect(chips()).toEqual(["Alpha", "Bravo", "Charlie"]);
+    });
+
+    describe("and a press on a chip's x that leaves the focus in the field", () => {
+      async function removeWithX(name: string) {
+        const x = within(dialog()).getByRole("button", { name: `Remove ${name}` });
+        fireEvent.mouseDown(x);
+        await act(async () => void fireEvent.click(x, { detail: 1 }));
+      }
+
+      it("drops the mark on another chip, so the next Backspace only marks", async () => {
+        const { field } = await openWithPicks();
+        await keyDownAsync(field, "Backspace");
+        await removeWithX("Alpha");
+        expect(marked()).toBeUndefined();
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Bravo", "Charlie"]);
+        expect(marked()).toBe("Charlie");
+      });
+
+      it("doesn't mark the removed chip again once it's picked again", async () => {
+        const { field } = await openWithPicks();
+        await keyDownAsync(field, "Backspace");
+        await removeWithX("Charlie");
+        await keyDownAsync(field, "ArrowDown");
+        await clickAsync(screen.getByRole("option", { name: /Charlie/ }));
+        expect(chips()).toEqual(["Alpha", "Bravo", "Charlie"]);
+        expect(marked()).toBeUndefined();
+      });
+    });
+
+    // Slack's removes every pick then, as tabbing back selects all that's in its field
+    // (@dialog-mark-leave).
+    it("drops the mark when the focus leaves the field", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "Backspace");
+      await act(async () => within(dialog()).getByRole("button", { name: "Cancel" }).focus());
+      expect(marked()).toBeUndefined();
+      await act(async () => field.focus());
+      await keyDownAsync(field, "Backspace");
+      expect(marked()).toBe("Charlie");
+      expect(chips()).toHaveLength(3);
+    });
   });
 
   // The row the arrow keys highlighted is the picked one: Tab on it still picks and closes.

@@ -130,9 +130,11 @@ export const SLACK: Record<Kind, string> = {
   action: '.c-message_actions__group .c-message_actions__button:not([aria-label="More actions"])',
   option: '.ReactModalPortal [role="option"]',
   menuitem: '.ReactModalPortal [role="menuitem"], .ReactModalPortal [role="menuitemradio"]',
-  // A confirm dialog's buttons, and the selection dialog's, which Slack draws the same way.
-  confirm: ".ReactModalPortal .c-dialog__go",
-  deny: ".ReactModalPortal .c-dialog__cancel",
+  // A confirm dialog's buttons, and the selection dialog's, which Slack draws the same way. Since
+  // 28 December 2026 Slack mounts them in a Slack Kit modal's portal and has dropped their
+  // `c-dialog__go` and `c-dialog__cancel` classes.
+  confirm: '.ReactModalPortal [data-qa="dialog_go"], .c-sk-modal_portal [data-qa="dialog_go"]',
+  deny: '.ReactModalPortal [data-qa="dialog_cancel"], .c-sk-modal_portal [data-qa="dialog_cancel"]',
   // The close button of a Slack Kit modal: a chart's "View as table", in its own portal.
   close: '.c-sk-modal_portal [data-qa="sk_close_modal_button"]',
   richtext: '.ql-editor[role="textbox"]',

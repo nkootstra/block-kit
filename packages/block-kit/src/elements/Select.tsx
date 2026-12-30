@@ -1,13 +1,5 @@
 import type { OptionGroup, PlainTextOption } from "@slack/types";
-import {
-  Fragment,
-  type KeyboardEvent,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useConfirm } from "../confirm/useConfirm";
 import { type DirectoryEntry, useBlockKitConfig } from "../context";
@@ -27,7 +19,6 @@ import { asArray, asObject, asString, objectsIn, optionsIn } from "../payloadVal
 import { imageUrl } from "../safeUrl";
 import { TextKeepingEmoji } from "../Text";
 import type { ElementProps, Json } from "../types";
-import { isShortcut } from "./isShortcut";
 import { useFocusOnLoad } from "./useFocusOnLoad";
 import {
   useInInputBlock,
@@ -37,9 +28,9 @@ import {
   useMediumField,
   useRequiredProps,
 } from "./inputBlockContext";
-import { isComposing } from "./isComposing";
 import { useCloseWhenDisabled, useDisabled } from "./disabled";
 import { useButtonSelectKeys } from "./useButtonSelectKeys";
+import { chipStatusText, useChipMark } from "./useChipMark";
 import { useCombobox } from "./useCombobox";
 import { MENU_GAP, Popover } from "./Popover";
 import { SectionAccessoryContext } from "./accessoryContext";
@@ -75,6 +66,8 @@ export interface SelectElement extends Json {
   };
   default_to_current_conversation?: boolean;
   confirm?: import("@slack/types").ConfirmationDialog;
+  /** Set by the owning `input` block (Slack's block-level `dispatch_action` flag). */
+  __dispatchAction?: boolean;
   initial_option?: PlainTextOption;
   initial_options?: PlainTextOption[];
   initial_user?: string;
@@ -189,7 +182,7 @@ const DEFAULT_MIN_QUERY_LENGTH = 3;
 const SUGGESTION_DEBOUNCE_MS = 250;
 
 export function Select({ element, blockId }: ElementProps<SelectElement>) {
-  const { setValue, dispatch, resolvers, loadOptions, emoji } = useBlockKitConfig();
+  const { setValue, dispatch, resolvers, loadOptions, emoji, surface } = useBlockKitConfig();
   // Independent of the multi-select bump below.
   const sizeClass = useMediumField() ? " sbk-select--medium" : "";
   const { ask, closed, dialog, echo } = useConfirm(element.confirm);
@@ -379,8 +372,6 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     return { [field]: value };
   }
 
-  /** The chip marked in the field: see `chipKey`. */
-  const [markedId, setMarkedId] = useState<string>();
   /** The chip that went last, for the status a screen reader hears. */
   const [removed, setRemoved] = useState<{ id: string; name: string }>();
   const full = !!element.max_selected_items && items.length >= element.max_selected_items;
@@ -422,11 +413,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
   }
 
-  // A clicked option closes a multi-select's list and puts focus back on its field, as Enter does
-  // (Block Kit Builder: the multi-select `@pick` references, and
-  // `contexts/multi_static_select/modal-input@add-remove`). A single static select also keeps
-  // focus, with its ring, where a users, conversations or channels select lets it go
-  // (`catalog/actions/all-selects@pick` against `catalog/section/users-select@pick+dark`).
+  // A clicked option leaves a multi-select's list open and the focus in its field (`afterPick`). A
+  // single static select also keeps the focus, with its ring, where a users, conversations or
+  // channels select lets it go (`catalog/actions/all-selects@pick` against
+  // `catalog/section/users-select@pick+dark`).
   async function clickItem(item: Item) {
     // A press on a chosen option leaves it chosen and the list open, with no row highlighted
     // (contexts/multi_static_select/modal-input@press-chosen).
@@ -437,12 +427,33 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     }
     await selectItem(item);
     if (asksOverField) return;
-    if (multi) {
+    if (fieldTyped) {
+      afterPick(false);
+      combo.inputRef.current?.focus();
+    } else if (multi) {
       combo.setOpen(false);
-      (fieldTyped ? combo.inputRef : triggerRef).current?.focus();
+      triggerRef.current?.focus();
     } else if (source === "static") {
       (typeable ? combo.inputRef : triggerRef).current?.focus();
     }
+  }
+
+  /**
+   * What a pick in the field does to its list (Block Kit Builder, 29 December 2026). In a message, and
+   * anywhere in a block with `dispatch_action`, the list stays open after any pick, back at its top
+   * with the first row gray (`extra/input/multi-select-kinds@enter`, `@tab` and `@click-tab`,
+   * `extra/modal/multi-select-dispatch` and the same under `extra/home`). In another block of a
+   * modal or App Home a pick with a key closes it, and one with the mouse leaves it open with
+   * no row highlighted, so the next Tab moves on (`extra/modal/multi-select-kinds@enter` and
+   * `@click-tab`, and the same under `extra/home`), unless the pick was a match of what was typed:
+   * then all rows come back with the first one gray (`@click-person`).
+   */
+  const pickRestarts = surface === "message" || element.__dispatchAction === true;
+  function afterPick(byKey: boolean) {
+    if (pickRestarts) combo.restart();
+    else if (byKey) combo.setOpen(false);
+    else if (query) combo.restart();
+    else combo.clearHighlight();
   }
 
   const nameOf = (item: Item) => item.label || resolveLabel(item.id);
@@ -464,42 +475,19 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     if (await askFirst()) await remove();
   }
 
-  // In Slack's empty field the first Backspace or ArrowLeft only closes the list and marks the last
-  // chip (extra/actions/clear-confirm@backspace-marks). ArrowLeft then marks the one before it, until
-  // there is none (@mark-stays), and ArrowRight marks none (@mark-moves). Backspace, Delete or a typed
-  // character takes the marked chip, as it would a selection (@backspace-yes, @mark-delete,
-  // @mark-typed). It stays marked through ArrowDown, Escape (@mark-stays) and a pick
+  // The chip stays marked through ArrowDown, Escape (extra/actions/clear-confirm@mark-stays) and a pick
   // (contexts/multi_static_select/modal-input@mark-pick), until the focus leaves the field: also for a
-  // confirm dialog.
-  const marked = items.findIndex((i) => i.id === markedId);
-  const removeMarked = (byTyping = false) => {
-    setMarkedId(undefined);
-    if (marked >= 0) void removeItem(items[marked]!.id, byTyping);
-  };
+  // confirm dialog. What's typed over it stays (@mark-typed).
+  const mark = useChipMark({
+    ids: items.map((i) => i.id),
+    typed: query,
+    closeList: () => combo.setOpen(false),
+    onMove: () => setRemoved(undefined),
+    remove: (id, byTyping) => void removeItem(id, byTyping),
+  });
   // Ours: Slack's mark is only a color, and a chip goes without a word.
-  const chipStatus =
-    marked >= 0
-      ? `${nameOf(items[marked]!)} marked, press Backspace to remove`
-      : removed && `${removed.name} removed`;
-  /** Whether the key was one for the chips. */
-  function chipKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (query !== "" || items.length === 0 || disabled || isComposing(e)) return false;
-    if (e.key === "ArrowRight" && marked >= 0 && !isShortcut(e)) {
-      setMarkedId(undefined);
-      return true;
-    }
-    const removes = e.key === "Backspace" || (e.key === "Delete" && marked >= 0);
-    if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
-    // Holding the key to empty the field stops there.
-    if (removes && e.repeat) return true;
-    if (removes && marked >= 0) removeMarked();
-    else {
-      combo.setOpen(false);
-      setRemoved(undefined);
-      setMarkedId(items[(marked < 0 ? items.length : marked) - 1]?.id);
-    }
-    return true;
-  }
+  const markedItem = items[mark.marked];
+  const chipStatus = chipStatusText(removed?.name, markedItem && nameOf(markedItem));
 
   const matches = (o: PlainTextOption) => matchesQuery(o.text.text, query);
   const filteredOptions = source === "static" ? allOptions(element).filter(matches) : [];
@@ -604,6 +592,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
   // shortcode (extra/actions/typed-emoji@open).
   const spokenPlaceholder = shortcodeText(element.placeholder) ?? placeholder;
 
+  /** Set by a press on a multi-select's field with its list open, whose click closes the list. */
+  const pressCloses = useRef(false);
   /** The row a letter opens the list of a select without search on. */
   const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
@@ -637,13 +627,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
       if (!option || outdated || (fieldTyped && isSelected(option))) return;
       await selectItem(optionToItem(option));
       if (asksOverField) return;
-      // After Enter picks an option, Slack's multi-select list closes and its field keeps the
-      // focus (`contexts/multi_static_select/modal-input@add-remove`, 14 December 2026). An
-      // accessory's external select keeps its list open until Slack's is measured.
-      if (multi) {
-        if (fieldTyped) combo.setOpen(false);
-        else combo.clearHighlight();
-      }
+      // An accessory's external select keeps its list open until Slack's is measured.
+      if (fieldTyped) afterPick(true);
+      else if (multi) combo.clearHighlight();
     },
     // No live directory to search against: typing an id/value and pressing Enter selects it
     // directly, our approximation for external/users/conversations/channels selects. While the
@@ -652,7 +638,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     onSubmitQuery: async (typed) => {
       if (showSearchOnly && !remote && flatOptions.length === 0 && isTypedId(typed)) {
         await selectItem({ id: typed, label: resolveLabel(typed) });
-        if (fieldTyped && !asksOverField) combo.setOpen(false);
+        if (fieldTyped && !asksOverField) afterPick(true);
       }
     },
     listRef,
@@ -662,10 +648,14 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     // Tab picks the match of what's typed, or the row the arrow keys or the mouse highlighted, and
     // stays in the field (`contexts/multi_static_select/modal-input@typed-tab`, `@arrow-tab` and
     // `@pointed-tab`), and so does the gray first row the list opened on (`@clicked-tab`), as in
-    // the selection dialog. A list still waiting for its options lets Tab move on. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
+    // the selection dialog. A list still waiting for its options lets Tab move on. So does a
+    // gray row that's already picked, as after a pick that leaves the list open: Slack's
+    // Tab stays there until Escape (`extra/input/multi-select-kinds@tab`), which would trap the
+    // keyboard. So does a field with `max_selected_items` reached, though in Block Kit Builder Tab adds an
     // item past that limit there, without sending an action (24 December 2026).
     tabPicks: (i) =>
       fieldTyped && !full && !outdated && !!flatOptions[i] && !isSelected(flatOptions[i]),
+    tabPickCloses: !pickRestarts,
     leaveGraysFirst: fieldTyped,
     // The button's list opens on the blue highlight, however it's opened.
     typedHighlight: !buttonSelect,
@@ -843,9 +833,9 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
     );
   };
 
-  const chips = items.map((item) => (
+  const chips = items.map((item, i) => (
     <span
-      className={`sbk-select__chip${item.id === markedId ? " sbk-select__chip--marked" : ""}`}
+      className={`sbk-select__chip${i === mark.marked ? " sbk-select__chip--marked" : ""}`}
       key={item.id}
     >
       {chipLabel(item)}
@@ -1020,15 +1010,23 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
         <div
           className="sbk-select__control"
           onMouseDown={(e) => {
-            setMarkedId(undefined);
+            mark.clear();
             const at = e.target as Element;
             const input = combo.inputRef.current;
             if (!input || at.closest(".sbk-select__chip-remove")) return;
-            // The browser gives the input itself the focus next.
-            if (at === input) return;
+            // A press on the field closes its open list, and the next one opens it again
+            // (`extra/input/multi-select-kinds@click-elsewhere`). With text in it, the press places
+            // the caret.
+            const closes = open && query === "" && e.button === 0;
+            // The browser gives the input itself the focus next, and then its click.
+            if (at === input) {
+              pressCloses.current = closes;
+              return;
+            }
             e.preventDefault();
             input.focus();
-            combo.openAsClicked();
+            if (closes) combo.setOpen(false);
+            else combo.openAsClicked();
           }}
         >
           <span className="sbk-select__chips">
@@ -1042,20 +1040,26 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 aria-disabled={false}
                 {...disabled}
                 className="sbk-select__input"
+                onClick={() => {
+                  // Escape may have closed it since, if the press was let go elsewhere.
+                  if (pressCloses.current && open) combo.setOpen(false);
+                  else inputProps.onClick();
+                  pressCloses.current = false;
+                }}
                 onKeyDown={(e) => {
                   // On its closed list Slack's ArrowUp does nothing, where a single select's opens it
                   // (contexts/multi_static_select/modal-input@arrow-up).
                   if (e.key === "ArrowUp" && !open) return;
-                  if (!chipKey(e)) combo.onKeyDown(e);
+                  if (disabled || !mark.onKey(e)) combo.onKeyDown(e);
                 }}
                 onChange={(e) => {
                   inputProps.onChange(e);
                   // A dialog would break off the composition of an input method.
                   const { isComposing: composes } = e.nativeEvent as InputEvent;
-                  if (e.target.value && !composes) removeMarked(true);
+                  if (e.target.value && !composes) mark.removeMarked(true);
                 }}
                 onCompositionEnd={(e) => {
-                  if (e.currentTarget.value) removeMarked(true);
+                  if (e.currentTarget.value) mark.removeMarked(true);
                 }}
                 // Focus arriving from outside, by a press or with Tab, opens the list on a gray first
                 // row (`catalog/input/multi-users-select@focus-field-1`).
@@ -1069,7 +1073,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // What Escape left in the field goes once the focus does
                 // (`contexts/multi_static_select/modal-input@typed-escape-tab`).
                 onBlur={(e) => {
-                  setMarkedId(undefined);
+                  mark.clear();
                   // Switching to another window leaves the field the document's active element.
                   const input = e.currentTarget;
                   if (!open && input.ownerDocument.activeElement !== input) setQuery("");
