@@ -6,23 +6,23 @@
   },
   "@asks": {
     "payload": "8781fe2eb2b97e6556381c4eaf632948897ddd217bf897a51b24d0386b0aa80d",
-    "reference": "d4922cd711682776944f3a8c3638903b8661a6ee257a5f210d13437566a1827f",
-    "captured": "2026-12-24"
+    "reference": "2bb86f339b0cdd123585954674e1d715ccac264e2cd70c43c17eb614ae328679",
+    "captured": "2026-12-30"
   },
   "@asks+dark": {
     "payload": "8781fe2eb2b97e6556381c4eaf632948897ddd217bf897a51b24d0386b0aa80d",
-    "reference": "710bf8b25da66d7340daf59a774f96e036d7cb57975e774e7cb0bad26025b475",
-    "captured": "2026-12-24"
+    "reference": "0d82d2b14c3549659de66fe4f1e5b1ca53519d0a66ab1484e49441dee0242792",
+    "captured": "2026-12-30"
   },
   "@confirm": {
     "payload": "8781fe2eb2b97e6556381c4eaf632948897ddd217bf897a51b24d0386b0aa80d",
-    "reference": "b2b2d089c25820a41c0d5a33aff0a5819869f86469f08409ea90c6c4151bc21e",
-    "captured": "2026-12-25"
+    "reference": "359767af92c03ee6062f9b11a4c2469ec68dd1445acf5fd92f70aa95fe30d7bb",
+    "captured": "2026-12-30"
   },
   "@confirm+dark": {
     "payload": "8781fe2eb2b97e6556381c4eaf632948897ddd217bf897a51b24d0386b0aa80d",
-    "reference": "005d54b9e5191312a55b5eb9bb59a90a57ac3b9278f97532d40c01af14797e23",
-    "captured": "2026-12-25"
+    "reference": "5988ac29fc3d6f3db763685cd4f5f208243faf027d5b992ea51bd27e74dda1c4",
+    "captured": "2026-12-30"
   },
   "@dark": {
     "payload": "8781fe2eb2b97e6556381c4eaf632948897ddd217bf897a51b24d0386b0aa80d",
