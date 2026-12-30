@@ -1,0 +1,22 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "type": "slackbot"
+    },
+    {
+      "click": "option-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

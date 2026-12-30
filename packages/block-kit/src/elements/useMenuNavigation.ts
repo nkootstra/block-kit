@@ -79,8 +79,10 @@ export function useMenuNavigation({
 
   /** Highlights the first row as the pointer leaves the list, without scrolling to it. */
   function leaveToFirst() {
-    if (count === 0 || active === 0) return;
-    left.current = true;
+    if (count === 0) return;
+    // Without a change to `active` the effect above doesn't run, which would leave `left` set.
+    if (active !== 0) left.current = true;
+    // Also when the first row is highlighted as drawn: the pointer may just have reached another one.
     setActive(0);
   }
 
@@ -97,6 +99,15 @@ export function useMenuNavigation({
     doc.addEventListener("wheel", onWheel, { capture: true, passive: true });
     return () => doc.removeEventListener("wheel", onWheel, { capture: true });
   }, [open, listRef]);
+
+  /**
+   * Highlights a row, or none, once a pick is made. The rows may then move under a resting pointer,
+   * and the one that comes to lie there isn't the wheel's doing any more.
+   */
+  function settle(index: number) {
+    wheeled.current = false;
+    setActive(index);
+  }
 
   function onKeyDown(e: KeyboardEvent) {
     wheeled.current = false;
@@ -169,5 +180,5 @@ export function useMenuNavigation({
     };
   }
 
-  return { active, setActive, reveal, leaveToFirst, onKeyDown, pointed, itemProps };
+  return { active, setActive, settle, reveal, leaveToFirst, onKeyDown, pointed, itemProps };
 }

@@ -1661,7 +1661,9 @@ describe("capture.js opening a multi-select that shows chips", () => {
  * A section accessory's multi-select as the Builder draws it (December 2026): a c-button holding
  * the placeholder, with no select input or combobox, which opens Slack's selection dialog.
  */
-const ACCESSORY_MULTI_SELECT_BUILDER = `<!doctype html><html class="sk-client-theme--light"><body>
+const accessoryMultiSelectBuilder = (
+  portal: string,
+) => `<!doctype html><html class="sk-client-theme--light"><body>
   <div class="p-bkb_preview__message" style="width:512px">
     <div class="p-section_block p-section_block--has_accessory"><div class="p-section_block__accessory">
       <button class="c-button c-button--outline c-button--small" type="button"><span data-qa="bk-multi_select_input">Select options</span></button>
@@ -1671,12 +1673,12 @@ const ACCESSORY_MULTI_SELECT_BUILDER = `<!doctype html><html class="sk-client-th
     window.log = [];
     document.querySelector(".c-button").addEventListener("click", () => {
       const portal = document.createElement("div");
-      portal.className = "ReactModalPortal";
+      portal.className = "${portal}";
       portal.innerHTML = '<div class="ReactModal__Overlay c-dialog"><div role="dialog" class="ReactModal__Content c-dialog__content" style="height:208px">Select options</div></div>';
       document.body.append(portal);
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.querySelectorAll(".ReactModalPortal").forEach((p) => p.remove());
+      if (e.key === "Escape") document.querySelectorAll(".${portal}").forEach((p) => p.remove());
     });
     window.adapter = {
       load: async () => {},
@@ -1686,7 +1688,7 @@ const ACCESSORY_MULTI_SELECT_BUILDER = `<!doctype html><html class="sk-client-th
       setPreviewSize: async () => {},
     };
     window.snap = async () => {
-      const shown = document.querySelector('.ReactModalPortal [role="dialog"]') ? "dialog" : "closed";
+      const shown = document.querySelector('.${portal} [role="dialog"]') ? "dialog" : "closed";
       window.log.push("snap " + shown);
       return "<html>" + shown + "</html>";
     };
@@ -1697,32 +1699,36 @@ describe("capture.js opening a section accessory's multi-select", () => {
   // Its @open shows the selection dialog the button opens, as ours does (states.ts OPEN_STATES).
   // Before, capture.js found no select to open and waited for a person, so an unattended run gave
   // the reference up.
-  it("opens the selection dialog by itself and snapshots it", async () => {
-    page = await browser.newPage();
-    await page.setContent(ACCESSORY_MULTI_SELECT_BUILDER);
-    await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
-    const outcome = await page.evaluate(async () => {
-      const w = window as unknown as Record<string, any>;
-      const run = w
-        .capture({
-          items: [{ name: "catalog/section/multi-static-select@open", payload: {} }],
-          snap: w.snap,
-          adapter: w.adapter,
-          settle: 0,
-        })
-        .then(() => w.log.join(", "));
-      const asked = new Promise<string>((resolve) => {
-        const poll = setInterval(() => {
-          if (w.sbkCaptureWaiting) {
-            clearInterval(poll);
-            resolve(`asked a person: ${JSON.stringify(w.sbkCaptureWaiting)}`);
-          }
-        }, 50);
+  // Slack has moved the dialog to a Slack Kit modal's portal (28 December 2026).
+  it.each([["ReactModalPortal"], ["c-sk-modal_portal"]])(
+    "opens the selection dialog in .%s by itself and snapshots it",
+    async (portal) => {
+      page = await browser.newPage();
+      await page.setContent(accessoryMultiSelectBuilder(portal));
+      await page.addScriptTag({ content: `window.capture = ${CAPTURE};` });
+      const outcome = await page.evaluate(async () => {
+        const w = window as unknown as Record<string, any>;
+        const run = w
+          .capture({
+            items: [{ name: "catalog/section/multi-static-select@open", payload: {} }],
+            snap: w.snap,
+            adapter: w.adapter,
+            settle: 0,
+          })
+          .then(() => w.log.join(", "));
+        const asked = new Promise<string>((resolve) => {
+          const poll = setInterval(() => {
+            if (w.sbkCaptureWaiting) {
+              clearInterval(poll);
+              resolve(`asked a person: ${JSON.stringify(w.sbkCaptureWaiting)}`);
+            }
+          }, 50);
+        });
+        return Promise.race([run, asked]);
       });
-      return Promise.race([run, asked]);
-    });
-    expect(outcome).toBe("snap dialog");
-  });
+      expect(outcome).toBe("snap dialog");
+    },
+  );
 });
 
 /**

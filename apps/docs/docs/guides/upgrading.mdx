@@ -487,10 +487,16 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
 - **Click:** highlights the first row in gray, so Enter picks it. Enter did nothing until an arrow key
   highlighted a row.
 - **Enter:** picks, closes the list and leaves the focus in the field. A test that picks two options needs
-  an extra ArrowDown after the first Enter.
+  an extra ArrowDown after the first Enter. After 0.13.1, the list stays open in a message, and in a block with
+  `dispatch_action` anywhere, as in Slack, with its first row gray; there a test that expects it closed needs an Escape.
+- **A click on an option:** after 0.13.1, leaves the list open on every surface, as in Slack. It closed the
+  list. A test that clicks something the list covers needs an Escape first.
+- **A click on the field while its list is open:** after 0.13.1, closes the list, as in Slack, unless you typed something.
+  A test that clicks the field before every pick now needs one click only.
 - **Tab:** picks the match of what you typed, the row you reached with the arrow keys or the mouse, or the gray
   first row after a click. It closes the list and stays in the field; the next Tab moves on. It closed the
-  list without a pick and moved on at once. A pick sends its action if the block has `dispatch_action`.
+  list without a pick and moved on at once. After 0.13.1, the list stays open in a message and in a block with `dispatch_action`; a Tab on a row that is
+  already picked moves on. A pick sends its action if the block has `dispatch_action`.
   After 0.13.1, tabbing into the field highlights the first row too, as Slack now does, so a reader who tabs
   through an empty field picks its first option. Escape closes the list first, and Tab then moves on.
 - **Backspace in the empty field:** the first one closes the list and marks the last chip in blue, and a second one

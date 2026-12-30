@@ -306,50 +306,187 @@ describe("<Select> multi-select picks", () => {
     options: [opt("a", "A"), opt("b", "B")],
   } as unknown as SelectElement;
 
-  it("closes the list and focuses the field after a click pick", async () => {
-    render(<Select element={element} blockId="b1" />);
-    const trigger = screen.getByRole("combobox");
-    fireEvent.click(trigger);
-    await clickAsync(screen.getByRole("option", { name: "A" }));
-    expect(screen.queryByRole("listbox")).toBeNull();
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(trigger);
-  });
+  const long = {
+    type: "multi_static_select",
+    action_id: "a1",
+    options: [opt("a", "Alpha"), opt("b", "Bravo"), opt("c", "Charlie")],
+  } as unknown as SelectElement;
 
-  // Block Kit Builder: `contexts/multi_static_select/modal-input@add-remove`.
-  it("closes the list after an Enter pick and leaves focus in the field", async () => {
+  function renderOn(surface: "message" | "modal" | "home", select: SelectElement = long) {
     const onAction = vi.fn();
     render(
-      <BlockKitProvider onAction={onAction}>
-        <Select element={element} blockId="b1" />
+      <BlockKitProvider surface={surface} onAction={onAction}>
+        <InputBlockContext.Provider value={true}>
+          <Select element={select} blockId="b1" />
+        </InputBlockContext.Provider>
       </BlockKitProvider>,
     );
-    const field = screen.getByRole("combobox");
-    field.focus();
-    fireEvent.click(field);
-    fireEvent.keyDown(field, { key: "ArrowDown" });
-    await keyDownAsync(field, "Enter");
-    expect(screen.queryByRole("listbox")).toBeNull();
-    expect(field.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(field);
-    expect(onAction).toHaveBeenCalledTimes(1);
-    expect(onAction.mock.calls[0]![0].selected_options).toMatchObject([{ value: "a" }]);
+    const field = screen.getByRole("combobox") as HTMLInputElement;
+    act(() => field.focus());
+    return { field, onAction };
+  }
+  const chips = () =>
+    screen.queryAllByRole("button", { name: /^Remove/ }).map((b) => b.getAttribute("aria-label"));
+  /** The highlighted row, whose "Enter" key says it's the gray one; undefined without one. */
+  const highlighted = () => document.querySelector("[data-active]")?.textContent;
+
+  // extra/{input,modal,home}/multi-select-kinds@click-tab, @click-far, @enter and @tab (29 December
+  // 2026): in a message the list stays open after any pick, back on its gray first row. In a modal and
+  // on App Home a pick with a key closes it, and one with the mouse leaves it open with no row
+  // highlighted.
+  // The same goes for a block with dispatch_action on the other surfaces
+  // (extra/{modal,home}/multi-select-dispatch).
+  describe.each([
+    ["in a message", "message", {}],
+    ["in a modal's block with dispatch_action", "modal", { __dispatchAction: true }],
+    ["in App Home's block with dispatch_action", "home", { __dispatchAction: true }],
+  ] as const)("%s", (_, surface, dispatches) => {
+    it.each([
+      ["a click", () => clickAsync(screen.getByRole("option", { name: "Charlie" }))],
+      ["Enter", (field: HTMLElement) => keyDownAsync(field, "Enter")],
+      ["Tab", (field: HTMLElement) => keyDownAsync(field, "Tab")],
+    ])("keeps the list open on its gray first row after a pick with %s", async (_by, pick) => {
+      const { field, onAction } = renderOn(surface, { ...long, ...dispatches });
+      fireEvent.mouseMove(screen.getByRole("option", { name: "Charlie" }));
+      await pick(field);
+      expect(chips()).toEqual(["Remove Charlie"]);
+      expect(highlighted()).toBe("AlphaEnter");
+      expect(document.activeElement).toBe(field);
+      expect(onAction).toHaveBeenCalledTimes(1);
+      await keyDownAsync(field, "ArrowDown");
+      expect(highlighted()).toBe("Alpha");
+    });
+
+    it("lists every option again after a pick from what's typed", async () => {
+      const { field } = renderOn(surface, { ...long, ...dispatches });
+      fireEvent.change(field, { target: { value: "ch" } });
+      await keyDownAsync(field, "Enter");
+      expect(field.value).toBe("");
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      expect(highlighted()).toBe("AlphaEnter");
+    });
+
+    it.each(["Enter", "Tab"])("picks once while %s is held", async (key) => {
+      const { field, onAction } = renderOn(surface, { ...long, ...dispatches });
+      fireEvent.mouseMove(screen.getByRole("option", { name: "Charlie" }));
+      await keyDownAsync(field, key);
+      await act(async () => void fireEvent.keyDown(field, { key, repeat: true }));
+      expect(chips()).toEqual(["Remove Charlie"]);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    // Slack's Tab stays on the row it has just picked until Escape, which traps the keyboard.
+    it("lets Tab move on once the gray row is picked", async () => {
+      const { field } = renderOn(surface, { ...long, ...dispatches });
+      expect(await keyDownAsync(field, "Tab")).toBe(false);
+      expect(chips()).toEqual(["Remove Alpha"]);
+      expect(await keyDownAsync(field, "Tab")).toBe(true);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(chips()).toEqual(["Remove Alpha"]);
+    });
+
+    it("keeps the list open after Enter takes a typed ID", async () => {
+      const { field } = renderOn(surface, {
+        ...dispatches,
+        type: "multi_users_select",
+        action_id: "a1",
+      } as unknown as SelectElement);
+      fireEvent.change(field, { target: { value: "U0123456789" } });
+      await keyDownAsync(field, "Enter");
+      expect(chips()).toEqual(["Remove U0123456789"]);
+      expect(field.getAttribute("aria-expanded")).toBe("true");
+      expect(field.value).toBe("");
+    });
   });
 
-  it("closes the list after Enter takes a typed ID", async () => {
-    render(
-      <Select
-        element={{ type: "multi_users_select", action_id: "a1" } as unknown as SelectElement}
-        blockId="b1"
-      />,
-    );
-    const field = screen.getByRole("combobox");
-    fireEvent.click(field);
-    fireEvent.change(field, { target: { value: "U0123456789" } });
-    await keyDownAsync(field, "Enter");
-    expect(screen.getByRole("button", { name: "Remove U0123456789" })).toBeTruthy();
-    expect(screen.queryByRole("listbox")).toBeNull();
+  describe.each(["modal", "home"] as const)("on the surface %s", (surface) => {
+    it.each(["Enter", "Tab"])("closes the list after a pick with %s", async (key) => {
+      const { field, onAction } = renderOn(surface);
+      expect(await keyDownAsync(field, key)).toBe(false);
+      expect(chips()).toEqual(["Remove Alpha"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(document.activeElement).toBe(field);
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the list open after a click pick, with no row highlighted", async () => {
+      const { field } = renderOn(surface);
+      const charlie = screen.getByRole("option", { name: "Charlie" });
+      fireEvent.mouseMove(charlie);
+      await clickAsync(charlie);
+      expect(chips()).toEqual(["Remove Charlie"]);
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      expect(highlighted()).toBeUndefined();
+      expect(document.activeElement).toBe(field);
+      // So Tab picks nothing more.
+      expect(await keyDownAsync(field, "Tab")).toBe(true);
+      expect(chips()).toEqual(["Remove Charlie"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("grays the first row after a click on a match of what's typed", async () => {
+      const { field } = renderOn(surface);
+      fireEvent.change(field, { target: { value: "ch" } });
+      await clickAsync(screen.getByRole("option", { name: /Charlie/ }));
+      expect(field.value).toBe("");
+      expect(highlighted()).toBe("AlphaEnter");
+    });
+
+    it("closes the list after Enter takes a typed ID", async () => {
+      const { field } = renderOn(surface, {
+        type: "multi_users_select",
+        action_id: "a1",
+      } as unknown as SelectElement);
+      fireEvent.change(field, { target: { value: "U0123456789" } });
+      await keyDownAsync(field, "Enter");
+      expect(chips()).toEqual(["Remove U0123456789"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
   });
+
+  // extra/{input,modal,home}/multi-select-kinds@click-elsewhere.
+  describe.each(["message", "modal", "home"] as const)(
+    "pressed again on the surface %s",
+    (surface) => {
+      const press = (target: Element) => {
+        fireEvent.mouseDown(target);
+        return clickAsync(target);
+      };
+      const pressed = {
+        field: () => screen.getByRole("combobox"),
+        "its padding": () => document.querySelector(".sbk-select__control")!,
+      };
+
+      it.each(["field", "its padding"] as const)(
+        "closes its open list on %s, and opens it on the next press",
+        async (where) => {
+          const { field } = renderOn(surface);
+          await clickAsync(screen.getByRole("option", { name: "Bravo" }));
+          await press(pressed[where]());
+          expect(screen.queryByRole("listbox")).toBeNull();
+          expect(document.activeElement).toBe(field);
+          await press(pressed[where]());
+          expect(highlighted()).toBe("AlphaEnter");
+        },
+      );
+
+      // A press released elsewhere sends no click, so nothing answers it.
+      it("opens on a click without a press after a press released elsewhere and Escape", async () => {
+        const { field } = renderOn(surface);
+        fireEvent.mouseDown(field);
+        await keyDownAsync(field, "Escape");
+        await clickAsync(field);
+        expect(screen.getByRole("listbox")).toBeTruthy();
+      });
+
+      it("keeps the list open while something is typed", async () => {
+        const { field } = renderOn(surface);
+        fireEvent.change(field, { target: { value: "br" } });
+        await press(field);
+        expect(screen.getAllByRole("option")).toHaveLength(1);
+      });
+    },
+  );
 
   it("marks the field as enabled with aria-disabled, as Slack's does", () => {
     render(<Select element={element} blockId="b1" />);
@@ -1201,6 +1338,7 @@ describe("<Select> list states", () => {
     const onAction = vi.fn();
     renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement, {
       onAction,
+      surface: "modal",
     });
     const input = screen.getByRole("combobox") as HTMLInputElement;
     input.focus();
@@ -1216,7 +1354,9 @@ describe("<Select> list states", () => {
 
   // contexts/multi_static_select/modal-input@arrow-tab.
   it("picks the row the arrow keys reached in a multi-select on Tab", async () => {
-    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement, {
+      surface: "modal",
+    });
     const input = screen.getByRole("combobox");
     fireEvent.click(input);
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -1251,6 +1391,19 @@ describe("<Select> list states", () => {
     expect(first!.textContent).toContain("Enter");
     expect(last!.hasAttribute("data-active")).toBe(false);
     expect(input.getAttribute("aria-activedescendant")).toBeNull();
+  });
+
+  // Two events of one quick movement, with no render between them.
+  it("grays the first row when the pointer crosses a row and leaves before the list is drawn again", async () => {
+    renderSelect({ ...static3, type: "multi_static_select" } as unknown as SelectElement);
+    await clickAsync(screen.getByRole("combobox"));
+    const [first, , last] = screen.getAllByRole("option");
+    act(() => {
+      fireEvent.mouseMove(last!);
+      fireEvent.mouseLeave(screen.getByRole("listbox"));
+    });
+    expect(first!.textContent).toBe("AlphaEnter");
+    expect(last!.textContent).toBe("Charlie");
   });
 
   // extra/fidelity/multi-static-select/second-picked@down and @escape-down.
@@ -1454,7 +1607,7 @@ describe("<Select> list states", () => {
   // again, and Enter on an option already picked changes nothing.
   it("picks a clicked multi-select's first row with Enter, and never takes a pick away with it", async () => {
     render(
-      <BlockKitProvider>
+      <BlockKitProvider surface="modal">
         <Select
           element={
             {

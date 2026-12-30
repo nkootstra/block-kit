@@ -536,6 +536,7 @@
   "extra/fidelity/multi-external-select/long-content@dark": [],
   "extra/fidelity/multi-external-select/long-content@open": [],
   "extra/fidelity/multi-external-select/open@mobile": [],
+  "extra/fidelity/multi-static-select/far-picked@leave": [],
   "extra/fidelity/multi-static-select/initial-value@open+dark": [],
   "extra/fidelity/multi-static-select/long-content@open+dark": [],
   "extra/fidelity/multi-static-select/long-picked-accessory@dialog+mobile": [],

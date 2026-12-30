@@ -13,7 +13,7 @@ export interface KnownDifference {
 }
 
 const PEOPLE =
-  /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick|all-selects@tab-down/;
+  /(users|conversations|channels)[-_]select|optional-inputs|multi-selects@pick|all-selects@tab-down|multi-select-kinds@(click|enter)-/;
 
 export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
@@ -82,7 +82,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason: "Slack only keeps the rows near the visible ones in the page.",
-    in: /timepicker|static-select\/many-items|(clear|more|datetime)-confirm@time/,
+    in: /timepicker|static-select\/many-items|(clear|more|datetime)-confirm@time|multi-select-kinds/,
     line: /option-\d+\.selected: Slack missing, ours "false"$/,
   },
   {
@@ -97,9 +97,33 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /option-\d+\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
   },
   {
+    reason:
+      "The same: in a modal's and App Home's lower list the picked Color 15 is Slack's tenth row, and none once the list is back at its top.",
+    in: /(modal|home)\/multi-select-kinds@click-far/,
+    line: /option-1[05]\.selected: Slack ("true", ours "false"|"false", ours "true"|missing, ours "true")$/,
+  },
+  {
+    reason:
+      "The replay scrolls that row into view before it clicks, 12px further in ours, whose list keeps its padding in view. Neither list moves after the pick.",
+    in: /(modal|home)\/multi-select-kinds@click-far/,
+    line: /layers\.0\.scrollTop: Slack 168, ours 180$/,
+  },
+  {
     reason: "The same, and Slack counts a group's heading as an option.",
     in: /option-group\/many-items/,
     line: /option-\d+\.selected: Slack ("false", ours missing|missing, ours "false")$/,
+  },
+  {
+    reason:
+      "The same: the chosen Option 18 is Slack's ninth row once the list is scrolled down, and none at its top.",
+    in: /multi-static-select\/far-picked@(clicked|leave)/,
+    line: /option-\d+\.selected: Slack (missing, ours "(true|false)"|"true", ours "false")$/,
+  },
+  {
+    reason:
+      "A wheel as long as the list brings a row under the mouse that Slack hadn't drawn yet, and it isn't highlighted; after a shorter one the row under the mouse is, as ours always is (many-items@wheel).",
+    in: /multi-static-select\/far-picked@leave/,
+    line: /after step [45] .*: activeOption: Slack null, ours "Option 14"$/,
   },
   {
     reason: "A tooltip or card left over from the capture before this one.",
@@ -114,19 +138,36 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     reason:
-      "Enter picks but leaves the list open in this message's field, which has dispatch_action; ours closes it, as in the modals recorded.",
-    in: /multi-static-select\/many-items@wheel/,
-    line: /after step 4 \(key Enter\): (layers|field-1\.expanded|option-\d+\.selected): /,
+      "The same Tab, which Slack keeps on the picked row in a message until Escape; ours moves on to the next select.",
+    in: /input\/multi-select-kinds@(tab|click-tab)/,
+    line: /after step ([6-9]|1[01]) .*: (focus\.(target|name)|field-[12]\.expanded|option-\d+\.selected): /,
   },
   {
     reason:
-      "Slack leaves an input block's multi-select list open after a pick (29 December 2026); ours closes it.",
-    in: /multi-static-select@leave-(hovered|picked)|second-picked@leave/,
-    line: /: (layers: Slack \["popover listbox"\], ours \[\]|field-1\.expanded: Slack "true", ours "false"|option-\d\.selected: Slack "(true|false)", ours missing)$/,
+      "The same Tab again: Slack's list also stays open in a modal's or App Home's block with dispatch_action. The Builder's block options button comes after the field there.",
+    in: /(modal|home)\/multi-select-dispatch@tab/,
+    line: /after step ([5-9]|10) .*: (focus\.\w+|tooltip|layers|field-1\.expanded|option-\d+\.selected): /,
   },
   {
     reason:
-      "The same, and Tab then stays on the gray row Slack has just picked, so it never reaches the third select; Escape lets it go. Ours moves on. Its Tabs are also one ahead, as the Builder has a block options button before each select.",
+      "Slack's Tab goes to the Builder's block options button before the next select, whose list therefore opens a Tab later.",
+    in: /(modal|home)\/multi-select-kinds@(tab|click-tab)/,
+    line: /after step ([4-9]|1[01]) .*: (focus\.\w+|tooltip|layers|field-2\.expanded|option-\d+\.selected): /,
+  },
+  {
+    reason:
+      "A click beside Slack's open list only closes it: a layer over the page takes the click, and the link under it isn't focused.",
+    in: /multi-select-kinds@click-elsewhere/,
+    line: /after step [45] .*: (focus\.\w+: Slack ("field-1"|"combobox"|"Colors"), ours |layers: Slack \["popover"\], ours \[\]$)/,
+  },
+  {
+    reason: "Slack's field has a space between its chips as text, and ours a margin.",
+    in: /multi-select-kinds@(tab|click-tab)/,
+    line: /field-1\.value: Slack "Color 2 Color 1", ours "Color 2Color 1"$/,
+  },
+  {
+    reason:
+      "In a message, Tab stays on the gray row Slack has just picked, so it never reaches the third select; Escape lets it go. Ours moves on on purpose, or the keyboard would be trapped. Its Tabs are also one ahead, as the Builder has a block options button before each select.",
     in: /empty-multi-selects@tab-through/,
     line: /after step ([4-9]|1[0-3]) .*: (focus\.\w+|layers|tooltip|field-\d\.expanded|option-\d\.selected): /,
   },
@@ -249,8 +290,14 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       'Our test directory has nobody named "slackbot", so there is nothing to highlight or pick.',
     // The recordings that type it.
-    in: /(users|conversations)[-_]select\/.*@(pick|submit|dialog-|typed-user)|conversations-select@dialog-find-user|@pick-confirm-(users|conversations)|optional-inputs@submit/,
+    in: /(users|conversations)[-_]select\/.*@(pick|submit|dialog-|typed-user)|conversations-select@dialog-find-user|@pick-confirm-(users|conversations)|optional-inputs@submit|multi-select-kinds@(click|enter)-(person|conversation)/,
     line: /activeOption: Slack "<member>", ours null$|option-1\.(disabled: Slack missing, ours "true"|selected: Slack missing, ours "false")$|(\(key Enter\)|\(click submit-1\)): (layers: |field-\d\.(expanded|value): ).*|(field-1\.value|focus\.\w+|field-\d\.value): Slack ("1 selected"|null|"combobox"|"Select users"), ours /,
+  },
+  {
+    reason:
+      "The same: with nobody picked, ours keeps its list open on what was typed after the pick's wait too. The channel picks compare, and so do the option picks beside them.",
+    in: /multi-select-kinds@(click|enter)-(person|conversation)/,
+    line: /(option-\d+\.selected: Slack "true", ours missing|\(wait 300\): (layers: Slack \[\], ours \["popover listbox"\]|field-\d\.(expanded: Slack "false", ours "true"|value: .*)))$/,
   },
   {
     reason: "Slack's field holds no text while its choice shows over it (typed-select-keyboard).",

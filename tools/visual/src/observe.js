@@ -53,8 +53,9 @@
           '.c-message_actions__group .c-message_actions__button:not([aria-label="More actions"])',
         option: '.ReactModalPortal [role="option"]',
         menuitem: '.ReactModalPortal [role="menuitem"], .ReactModalPortal [role="menuitemradio"]',
-        confirm: ".ReactModalPortal .c-dialog__go",
-        deny: ".ReactModalPortal .c-dialog__cancel",
+        confirm:
+          '.ReactModalPortal [data-qa="dialog_go"], .c-sk-modal_portal [data-qa="dialog_go"]',
+        deny: '.ReactModalPortal [data-qa="dialog_cancel"], .c-sk-modal_portal [data-qa="dialog_cancel"]',
         close: '.c-sk-modal_portal [data-qa="sk_close_modal_button"]',
         richtext: '.ql-editor[role="textbox"]',
         file: ".p-block_kit_input_block .c-fieldset > button.c-button",

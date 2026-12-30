@@ -287,17 +287,65 @@ describe("capture.js holding real input", () => {
     await page.close();
   });
 
-  it("stops for a reload when a list left open ignores Escape", async () => {
-    // A multi-select's list ignores Escape; only a fresh page closes it.
-    const failed = await capture(
+  // Slack's multi-select opens its list again as the payload after an @open item loads. The probe's
+  // first click then closed the list instead of opening it, and its pick found no option
+  // (catalog/input/multi-static-select@pick+mobile, 28 December 2026). This list closes on a real
+  // Escape only.
+  it("closes a list an earlier item left open before a probe's first step", async () => {
+    const { page, output, seen } = await capture(
       BUILDER,
-      [{ name: "catalog/actions/button", payload: {} }],
-      {},
+      [
+        {
+          name: "catalog/actions/colours@pick",
+          payload: {},
+          probe: { steps: [{ click: "field-1" }, { click: "option-2" }] },
+        },
+      ],
+      { lookup: 500 },
       async (p) => {
+        await p.evaluate(() => {
+          const field = document.querySelector('[role="combobox"]')!;
+          field.addEventListener(
+            "click",
+            (e) => {
+              const list = document.querySelector(".ReactModalPortal");
+              if (!list) return;
+              list.remove();
+              e.stopImmediatePropagation();
+            },
+            { capture: true },
+          );
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && e.isTrusted)
+              document.querySelector(".ReactModalPortal")?.remove();
+          });
+        });
         await p.locator('[role="combobox"]').click();
         await p.mouse.move(890, 590);
       },
-    ).then(
+    );
+    expect(seen.map((s) => s.key ?? s.do)).toEqual(["Escape", "click", "click"]);
+    const { observations } = output.behaviour["catalog/actions/colours@pick"];
+    expect(observations.map((o: { layers: unknown[] }) => o.layers.length)).toEqual([0, 1, 0]);
+    expect(await page.locator('[role="combobox"]').textContent()).toBe("Green");
+    await page.close();
+  });
+
+  it.each([
+    ["a rest capture", { name: "catalog/actions/button", payload: {} }],
+    [
+      "a probe",
+      {
+        name: "catalog/actions/colours@pick",
+        payload: {},
+        probe: { steps: [{ click: "field-1" }] },
+      },
+    ],
+  ])("stops for a reload before %s when a list left open ignores Escape", async (_, item) => {
+    const failed = await capture(BUILDER, [item], {}, async (p) => {
+      await p.locator('[role="combobox"]').click();
+      await p.mouse.move(890, 590);
+    }).then(
       () => "",
       (e: Error) => String(e),
     );
@@ -347,6 +395,76 @@ describe("capture.js holding real input", () => {
     );
     await page.close();
   });
+
+  // Since 28 December 2026 Slack mounts its selection dialog in a Slack Kit modal's portal, and its
+  // buttons have lost their `c-dialog__go` and `c-dialog__cancel` classes. Its field, its buttons and
+  // the dialog itself weren't found, and it stayed open over the next item
+  // (contexts/multi_static_select/accessory@dialog-chosen-option-1+dark).
+  describe.each(["ReactModalPortal", "c-sk-modal_portal"])(
+    "with a selection dialog in .%s",
+    (portal) => {
+      const openDialog = (p: Page) =>
+        p.evaluate((className) => {
+          document.querySelector(".c-button--danger")!.addEventListener("click", () => {
+            const el = document.createElement("div");
+            el.className = className;
+            el.innerHTML =
+              '<div class="ReactModal__Overlay c-dialog" style="position:fixed;inset:200px 0 0 0"><div class="ReactModal__Content c-dialog__content" role="dialog">' +
+              '<div role="combobox" contenteditable="true" aria-label="Select items" style="height:30px"></div>' +
+              '<button data-qa="dialog_cancel" type="button">Cancel</button><button data-qa="dialog_go" type="button">Confirm</button></div></div>';
+            el.querySelector('[data-qa="dialog_cancel"]')!.addEventListener("click", () =>
+              el.remove(),
+            );
+            el.querySelector('[data-qa="dialog_go"]')!.addEventListener("click", () => {
+              document.querySelector(".c-button")!.textContent = "Confirmed";
+              el.remove();
+            });
+            document.body.append(el);
+          });
+        }, portal);
+
+      it("finds its field by name and its buttons by address", async () => {
+        const steps = [
+          { click: "button-2" },
+          { click: { role: "combobox", name: "Select items" } },
+          { type: "ab" },
+          { click: "confirm-1" },
+        ];
+        const { page, output } = await capture(
+          BUILDER,
+          [{ name: "catalog/actions/colours@poke", payload: {}, probe: { steps } }],
+          { lookup: 500 },
+          openDialog,
+        );
+        const { observations } = output.behaviour["catalog/actions/colours@poke"];
+        expect(observations[2].focus).toMatchObject({ role: "combobox", where: "layer" });
+        expect(observations[3].layers).toHaveLength(1);
+        expect(observations[4].layers).toEqual([]);
+        expect(await page.locator(".c-button").first().textContent()).toBe("Confirmed");
+        await page.close();
+      });
+
+      it("closes it before the next item", async () => {
+        const { page, output } = await capture(
+          BUILDER,
+          [
+            {
+              name: "catalog/actions/colours@poke",
+              payload: {},
+              probe: { steps: [{ click: "button-2" }] },
+            },
+            { name: "catalog/actions/button", payload: {} },
+          ],
+          {},
+          openDialog,
+        );
+        expect(metaJson(output.references["catalog/actions/button"])).not.toContain(
+          '"kind":"dialog"',
+        );
+        await page.close();
+      });
+    },
+  );
 
   it("moves the pointer off before a probe's snapshot, unless the step before it hovers", async () => {
     const run = (steps: object[]) =>

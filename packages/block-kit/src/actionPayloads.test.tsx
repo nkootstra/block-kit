@@ -25,6 +25,7 @@ import { CHARACTER_DISPATCH_DELAY } from "./elements/characterDispatch";
 import { clickAsync, keyDownAsync } from "./elements/test-utils";
 import { Message } from "./Message";
 import type { BlockActionsPayload } from "./payloads";
+import { HomeTab } from "./surfaces/HomeTab";
 import { Modal } from "./surfaces/Modal";
 
 afterEach(() => {
@@ -492,9 +493,8 @@ function probeInteraction(name: string): (() => Promise<void>) | undefined {
           : (el.querySelector<HTMLElement>('input[role="combobox"]') ??
             el.querySelector<HTMLElement>(TABBABLE) ??
             el);
-        focusable.focus();
-        // The press opens the closed list of a multi-select's field that has the focus already.
-        fireEvent.mouseDown(el);
+        // In the browser's order: the press comes first, and moves the focus unless it's prevented.
+        if (fireEvent.mouseDown(el)) focusable.focus();
         await clickAsync(el);
       } else if ("hover" in step) fireEvent.mouseEnter(probeTarget(step.hover));
       // jsdom lays nothing out, so the pointer goes to the row the recording saw highlighted.
@@ -688,6 +688,25 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
   "contexts/multi_static_select/modal-input@typed-pointed-tab":
     "an input block without dispatch_action sends nothing",
+  ...Object.fromEntries(
+    ["input", "modal", "home"].flatMap((surface) =>
+      [
+        "click-elsewhere",
+        "click-far",
+        "click-leave",
+        "click-person",
+        "click-tab",
+        "enter",
+        "enter-channel",
+        "enter-conversation",
+        "enter-person",
+        "tab",
+      ].map((probe) => [
+        `extra/${surface}/multi-select-kinds@${probe}`,
+        "an input block without dispatch_action sends nothing",
+      ]),
+    ),
+  ),
 };
 
 const payloadFile = (name: string): Record<string, unknown> =>
@@ -723,6 +742,7 @@ function fixtureBlocks(name: string) {
 /** The fixture where it was recorded: a modal's state also lists the inputs nobody touched. */
 function Surface({ name }: { name: string }) {
   const json = fixture(name);
+  if (json.type === "home") return <HomeTab view={json} />;
   return json.type === "modal" ? <Modal view={json} /> : <Message blocks={fixtureBlocks(name)} />;
 }
 
@@ -806,7 +826,7 @@ describe("block_actions payloads match Block Kit Builder's Actions Preview", () 
       freeze(name);
       render(
         <BlockKitProvider {...PROVIDER[name]} onPayload={(p) => (payload = p)}>
-          <Message blocks={fixtureBlocks(name)} />
+          <Surface name={name} />
         </BlockKitProvider>,
       );
       await interactionFor(name)!();
