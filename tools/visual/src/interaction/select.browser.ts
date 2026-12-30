@@ -1985,18 +1985,23 @@ inEachEngine((engine, harness) => {
             ? { blocks }
             : { view: { type: "modal", title: plain("Task"), blocks } },
         );
-        const list = page.locator(".sbk-select__menu");
+        const rows = page.locator('[role="option"]');
+        const active = () =>
+          rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
         await page.locator(".sbk-select__input").click();
-        const box = (await list.boundingBox())!;
-        await page.mouse.move(box.x + 40, box.y + 100);
+        await rows.nth(2).hover();
+        await becomes(active, 2);
         await page.mouse.wheel(0, 600);
-        await page.waitForFunction(
-          () => document.querySelector(".sbk-select__menu")!.scrollTop === 600,
-        );
-        await page.waitForFunction(() => {
-          const row = document.querySelector("[data-active]")?.textContent;
-          return row && row !== "Color 1 of the longest listEnter";
-        });
+        // WebKit scrolls smoothly, and on Linux it never stood at exactly 600, so wait for it to stop with
+        // another row highlighted.
+        const at = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
+        for (let still = 0, last = 0, tries = 0; still < 10 && tries < 80; tries++) {
+          await page.waitForTimeout(50);
+          const now = await at();
+          still = now > 0 && now === last ? still + 1 : 0;
+          last = now;
+        }
+        expect(await active()).toBeGreaterThan(5);
         await page.mouse.down();
         await page.mouse.up();
         const chips = page.locator(".sbk-select__chip");
