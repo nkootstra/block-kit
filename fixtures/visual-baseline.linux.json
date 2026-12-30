@@ -975,6 +975,8 @@
   "contexts/multi_static_select/accessory@dialog": 0,
   "contexts/multi_static_select/accessory@dialog-chosen-option-1": 0,
   "contexts/multi_static_select/accessory@dialog-chosen-option-1+dark": 0,
+  "contexts/multi_static_select/accessory@dialog-escaped-tab": 0,
+  "contexts/multi_static_select/accessory@dialog-escaped-typed": 0,
   "contexts/multi_static_select/accessory@dialog-focus-tab-3": 0,
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+dark": 0,
   "contexts/multi_static_select/accessory@dialog-focus-tab-3+mobile": 0,
