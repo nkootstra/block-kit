@@ -544,8 +544,9 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   double click, does nothing. Clicks from a script always count.
 - After 0.13.1, the text of that question shows as it is written, as Slack now does: `*bold*` keeps its asterisks, a
   link its `<https://example.com|label>`, and an emoji its `:name:`, also when you typed the character. A `&`
-  shows as `&amp;`, and in `mrkdwn` a bare URL gets `<` and `>` around it. Write it without markup. A test that
-  looks for the bold text or the link finds the written text instead.
+  shows as `&amp;`, a `<` or `>` outside a link or mention as `&lt;` or `&gt;`, and in `mrkdwn` a bare URL gets `<`
+  and `>` around it. Write it without markup. A test that looks for the bold text or the link finds the written text
+  instead.
 - After 0.13.1, the dialog is 16px taller and has 28px of room at its sides, as Slack now draws it.
 - `{ confirm: false }` in the [testing helpers](/guides/testing) still ends with nothing open and nothing picked.
 
