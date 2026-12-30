@@ -286,7 +286,8 @@ does. A name too long for the field is cut off with an ellipsis, so its "x" stay
 chip with its "x" fires the action with the remaining `selected_options`, after its `confirm` if it has
 one. So does a second Backspace in the empty field, which removes the last chip; as in Slack, the first
 only closes the list and marks that chip in blue. As the chip goes, the list opens again in a message and
-in a block with `dispatch_action`; in a modal not after the last chip. The [keys](#keyboard) below say how to mark another:
+in a block with `dispatch_action`; in a modal not after the last chip. Its first row is gray, and Enter or Tab
+picks it: to move on after removing a chip, press Escape first. The [keys](#keyboard) below say how to mark another:
 
 <Preview
   payload={{

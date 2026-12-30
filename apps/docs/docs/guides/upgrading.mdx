@@ -504,8 +504,8 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
 - **Backspace in the empty field:** the first one closes the list and marks the last chip in blue, and a second one
   removes it and sends the action. It did nothing there. After 0.13.1, the second one also marks the chip before it,
   as in Slack, so a third one removes that at once. A test that pressed twice for each chip now removes too many.
-  In a message and in a block with `dispatch_action` the list opens again as the chip goes, so Enter then picks its
-  first row and Escape closes it. In a modal it closes with the last chip.
+  In a message and in a block with `dispatch_action` the list opens again as the chip goes, so Enter or Tab then
+  picks its first row and Escape closes it. In a modal it closes with the last chip.
   The mark stays through ArrowDown, Escape and a pick, so a Backspace after those removes the chip too; a pick that
   a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the
   marked one.

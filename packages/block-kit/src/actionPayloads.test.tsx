@@ -683,6 +683,8 @@ const KNOWN_UNSENT: Record<string, string> = {
     "an input block without dispatch_action sends nothing",
   "extra/input/multi-select-backspace@backspace":
     "an input block without dispatch_action sends nothing",
+  "extra/input/multi-select-backspace@backspace-tab":
+    "an input block without dispatch_action sends nothing",
   "extra/input/multi-select-backspace@chip-click":
     "an input block without dispatch_action sends nothing",
   "extra/input/multi-select-backspace@delete":
