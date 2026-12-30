@@ -403,6 +403,44 @@ inEachEngine((engine, harness) => {
       expect(await state()).toEqual({ chips: ["Bravo"], lists: 0, focused: true });
     });
 
+    // The click leaves the focus in the field, so no blur drops the mark.
+    it.each([
+      ["another chip", "Alpha", ["Bravo", "Charlie"]],
+      ["the marked chip", "Charlie", ["Alpha", "Bravo"]],
+    ])("leaves no chip marked after a click on the x of %s", async (_, name, left) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const marked = page.locator(".sbk-select__chip--marked");
+      const chips = page.locator(".sbk-select-dialog__field .sbk-select__chip");
+      await page.locator(".sbk-select-dialog__input").click();
+      await page.keyboard.press("Backspace");
+      expect(await marked.allInnerTexts()).toEqual(["Charlie"]);
+      const remove = page.getByRole("button", { name: `Remove ${name}` });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await chips.allInnerTexts()).toEqual(left);
+      expect(await marked.count()).toBe(0);
+
+      // Picked again, it comes back without a mark.
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("option", { name }).click();
+      await remove.waitFor();
+      expect(await marked.count()).toBe(0);
+    });
+
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
     // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
     // the row's right. A click pick drops it, and it is back once the pointer leaves the list
