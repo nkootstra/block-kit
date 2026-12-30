@@ -26,12 +26,12 @@
   },
   "@pick-asks": {
     "payload": "9829fa8ab3fa4cbe4db6fc1bbf945cbba33aafd72f2396680ea1a494bf5bf8fe",
-    "reference": "0770f579d476843bf83c9405fd5a459b6464157603c0a2462221cecac28cb894",
-    "captured": "2026-12-25"
+    "reference": "23110fa6c52a23fbd8829184f5ac48ccaabd08fa2a466c62beab2ab4619c257b",
+    "captured": "2026-12-30"
   },
   "@pick-asks+dark": {
     "payload": "9829fa8ab3fa4cbe4db6fc1bbf945cbba33aafd72f2396680ea1a494bf5bf8fe",
-    "reference": "cf692e2c654cdb78fe21278b33f4b8c9ea0e91d71b5e86b3683898ccbd8c4e51",
-    "captured": "2026-12-25"
+    "reference": "5858befdba98105030481da4cfb9ba9ad0911950f8842addf2768b6789f04728",
+    "captured": "2026-12-30"
   }
 }

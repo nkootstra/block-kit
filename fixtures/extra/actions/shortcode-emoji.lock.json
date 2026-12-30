@@ -6,13 +6,13 @@
   },
   "@asks": {
     "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
-    "reference": "3d5cd5aef1c6c6d09fa1c3eed5f9d45a366ac5cf81f6d7ebe71d83d824c767f4",
-    "captured": "2026-12-24"
+    "reference": "122f177f3147c15570b2cf8533d81f35cd2a42b9a018582531c9e8f71b9c1ed7",
+    "captured": "2026-12-30"
   },
   "@asks+dark": {
     "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",
-    "reference": "0f5d4dd2992038b7ad808863cdfc744f89e27c23c7cc1727a7ca65787db9e49f",
-    "captured": "2026-12-24"
+    "reference": "90be30c1e9c27ca4c1fdbddf987061f2e9fafa1a628907ffbe6bf54457df8972",
+    "captured": "2026-12-30"
   },
   "@dark": {
     "payload": "71fd58b6a7c7dfd64bb9a5cba69047feb93f865ed1d425c5e79aaa6cb8067f1a",

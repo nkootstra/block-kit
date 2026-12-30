@@ -563,10 +563,10 @@ inEachEngine((_engine, harness) => {
       await page.waitForSelector(".sbk-confirm");
       return page;
     };
-    // Captured in Block Kit Builder (`extra/actions/more-elements@confirm`): a 520 x 166.5 dialog
-    // with a 68px header whose 36px close button reaches 8px into the padding, one 22.5px body line
-    // and a 76px footer.
-    it("lays the confirm dialog out at Slack's 520 x 166.5, with a 36px close button", async () => {
+    // Captured in Block Kit Builder (`extra/actions/more-elements@confirm`): a 520 x 210 dialog
+    // with a 76px header whose 36px close button reaches 8px into the padding, one body line in the
+    // 50px a text gets at least, and an 84px footer.
+    it("lays the confirm dialog out at Slack's 520 x 210, with a 36px close button", async () => {
       const page = await open();
       await settle(page);
       const geometry = await page.evaluate(() => {
@@ -582,9 +582,9 @@ inEachEngine((_engine, harness) => {
         };
       });
       expect(geometry).toEqual({
-        dialog: [520, 166.5],
-        header: [0, 0, 520, 68],
-        close: [468, 16, 36, 36],
+        dialog: [520, 210],
+        header: [0, 0, 520, 76],
+        close: [464, 20, 36, 36],
       });
     });
 
@@ -616,18 +616,18 @@ inEachEngine((_engine, harness) => {
         radius: "8px",
         shadow: "rgba(29, 28, 29, 0.13) 0px 0px 0px 1px, rgba(0, 0, 0, 0.35) 0px 18px 48px 0px",
       });
-      expect((await css(page, ".sbk-confirm__header")).padding).toBe("16px 24px");
-      expect((await css(page, ".sbk-confirm__title")).font).toBe("900 22px/30px");
+      expect((await css(page, ".sbk-confirm__header")).padding).toBe("20px 28px");
+      expect((await css(page, ".sbk-confirm__title")).font).toBe("900 22px/27.5px");
       // Measured in Block Kit Builder (`extra/actions/more-elements@confirm`).
       expect((await css(page, ".sbk-confirm__close")).size).toBe("36 x 36");
       const body = await css(page, ".sbk-confirm__text");
       // On Slack's 22.5px line since December 2026 (22px before): `@confirm` references captured on
       // 13 December measure 22.5px.
       expect({ padding: body.padding, font: body.font }).toEqual({
-        padding: "0px 24px",
+        padding: "0px 28px",
         font: "400 15px/22.5px",
       });
-      expect((await css(page, ".sbk-confirm__actions")).padding).toBe("20px 24px");
+      expect((await css(page, ".sbk-confirm__actions")).padding).toBe("24px 28px");
     });
 
     // `extra/fidelity/confirm/long-content@confirm`: a mrkdwn body's wrapped lines sit 22.5px apart
@@ -655,7 +655,7 @@ inEachEngine((_engine, harness) => {
       expect(height).toBe(lines * 22.5);
     });
 
-    // `extra/confirm/longest@confirm`: a 256.5px dialog, whose title ends 6px before the close button.
+    // `extra/confirm/longest@confirm`: a dialog whose title ends 8px before the close button.
     it("keeps a long title on one line, cut off with an ellipsis", async () => {
       const long = structuredClone(withConfirm);
       const button = (long.blocks![0] as { elements: { confirm: { title: unknown } }[] })
@@ -673,7 +673,7 @@ inEachEngine((_engine, harness) => {
         cutOff: el.scrollWidth > el.clientWidth,
         ellipsis: getComputedStyle(el).textOverflow,
       }));
-      expect(title).toEqual({ width: 438, height: 30, cutOff: true, ellipsis: "ellipsis" });
+      expect(title).toEqual({ width: 428, height: 27.5, cutOff: true, ellipsis: "ellipsis" });
     });
 
     it("draws Slack's 36px dialog buttons", async () => {
