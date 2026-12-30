@@ -153,8 +153,10 @@ export function SelectDialog({
     closeList: () => combo.setOpen(false),
     onMove: () => setRemoved(undefined),
     remove: (id, byTyping) => {
-      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there).
-      if (!byTyping) combo.setOpen(false);
+      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there). With the list
+      // closed, text Escape left stays
+      // (`extra/fidelity/multi-static-select/picked-accessory@dialog-chip-typed-closed`).
+      if (!byTyping && combo.open) combo.setOpen(false);
       setRemoved(draft.find((d) => optionId(d) === id));
       setDraft((current) => current.filter((d) => optionId(d) !== id));
     },
@@ -197,8 +199,8 @@ export function SelectDialog({
 
   /**
    * A press on a chip marks it and gives the field the focus, with its list closed. On an open list it
-   * only closes that (`extra/fidelity/multi-static-select/picked-accessory@chip-click` and
-   * `@chip-click-open`).
+   * only closes that and clears what's typed (`extra/fidelity/multi-static-select/picked-accessory@chip-click`,
+   * `@chip-click-open` and `@chip-click-typed-open`).
    */
   function pressField(e: MouseEvent<HTMLDivElement>) {
     mark.clear();

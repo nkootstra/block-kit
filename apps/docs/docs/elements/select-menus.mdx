@@ -288,7 +288,8 @@ one. So does a second Backspace in the empty field, which removes the last chip;
 only closes the list and marks that chip in blue. As the chip goes, the list opens again in a message and
 in a block with `dispatch_action`; in a modal not after the last chip. Removing the last chip sends an empty
 `selected_options`, so your app hears that nothing is selected. A click on a chip marks that one, for
-Backspace, Delete or a typed character to remove; while the list is open, it only closes the list. The
+Backspace, Delete or a typed character to remove; while the list is open, it only closes the list and
+clears what you typed. The
 [keys](#keyboard) below say how to mark one without the mouse:
 
 <Preview
@@ -343,7 +344,8 @@ The list stays open while you pick with the pointer: a picked option stays in it
 doesn't take it away again. The "x" on its chip does. While the list is open, a click on that "x" only closes the list,
 as in Slack, and the next one removes the chip. Backspace in the empty field removes chips too: the first one closes
 the list and marks the last chip, and the second one removes it, as in an `input` block. A click on a chip
-marks that one. Once the pointer leaves the list, the first row is grayed again. The list moves
+marks that one, which on a phone also opens the keyboard; while the list is open, it only closes the list and
+clears what you typed. Once the pointer leaves the list, the first row is grayed again. The list moves
 down as the field grows with its chip, and each pick shows on the button at once ("2 selected"), as
 it does in the Slack client, but nothing is sent until **Confirm**, which fires one action with
 every pick (`selected_options`, `selected_users` and so on; a static select adds its `placeholder`).

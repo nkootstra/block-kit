@@ -11,8 +11,9 @@ import { isShortcut } from "./isShortcut";
  * (@mark-moves). Backspace, Delete or a typed character takes the marked chip, as it would a
  * selection (@backspace-yes, @mark-delete, @mark-typed). Backspace then marks the one before it, so
  * the next press takes that (contexts/multi_static_select/modal-input@backspaces), if there is one
- * (@mark-pick there). A click on a chip marks that one while the list is
- * closed (extra/input/multi-select-backspace@chip-click).
+ * (@mark-pick there). A click on a chip marks that one while the list is closed
+ * (extra/input/multi-select-backspace@chip-click), also with text in the field, which stays as
+ * Backspace takes the chip (@chip-click-typed-closed).
  */
 export function useChipMark({
   ids,
@@ -23,7 +24,7 @@ export function useChipMark({
 }: {
   /** The chips' ids, in the order they're drawn. */
   ids: string[];
-  /** What's typed in the field: the keys are the text's own while there is any. */
+  /** What's typed in the field: the keys are the text's own while there is any and no chip is marked. */
   typed: string;
   /** Called as a key marks a chip. */
   closeList: () => void;
@@ -44,7 +45,12 @@ export function useChipMark({
 
   /** Answers a key for the chips, and says whether it was one. */
   function onKey(e: KeyboardEvent<HTMLInputElement>): boolean {
-    if (typed !== "" || ids.length === 0 || isComposing(e)) return false;
+    if ((typed !== "" && marked < 0) || ids.length === 0 || isComposing(e)) return false;
+    if (typed !== "" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      clear();
+      onMove();
+      return false;
+    }
     if (e.key === "ArrowRight" && marked >= 0 && !isShortcut(e)) {
       clear();
       onMove();
@@ -52,6 +58,8 @@ export function useChipMark({
     }
     const removes = e.key === "Backspace" || (e.key === "Delete" && marked >= 0);
     if (!removes && (e.key !== "ArrowLeft" || isShortcut(e))) return false;
+    // The key takes the chip and not a character of the text.
+    if (removes && typed !== "") e.preventDefault();
     // Holding the key to empty the field stops there.
     if (removes && e.repeat) return true;
     if (removes && marked >= 0) {
@@ -67,11 +75,11 @@ export function useChipMark({
 
   /**
    * Marks the chip a press landed on, and says whether it did. Not on its "x", which takes the chip at
-   * once, and not with text in the field, whose keys are the text's own.
+   * once.
    */
   function onPress(target: Element): boolean {
     const chip = target.closest(".sbk-select__chip");
-    if (typed !== "" || !chip || target.closest(".sbk-select__chip-remove")) return false;
+    if (!chip || target.closest(".sbk-select__chip-remove")) return false;
     onMove();
     setMarkedId(ids[[...chip.parentElement!.querySelectorAll(".sbk-select__chip")].indexOf(chip)]);
     return true;

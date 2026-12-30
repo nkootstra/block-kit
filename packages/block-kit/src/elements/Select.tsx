@@ -1038,7 +1038,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
             }
             e.preventDefault();
             // The focus opens the list, but a press on a chip leaves it closed. On an open list it
-            // only closes it (`extra/input/multi-select-backspace@chip-click-open`).
+            // only closes it (`extra/input/multi-select-backspace@chip-click-open`), and clears what's
+            // typed (`@chip-click-typed-open`).
             if (!disabled && !open && e.button === 0 && mark.onPress(at)) {
               pressesChip.current = true;
               input.focus();
@@ -1046,7 +1047,10 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               return;
             }
             input.focus();
-            if (closes) combo.setOpen(false);
+            if (open && e.button === 0 && at.closest(".sbk-select__chip")) {
+              combo.setOpen(false);
+              setQuery("");
+            } else if (closes) combo.setOpen(false);
             else combo.openAsClicked();
           }}
         >

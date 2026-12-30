@@ -2692,15 +2692,46 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
   });
 
-  it("leaves what Escape left typed alone on a click on a chip", async () => {
+  // extra/input/multi-select-backspace@chip-click-typed-open.
+  it("closes the open list and clears what's typed on a click on a chip, and marks none", async () => {
     const { chips, field } = renderField();
     await clickAsync(field);
     await act(async () => void fireEvent.change(field, { target: { value: "ch" } }));
-    await keyDownAsync(field, "Escape");
     await clickChip("Alpha");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(field).toHaveProperty("value", "");
     expect(marked()).toEqual([]);
-    await act(async () => void fireEvent.change(field, { target: { value: "cha" } }));
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+  });
+
+  describe("with typed text left by Escape", () => {
+    async function leaveTyped() {
+      const all = renderField();
+      await clickAsync(all.field);
+      await act(async () => void fireEvent.change(all.field, { target: { value: "ch" } }));
+      await keyDownAsync(all.field, "Escape");
+      return all;
+    }
+
+    // extra/input/multi-select-backspace@chip-click-typed-closed.
+    it("marks a clicked chip, and Backspace takes that chip and leaves the text", async () => {
+      const { chips, field } = await leaveTyped();
+      await clickChip("Alpha");
+      expect(marked()).toEqual(["Alpha"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      // The browser deletes a character unless the key is prevented.
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual(["Remove Bravo"]);
+      expect(field).toHaveProperty("value", "ch");
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["CharlieEnter"]);
+    });
+
+    it("leaves the arrow keys to the text, and drops the mark", async () => {
+      const { field } = await leaveTyped();
+      await clickChip("Bravo");
+      expect(await keyDownAsync(field, "ArrowLeft")).toBe(true);
+      expect(marked()).toEqual([]);
+    });
   });
 
   // contexts/multi_static_select/modal-input@mark-pick.

@@ -539,6 +539,29 @@ describe("a multi_static_select section accessory", () => {
       expect(chips()).toHaveLength(3);
     });
 
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-open.
+    it("closes the open list and clears what's typed on a click on a chip, and marks none", async () => {
+      const { field } = await openWithPicks();
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      await clickChip("Alpha");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(field.value).toBe("");
+      expect(marked()).toBeUndefined();
+    });
+
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-closed.
+    it("marks a clicked chip with text left by Escape, and Backspace takes only that chip", async () => {
+      const { field } = await openWithPicks();
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      await keyDownAsync(field, "Escape");
+      await clickChip("Alpha");
+      expect(marked()).toBe("Alpha");
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual(["Bravo", "Charlie"]);
+      expect(field.value).toBe("a");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
     it("marks the last pick with Backspace, and removes it with the next, unsent", async () => {
       const { field, onAction } = await openWithPicks();
       await keyDownAsync(field, "Backspace");
