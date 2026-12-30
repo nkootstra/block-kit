@@ -113,7 +113,8 @@ describe("a chip's address in a probe step", () => {
   it("counts the message's chips, also while a dialog shows some", async () => {
     await page.setContent(`<div id="sbk-render">${chip("field")}</div>${chip("dialog")}`);
     expect(await idOf("chip-1")).toBe("field");
-    expect(locate(page, "chip-2")).rejects.toThrow("our rendering has no chip-2");
+    const missing = await locate(page, "chip-2").catch((error: Error) => error.message);
+    expect(missing).toContain("our rendering has no chip-2");
   });
 
   // A section accessory's multi-select is a button in the message.
