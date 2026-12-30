@@ -2465,8 +2465,24 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
     await keyDownAsync(field, "Backspace");
     expect(chips()).toEqual(["Remove Alpha"]);
-    expect(marked()).toEqual([]);
     expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // contexts/multi_static_select/modal-input@backspaces and @mark-pick.
+  it("marks the chip before the one Backspace took, so the next Backspace takes that", async () => {
+    const { chips, field } = renderField({
+      initial_options: [opt("a", "Alpha"), opt("b", "Bravo"), opt("c", "Charlie")],
+    });
+    await clickAsync(field);
+    await act(async () => field.focus());
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "Backspace");
+    expect(marked()).toEqual(["Bravo"]);
+    await keyDownAsync(field, "ArrowLeft");
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Bravo"]);
+    // Nothing is before the first chip.
+    expect(marked()).toEqual([]);
   });
 
   // extra/actions/clear-confirm@mark-stays and @mark-moves.
@@ -2584,6 +2600,18 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(chips()).toEqual(["Remove Alpha"]);
   });
 
+  // As before the marks were shared with the selection dialog, whose list does close
+  // (contexts/multi_static_select/accessory@dialog-mark-open).
+  it("leaves a list ArrowDown opened open while Backspace takes the marked chip", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await keyDownAsync(field, "Backspace");
+    await keyDownAsync(field, "ArrowDown");
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Alpha"]);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
   // contexts/multi_static_select/modal-input@mark-pick.
   it("keeps the mark through a pick, so the next Backspace takes that chip", async () => {
     const { chips, field } = renderField();
@@ -2626,8 +2654,19 @@ describe("removing a chip of a multi-select in an input block", () => {
       expect(status()).toBe("Alpha marked, press Backspace to remove");
       await keyDownAsync(field, "Backspace");
       expect(status()).toBe("Alpha removed");
-      // Unmarking the next one doesn't say it again.
+      // Marking and unmarking the next one doesn't say it again.
       await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "ArrowRight");
+      expect(status()).toBe("");
+    });
+
+    it("says which chip went and which is marked next", async () => {
+      const { field } = renderField();
+      await clickAsync(field);
+      await act(async () => field.focus());
+      await keyDownAsync(field, "Backspace");
+      await keyDownAsync(field, "Backspace");
+      expect(status()).toBe("Bravo removed. Alpha marked, press Backspace to remove");
       await keyDownAsync(field, "ArrowRight");
       expect(status()).toBe("");
     });
@@ -2660,6 +2699,7 @@ describe("removing a chip of a multi-select in an input block", () => {
     it("says nothing was removed when the reader answers no", async () => {
       const { field } = renderField({ confirm });
       await clickAsync(field);
+      await act(async () => field.focus());
       await keyDownAsync(field, "Backspace");
       await keyDownAsync(field, "Backspace");
       await clickAsync(screen.getByRole("button", { name: "Keep it" }));

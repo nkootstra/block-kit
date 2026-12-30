@@ -1985,18 +1985,26 @@ inEachEngine((engine, harness) => {
             ? { blocks }
             : { view: { type: "modal", title: plain("Task"), blocks } },
         );
-        const list = page.locator(".sbk-select__menu");
+        const rows = page.locator('[role="option"]');
+        const active = () =>
+          rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
         await page.locator(".sbk-select__input").click();
-        const box = (await list.boundingBox())!;
-        await page.mouse.move(box.x + 40, box.y + 100);
+        await rows.nth(2).hover();
+        await becomes(active, 2);
         await page.mouse.wheel(0, 600);
-        await page.waitForFunction(
-          () => document.querySelector(".sbk-select__menu")!.scrollTop === 600,
-        );
-        await page.waitForFunction(() => {
-          const row = document.querySelector("[data-active]")?.textContent;
-          return row && row !== "Color 1 of the longest listEnter";
-        });
+        // WebKit scrolls smoothly, and can name the row under the mouse from before the end. So wait
+        // until the list and the highlight stand still, wherever that is.
+        const top = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
+        let now = { top: 0, active: 2 };
+        for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
+          await page.waitForTimeout(50);
+          const next = { top: await top(), active: await active() };
+          still =
+            next.top === now.top && next.active === now.active && next.active > 2 ? still + 1 : 0;
+          now = next;
+        }
+        expect(now.top).toBeGreaterThan(0);
+        expect(now.active).toBeGreaterThan(2);
         await page.mouse.down();
         await page.mouse.up();
         const chips = page.locator(".sbk-select__chip");
