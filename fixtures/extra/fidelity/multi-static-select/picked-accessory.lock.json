@@ -1,0 +1,37 @@
+{
+  "": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "36f45ce0c0b2a8f8f079f03bcdf16f46c78142d802401c5ecaa34b557de1e6d1",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-clicked": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "e4c63e8de6584835c70f84e7a7d9906c60912cf7ea3f0e6882d24d8e2fb78ecb",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-typed-backspaces": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "2e205501331c7ff0f5eaf94e8de8bbecb2f79bf2f54e74f9c85d0ae2dbda1241",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-typed-closed": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "ba1b45783ee73bd69cd144876012f69843990737a1625141bbe0ee93bb87d718",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-typed-down": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "edfd731b206b2cc18201e5dd0d800ad7e7d6b01de3dd5aa856a175eaa0a90d01",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-typed-on": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "b1e17fb213d260dfe7da79930ad06e7c9ea209dd418d3e4d2bb2e3a60ef6c39d",
+    "captured": "2026-12-30"
+  },
+  "@dialog-chip-typed-open": {
+    "payload": "7ec589a0b696e9337e4995ad2813a765a02f15195f901f931c18fff578a55320",
+    "reference": "ed98376d24a5227891e7594db19db61de41848b91b1a6daebd1baed9f12407dd",
+    "captured": "2026-12-30"
+  }
+}

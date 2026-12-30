@@ -1524,7 +1524,8 @@ nothing is clicked), `{ "key": "Shift+Tab" }` (Playwright's key names), `{ "type
 input), `{ "wheel": 280 }` (the wheel turned that many pixels down where the pointer rests),
 `{ "leave": true }` (the pointer moved off the preview and off an open list, which stays open) or
 `{ "snapshot": "<label>" }`; a target is a control address or
-`{ "role": "option", "name": "Bravo" }` for something in an open layer. `"snapshot": true` also
+`{ "role": "option", "name": "Bravo" }` for something in an open layer. `chip-1` is the
+first chip in the message, or in the open selection dialog where the message shows none. `"snapshot": true` also
 captures a reference after the last step, named after the probe, and a `snapshot` step captures
 one at that point, named `<fixture>@<label>` with the item's theme and width; a hover right before
 either is held through it. That's how a state that takes more than one interaction becomes a

@@ -153,8 +153,9 @@ export function SelectDialog({
     closeList: () => combo.setOpen(false),
     onMove: () => setRemoved(undefined),
     remove: (id, byTyping) => {
-      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there).
-      if (!byTyping) combo.setOpen(false);
+      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there), but with typed
+      // text both stay (`extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-down`).
+      if (!byTyping && query === "") combo.setOpen(false);
       setRemoved(draft.find((d) => optionId(d) === id));
       setDraft((current) => current.filter((d) => optionId(d) !== id));
     },
@@ -193,6 +194,23 @@ export function SelectDialog({
       } else dialogRef.current?.focus();
     }
     toggle(option);
+  }
+
+  /**
+   * A press on a chip marks it and gives the field the focus, with its list closed. On an open list it
+   * only closes that and clears what's typed (`extra/fidelity/multi-static-select/picked-accessory@chip-click`,
+   * `@chip-click-open` and `@chip-click-typed-open`).
+   */
+  function pressField(e: MouseEvent<HTMLDivElement>) {
+    mark.clear();
+    const at = e.target as Element;
+    if (e.button !== 0 || !at.closest(".sbk-select__chip") || at.closest("button")) return;
+    e.preventDefault();
+    handedFocus.current = true;
+    combo.inputRef.current?.focus();
+    handedFocus.current = false;
+    if (combo.open) combo.setOpen(false);
+    else mark.onPress(at);
   }
 
   // Focus moves to the dialog once, when it opens. Slack focuses the dialog rather than its field,
@@ -317,7 +335,7 @@ export function SelectDialog({
           </div>
           <div className="sbk-select-dialog__body" {...inertProp(!!asking)}>
             {/* A press anywhere in the field drops the mark, as in an input block's. */}
-            <div className="sbk-select-dialog__field" ref={fieldRef} onMouseDown={mark.clear}>
+            <div className="sbk-select-dialog__field" ref={fieldRef} onMouseDown={pressField}>
               {/* Always there: a screen reader only hears a status change in an element it knows. */}
               <span className="sbk-visually-hidden" role="status">
                 {/* A new text node for each chip, or a second one of the same name would go unheard. */}

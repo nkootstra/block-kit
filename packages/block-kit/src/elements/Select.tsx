@@ -605,6 +605,8 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
 
   /** Set by a press on a multi-select's field with its list open, whose click closes the list. */
   const pressCloses = useRef(false);
+  /** Set while a press on a chip gives the field the focus. */
+  const pressesChip = useRef(false);
   /** The row a letter opens the list of a select without search on. */
   const openedAt = useRef<number>(undefined);
   const combo = useCombobox({
@@ -1035,8 +1037,20 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
               return;
             }
             e.preventDefault();
+            // The focus opens the list, but a press on a chip leaves it closed. On an open list it
+            // only closes it (`extra/input/multi-select-backspace@chip-click-open`), and clears what's
+            // typed (`@chip-click-typed-open`).
+            if (!disabled && !open && e.button === 0 && mark.onPress(at)) {
+              pressesChip.current = true;
+              input.focus();
+              pressesChip.current = false;
+              return;
+            }
             input.focus();
-            if (closes) combo.setOpen(false);
+            if (open && e.button === 0 && at.closest(".sbk-select__chip")) {
+              combo.setOpen(false);
+              setQuery("");
+            } else if (closes) combo.setOpen(false);
             else combo.openAsClicked();
           }}
         >
@@ -1076,7 +1090,7 @@ export function Select({ element, blockId }: ElementProps<SelectElement>) {
                 // row (`catalog/input/multi-users-select@focus-field-1`).
                 onFocus={(e) => {
                   const from = e.relatedTarget as Element | null;
-                  if (disabled || !inInputBlock || open || dialog) return;
+                  if (disabled || !inInputBlock || open || dialog || pressesChip.current) return;
                   if (from && (rootRef.current?.contains(from) || from.closest(".sbk-popover")))
                     return;
                   combo.openAsClicked();

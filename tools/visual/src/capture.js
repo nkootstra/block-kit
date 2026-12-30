@@ -1424,7 +1424,11 @@ async ({
   const resolveStep = (spec) => {
     if (typeof spec === "string") {
       const t = target(spec);
-      return t ? controls(preview(), t.kind)[t.index - 1] : undefined;
+      if (!t) return undefined;
+      const inPreview = controls(preview(), t.kind);
+      // A section accessory's multi-select shows its chips only in its selection dialog.
+      const all = t.kind === "chip" && !inPreview.length ? controls(doc, t.kind) : inPreview;
+      return all[t.index - 1];
     }
     if (spec.role === "option" && PLACEHOLDER.test(spec.name)) return byPlaceholder(spec.name);
     const name = spec.role === "button" ? dayName(spec.name) : spec.name;

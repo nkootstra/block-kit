@@ -509,6 +509,9 @@ In a [`mrkdwn` text object](/guides/mrkdwn), and where noted in other text.
   The mark stays through ArrowDown, Escape and a pick, so a Backspace after those removes the chip too; a pick that
   a `confirm` asks about takes the mark away. ArrowLeft marks a chip as well, and Delete or typing removes the
   marked one.
+- **A click on a chip:** after 0.13.1, marks that chip, so Backspace, Delete or typing removes it, and leaves the list
+  closed. It opened the list. While the list is open, the click only closes it and clears what's typed. The selection dialog of a
+  multi-select beside a section does the same.
 - **Moving the mouse off the list:** after 0.13.1, grays the first row again, as Slack does, so Enter then picks
   that row and not the one the mouse was last on.
 - **Opening the list with options picked:** after 0.13.1, highlights the first row, as Slack does. It highlighted the

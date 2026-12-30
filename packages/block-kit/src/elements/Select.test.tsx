@@ -2646,6 +2646,135 @@ describe("removing a chip of a multi-select in an input block", () => {
     expect(screen.getByRole("listbox")).toBeTruthy();
   });
 
+  /** A click on a chip's name, as the browser sends it: the press comes first. */
+  const clickChip = async (name: string) => {
+    const chip = screen.getByText(name, { selector: ".sbk-select__chip *" });
+    await act(async () => void fireEvent.mouseDown(chip));
+    await act(async () => void fireEvent.mouseUp(chip));
+    await clickAsync(chip);
+  };
+
+  // extra/{input,modal}/multi-select-backspace@chip-click, @chip-click-again and @chip-click-other.
+  it("marks a clicked chip and leaves the list closed, so Backspace takes that chip", async () => {
+    const { onAction, chips, field } = renderField();
+    await clickChip("Bravo");
+    expect(marked()).toEqual(["Bravo"]);
+    await clickChip("Alpha");
+    await clickChip("Alpha");
+    expect(marked()).toEqual(["Alpha"]);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(field);
+    expect(onAction).not.toHaveBeenCalled();
+    await keyDownAsync(field, "Backspace");
+    expect(chips()).toEqual(["Remove Bravo"]);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  // extra/input/multi-select-backspace@chip-click-type.
+  it("types over a clicked chip", async () => {
+    const { chips, field } = renderField();
+    await clickChip("Alpha");
+    await act(async () => void fireEvent.change(field, { target: { value: "c" } }));
+    expect(chips()).toEqual(["Remove Bravo"]);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["CharlieEnter"]);
+  });
+
+  // extra/{input,modal}/multi-select-backspace@chip-click-open.
+  it("only closes an open list on a click on a chip", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    act(() => field.focus());
+    await clickChip("Alpha");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(marked()).toEqual([]);
+    await keyDownAsync(field, "Backspace");
+    expect(marked()).toEqual(["Bravo"]);
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+  });
+
+  // extra/input/multi-select-backspace@chip-click-typed-open.
+  it("closes the open list and clears what's typed on a click on a chip, and marks none", async () => {
+    const { chips, field } = renderField();
+    await clickAsync(field);
+    await act(async () => void fireEvent.change(field, { target: { value: "ch" } }));
+    await clickChip("Alpha");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(field).toHaveProperty("value", "");
+    expect(marked()).toEqual([]);
+    expect(chips()).toEqual(["Remove Alpha", "Remove Bravo"]);
+  });
+
+  describe("with typed text left by Escape", () => {
+    async function leaveTyped() {
+      const all = renderField();
+      await clickAsync(all.field);
+      await act(async () => void fireEvent.change(all.field, { target: { value: "ch" } }));
+      await keyDownAsync(all.field, "Escape");
+      return all;
+    }
+
+    // extra/input/multi-select-backspace@chip-click-typed-closed.
+    it("marks a clicked chip, and Backspace takes that chip and leaves the text", async () => {
+      const { chips, field } = await leaveTyped();
+      await clickChip("Alpha");
+      expect(marked()).toEqual(["Alpha"]);
+      expect(screen.queryByRole("listbox")).toBeNull();
+      // The browser deletes a character unless the key is prevented.
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual(["Remove Bravo"]);
+      expect(field).toHaveProperty("value", "ch");
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["CharlieEnter"]);
+    });
+
+    // extra/input/multi-select-backspace@chip-click-typed-backspaces.
+    it("marks the chip before the one Backspace took, which the next Backspace takes", async () => {
+      const { chips, field } = await leaveTyped();
+      await clickChip("Bravo");
+      await keyDownAsync(field, "Backspace");
+      expect(marked()).toEqual(["Alpha"]);
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual([]);
+      expect(field).toHaveProperty("value", "ch");
+    });
+
+    // extra/input/multi-select-backspace@chip-click-typed-on.
+    it("takes the chip before it too when typing goes on", async () => {
+      const { chips, field } = await leaveTyped();
+      await clickChip("Bravo");
+      await keyDownAsync(field, "Backspace");
+      await act(async () => void fireEvent.change(field, { target: { value: "cha" } }));
+      expect(chips()).toEqual([]);
+      expect(field).toHaveProperty("value", "cha");
+    });
+
+    // Ours: the reader who holds the key too long would lose the text as well.
+    it.each(["Backspace", "Delete"])(
+      "keeps the text while %s is still held after it took a chip",
+      async (key) => {
+        const { chips, field } = await leaveTyped();
+        await clickChip("Alpha");
+        await keyDownAsync(field, key);
+        const held = () => act(async () => fireEvent.keyDown(field, { key, repeat: true }));
+        expect(await held()).toBe(false);
+        expect(await held()).toBe(false);
+        expect(chips()).toEqual(["Remove Bravo"]);
+        // Pressed again, it is the text's own.
+        expect(await keyDownAsync(field, key)).toBe(true);
+        expect(await held()).toBe(true);
+      },
+    );
+
+    it.each(["ArrowLeft", "ArrowRight"])(
+      "leaves %s to the text, and drops the mark",
+      async (key) => {
+        const { field } = await leaveTyped();
+        await clickChip("Bravo");
+        expect(await keyDownAsync(field, key)).toBe(true);
+        expect(marked()).toEqual([]);
+      },
+    );
+  });
+
   // contexts/multi_static_select/modal-input@mark-pick.
   it("keeps the mark through a pick, so the next Backspace takes that chip", async () => {
     const { chips, field } = renderField();

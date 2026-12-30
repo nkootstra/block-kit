@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "c"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "chip-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

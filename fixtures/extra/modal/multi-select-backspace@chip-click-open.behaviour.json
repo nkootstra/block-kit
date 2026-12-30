@@ -1,0 +1,291 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "chip-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ],
+  "observations": [
+    {
+      "focus": null,
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      }
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "true"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [
+        {
+          "kind": "popover",
+          "role": "listbox",
+          "scrollTop": 0
+        }
+      ],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "true",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "option-1": {
+          "selected": "true"
+        },
+        "option-2": {
+          "selected": "true"
+        },
+        "option-3": {
+          "selected": "false"
+        },
+        "option-4": {
+          "selected": "false"
+        },
+        "option-5": {
+          "selected": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    },
+    {
+      "focus": {
+        "target": "field-1",
+        "role": "combobox",
+        "name": "Colors",
+        "where": "preview"
+      },
+      "layers": [],
+      "activeOption": null,
+      "tooltip": null,
+      "busy": false,
+      "controls": {
+        "field-1": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        },
+        "field-2": {
+          "expanded": "false",
+          "value": "Color 1 Color 2",
+          "disabled": "false"
+        }
+      },
+      "action": null
+    }
+  ]
+}

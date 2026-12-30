@@ -507,6 +507,100 @@ describe("a multi_static_select section accessory", () => {
         .map((b) => b.getAttribute("aria-label")!.replace("Remove ", ""));
     const marked = () => document.querySelector(".sbk-select__chip--marked")?.textContent;
 
+    const clickChip = async (name: string) => {
+      const chip = within(dialog()).getByText(name, { selector: ".sbk-select__chip *" });
+      await act(async () => void fireEvent.pointerDown(chip));
+      await act(async () => void fireEvent.mouseDown(chip));
+      await clickAsync(chip);
+    };
+
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click and @chip-click-again.
+    it("marks a clicked chip and leaves the list closed, so Backspace takes that chip", async () => {
+      const { field } = await openWithPicks();
+      act(() => dialog().focus());
+      await clickChip("Alpha");
+      await clickChip("Bravo");
+      expect(marked()).toBe("Bravo");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(document.activeElement).toBe(field);
+      await keyDownAsync(field, "Backspace");
+      expect(chips()).toEqual(["Alpha", "Charlie"]);
+    });
+
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click-open.
+    it("only closes an open list on a click on a chip", async () => {
+      const { field } = await openWithPicks();
+      await keyDownAsync(field, "ArrowDown");
+      expect(screen.getByRole("listbox")).toBeTruthy();
+      await clickChip("Alpha");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(marked()).toBeUndefined();
+      expect(document.activeElement).toBe(field);
+      expect(chips()).toHaveLength(3);
+    });
+
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-open.
+    it("closes the open list and clears what's typed on a click on a chip, and marks none", async () => {
+      const { field } = await openWithPicks();
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      await clickChip("Alpha");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(field.value).toBe("");
+      expect(marked()).toBeUndefined();
+    });
+
+    // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-closed.
+    it("marks a clicked chip with text left by Escape, and Backspace takes only that chip", async () => {
+      const { field } = await openWithPicks();
+      await act(async () => void fireEvent.change(field, { target: { value: "a" } }));
+      await keyDownAsync(field, "Escape");
+      await clickChip("Alpha");
+      expect(marked()).toBe("Alpha");
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual(["Bravo", "Charlie"]);
+      expect(field.value).toBe("a");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    describe("with typed text left by Escape and a chip clicked", () => {
+      async function leaveTyped(clicked: string) {
+        const all = await openWithPicks();
+        await act(async () => void fireEvent.change(all.field, { target: { value: "a" } }));
+        await keyDownAsync(all.field, "Escape");
+        await clickChip(clicked);
+        return all.field;
+      }
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-backspaces.
+      it("takes the chip before it with the next Backspace, and leaves the text", async () => {
+        const field = await leaveTyped("Bravo");
+        await keyDownAsync(field, "Backspace");
+        expect(marked()).toBe("Alpha");
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Charlie"]);
+        expect(field.value).toBe("a");
+      });
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-on.
+      it("takes the chip before it too when typing goes on", async () => {
+        const field = await leaveTyped("Bravo");
+        await keyDownAsync(field, "Backspace");
+        await act(async () => void fireEvent.change(field, { target: { value: "al" } }));
+        expect(chips()).toEqual(["Charlie"]);
+        expect(field.value).toBe("al");
+      });
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-down.
+      it("leaves the text and a list ArrowDown opened as Backspace takes the chip", async () => {
+        const field = await leaveTyped("Alpha");
+        await keyDownAsync(field, "ArrowDown");
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Bravo", "Charlie"]);
+        expect(field.value).toBe("a");
+        expect(screen.getByRole("listbox")).toBeTruthy();
+      });
+    });
+
     it("marks the last pick with Backspace, and removes it with the next, unsent", async () => {
       const { field, onAction } = await openWithPicks();
       await keyDownAsync(field, "Backspace");

@@ -4,6 +4,7 @@
 // the markup the Builder draws today and in the references captured before.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
+import { locate } from "./probes";
 import { type Kind, SLACK } from "./targets";
 
 let browser: Browser;
@@ -103,4 +104,22 @@ describe("Slack selectors", () => {
         arrow: ["arrow-1", "arrow-2"],
       });
     });
+});
+
+describe("a chip's address in a probe step", () => {
+  const chip = (id: string) => `<span class="sbk-select__chip" id="${id}">Alpha</span>`;
+  const idOf = async (address: string) => (await locate(page, address)).evaluate((el) => el.id);
+
+  it("counts the message's chips, also while a dialog shows some", async () => {
+    await page.setContent(`<div id="sbk-render">${chip("field")}</div>${chip("dialog")}`);
+    expect(await idOf("chip-1")).toBe("field");
+    const missing = await locate(page, "chip-2").catch((error: Error) => error.message);
+    expect(missing).toContain("our rendering has no chip-2");
+  });
+
+  // A section accessory's multi-select is a button in the message.
+  it("counts the selection dialog's where the message has none", async () => {
+    await page.setContent(`<div id="sbk-render"></div>${chip("first")}${chip("second")}`);
+    expect(await idOf("chip-2")).toBe("second");
+  });
 });

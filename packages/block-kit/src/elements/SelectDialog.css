@@ -145,6 +145,11 @@
   outline: none; /* the field around it draws the focus ring */
 }
 
+/* Typed text stands 4px after a chip (`extra/fidelity/multi-static-select/picked-accessory@dialog-chip-typed-closed`). */
+.sbk-select__chip ~ .sbk-select-dialog__input {
+  margin-inline-start: 4px;
+}
+
 /* Slack's `placeholder__`: 6px below and 12px in from the border's inner edge. */
 .sbk-select-dialog__placeholder {
   position: absolute;
