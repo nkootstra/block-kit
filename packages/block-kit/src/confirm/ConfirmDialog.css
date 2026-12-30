@@ -77,8 +77,8 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
-  padding: 16px 24px;
+  gap: 8px;
+  padding: 20px 28px;
   /* As in Slack, the dialog's background and corners once more, on top of its own. Inherited, so an
      app's style on the dialog shows here too. */
   background-color: inherit;
@@ -97,12 +97,11 @@
   white-space: nowrap;
   font-size: 22px;
   font-weight: 900;
-  line-height: 30px;
+  line-height: 27.5px;
 }
 
-/* A 34px icon button, like the modal's close button. */
 /* Slack's `c-icon_button`: 36 x 36, reaching 8px into the header's padding, which makes the header
-   68px (Block Kit Builder, `extra/actions/more-elements@confirm`). */
+   76px (Block Kit Builder, `extra/actions/more-elements@confirm`). */
 .sbk-confirm__close {
   display: grid;
   flex: 0 0 auto;
@@ -124,12 +123,11 @@
   }
 }
 
-/* Slack's `c-dialog__body--slack_scrollbar` keeps a 4px transparent border on the right for its
-   scrollbar, so long text wraps 4px sooner (extra/fidelity/confirm/long-content@confirm). Its lines
-   stayed 22px when message text moved to 22.5px in November 2026, and followed in December 2026. */
+/* Its lines stayed 22px when message text moved to 22.5px in November 2026, and followed in December
+   2026. A single line leaves room under it (extra/actions/menu-and-radio-confirm@radio-asks). */
 .sbk-confirm__text {
-  padding: 0 24px;
-  border-inline-end: 4px solid transparent;
+  min-height: 50px;
+  padding: 0 28px;
   font-size: 15px;
   line-height: 22.5px;
 }
@@ -142,7 +140,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: 20px 24px;
+  padding: 24px 28px;
   background-color: inherit;
   border-radius: inherit;
   border-top-left-radius: 0;
