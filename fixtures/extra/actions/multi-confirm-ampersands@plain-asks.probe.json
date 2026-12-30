@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "click": "field-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "combobox",
+        "name": "Pick plain stages"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "button",
+        "name": "Confirm"
+      }
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "plain-asks"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

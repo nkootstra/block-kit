@@ -1,6 +1,6 @@
-/* Slack's selection dialog (`c-dialog`), opened by a multi-select section accessory: 520 x 208 in
-   Block Kit Builder (`catalog/section/multi-static-select@dialog`), a 68px header, the field 14px
-   below it, and a 76px footer of 36px modal buttons, with an 8px radius, a hairline ring with a
+/* Slack's selection dialog (`c-dialog`), opened by a multi-select section accessory: 520 x 224 in
+   Block Kit Builder (`catalog/section/multi-static-select@dialog`), a 76px header, the field 14px
+   below it, and an 84px footer of 36px modal buttons, with an 8px radius, a hairline ring with a
    deep drop shadow, and a dimmed page behind it. */
 .sbk-select-dialog__overlay {
   position: fixed;
@@ -46,8 +46,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 16px 24px;
+  gap: 8px;
+  padding: 20px 28px;
   /* Slack's header and footer paint the dialog's background and corners again, which softens the
      corners' edge. Inherited, so an app's style on the dialog shows here too. */
   background-color: inherit;
@@ -66,7 +66,7 @@
   margin: 0;
   font-size: 22px;
   font-weight: 900;
-  line-height: 30px;
+  line-height: 27.5px;
   color: var(--sbk-text-body);
 }
 
@@ -98,11 +98,11 @@
 }
 
 .sbk-select-dialog__body {
-  padding: 0 24px;
+  padding: 0 28px;
 }
 
 /* The multi-select field: chips, then the input they're typed after. Slack's sits 14px from the
-   header and the footer, 468px wide, and starts its chips 4px in, each 4px after the last
+   header and the footer, 464px wide, and starts its chips 4px in, each 4px after the last
    (extra/fidelity/multi-conversations-select/initial-value@dialog). It hides its overflow, so a
    placeholder too long for one line shows only its first line
    (extra/fidelity/multi-conversations-select/long-content@dialog). */
@@ -113,8 +113,7 @@
   flex-wrap: wrap;
   align-items: center;
   min-height: 36px;
-  margin-block: 14px;
-  margin-inline: 0 4px;
+  margin: 14px 0;
   padding-block: 0 4px;
   padding-inline: 4px 28px;
   border: 1px solid var(--sbk-select-border);
@@ -175,7 +174,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: 20px 24px;
+  padding: 24px 28px;
   background-color: inherit;
   border-radius: inherit;
   border-top-left-radius: 0;
@@ -220,25 +219,24 @@
   flex-direction: column;
   min-width: 0;
   padding: 20px 24px;
-  border-top: 1px solid var(--sbk-menu-divider);
+  border-top: 1px solid var(--sbk-outline-ter);
   background: var(--sbk-bg);
   color: var(--sbk-text-body);
 }
 
 .sbk-select-dialog__question-title {
   flex-shrink: 0;
-  margin: 0 0 16px;
+  margin: 0;
   font-size: 18px;
   font-weight: 900;
   line-height: 22.5px;
 }
 
-/* The scrolling box clips what stands outside it, so it leaves room for a link's focus ring. */
 .sbk-select-dialog__question-text {
   min-height: 0;
-  margin: -6px;
-  padding: 6px;
   overflow-y: auto;
+  /* Ours: keeps a long address inside the dialog. */
+  overflow-wrap: break-word;
   line-height: 22.5px;
 }
 
@@ -247,14 +245,10 @@
   outline-offset: -2px;
 }
 
-.sbk-select-dialog__question-text .sbk-mrkdwn {
-  line-height: inherit;
-}
-
-/* The question's own padding is all the room its buttons get. */
+/* Besides the question's own padding, its buttons get the room over them. */
 .sbk-select-dialog__question .sbk-confirm__actions {
   flex-shrink: 0;
-  padding: 0;
+  padding: 24px 0 0;
 }
 
 /* It gets the focus as the question opens, and Slack draws its ring then after a mouse press too. */

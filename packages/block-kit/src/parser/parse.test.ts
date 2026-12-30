@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "../test-utils";
-import { decodeEntities, parse } from "./parse";
+import { decodeEntities, parse, storeMrkdwn } from "./parse";
 
 const inline = (text: string, verbatim = false) => parse(text, { verbatim }).children;
 
@@ -666,6 +666,30 @@ describe("parse", () => {
     expect(children.map((node) => node.type)).toEqual(
       parts.map((part) => (part.startsWith("https") ? "link" : "text")),
     );
+  });
+
+  // The first is extra/actions/multi-confirm-marks@marks-ask.
+  it.each([
+    [
+      "for <@U0123456789> & <!here>.\nRead https://example.com/plan &amp; <https://example.com|the notes>.",
+      "for <@U0123456789> &amp; <!here>.\nRead <https://example.com/plan> &amp; <https://example.com|the notes>.",
+    ],
+    // extra/actions/multi-confirm-ampersands@marks-ask.
+    [
+      "Costs & time: <https://example.com/?a=1&b=2>, <https://example.com/?c=3&d=4|plans & costs>, https://example.com/?e=5&f=6, example.com/?g=7&h=8 and ada@example.com.",
+      "Costs &amp; time: <https://example.com/?a=1&amp;b=2>, <https://example.com/?c=3&amp;d=4|plans &amp; costs>, <https://example.com/?e=5&amp;f=6>, <http://example.com/?g=7&amp;h=8|example.com/?g=7&amp;h=8> and <mailto:ada@example.com|ada@example.com>.",
+    ],
+    ["1 < 2 > 0 <std::vector>", "1 &lt; 2 &gt; 0 &lt;std::vector&gt;"],
+    ["a@example.com", "<mailto:a@example.com|a@example.com>"],
+    ["&lt;https://example.com&gt;", "&lt;https://example.com&gt;"],
+  ])("writes %j as Slack stores it", (text, stored) => {
+    expect(storeMrkdwn(text)).toBe(stored);
+    // What is stored is stored as it is.
+    expect(storeMrkdwn(stored)).toBe(stored);
+  });
+
+  it("stores a bare URL as typed when verbatim", () => {
+    expect(storeMrkdwn("https://example.com", { verbatim: true })).toBe("https://example.com");
   });
 
   it("auto-links bare URLs unless verbatim", () => {

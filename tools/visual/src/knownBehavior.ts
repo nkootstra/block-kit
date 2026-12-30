@@ -370,8 +370,28 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     reason:
       "The recording has no kind for the deny button of the question in a multi-select's selection dialog; its role and name are the same as ours.",
-    in: /multi-confirm(-long)?@side-(asks|no|yes)/,
-    line: /after step (9|10|11) .*: focus\.target: Slack null, ours "deny-2"$/,
+    in: /multi-confirm(-long|-marks|-ampersands)?@(side-(asks|no|yes)|marks-ask|plain-asks)/,
+    line: /after step \d+ .*: focus\.target: Slack null, ours "deny-2"$/,
+  },
+  {
+    reason:
+      "While a multi-select's selection dialog asks its question, Slack's dialog has the role presentation; ours stays the dialog that holds the alertdialog.",
+    in: /multi-confirm(-long|-marks|-ampersands)?@(side-(asks|no|yes)|marks-ask|plain-asks)/,
+    line: /layers: Slack \["dialog alertdialog"\], ours \["dialog dialog"\]$/,
+  },
+  {
+    reason:
+      "Escape in Slack's selection dialog closes only its list, or its question; ours closes the dialog too.",
+    in: /@dialog-find-user|accessory@(dialog-chosen|dialog-press-picked|open-(focus|hover|pick))|multi-confirm(-long|-marks|-ampersands)?@(side-asks|marks-ask|plain-asks)/,
+    line: /after step \d+ \((key Escape|wait 300)\): (focus\.\w+: Slack .*|layers: Slack \["dialog dialog"\], ours \[\]$)/,
+    until: "the pull request of fix/selection-dialog-escape-list",
+  },
+  {
+    reason:
+      "After a no in the selection dialog, Slack focuses the dialog and ours its Confirm button.",
+    in: /multi-confirm@side-no/,
+    line: /focus\.(target: Slack null, ours "confirm-1"|role: Slack "dialog", ours "button"|name: Slack "Pick stages", ours "Confirm")$/,
+    until: "the pull request of fix/selection-dialog-escape-list",
   },
   {
     reason:

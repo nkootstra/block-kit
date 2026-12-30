@@ -332,7 +332,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],
@@ -356,7 +356,7 @@
       "layers": [
         {
           "kind": "dialog",
-          "role": "dialog",
+          "role": "alertdialog",
           "scrollTop": 0
         }
       ],
@@ -372,9 +372,9 @@
     },
     {
       "focus": {
-        "target": "confirm-1",
-        "role": "button",
-        "name": "Confirm",
+        "target": null,
+        "role": "dialog",
+        "name": "Pick stages",
         "where": "layer"
       },
       "layers": [
@@ -396,9 +396,9 @@
     },
     {
       "focus": {
-        "target": "confirm-1",
-        "role": "button",
-        "name": "Confirm",
+        "target": null,
+        "role": "dialog",
+        "name": "Pick stages",
         "where": "layer"
       },
       "layers": [
@@ -420,9 +420,9 @@
     },
     {
       "focus": {
-        "target": "confirm-1",
-        "role": "button",
-        "name": "Confirm",
+        "target": null,
+        "role": "dialog",
+        "name": "Pick stages",
         "where": "layer"
       },
       "layers": [

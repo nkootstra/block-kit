@@ -273,7 +273,7 @@ describe("a multi_static_select section accessory", () => {
 
     it("asks in the dialog itself, starting on the deny button", async () => {
       const onAction = await askAboutAlpha();
-      expect(within(question()).getByText("release plan").tagName).toBe("B");
+      expect(within(question()).getByText("This changes the *release plan*.")).toBeTruthy();
       expect(document.activeElement).toBe(
         within(question()).getByRole("button", { name: "Keep it" }),
       );
@@ -327,22 +327,32 @@ describe("a multi_static_select section accessory", () => {
       expect(onAction).not.toHaveBeenCalled();
     });
 
-    it("reaches a link in the question with Tab", async () => {
-      renderAccessory({
-        confirm: {
-          ...confirm,
-          text: { type: "mrkdwn", text: "Read <https://example.com|the plan> first." },
-        },
-      });
+    // extra/actions/multi-confirm-marks@marks-ask and @plain-asks.
+    it.each([
+      [
+        "mrkdwn",
+        "The _release_ :seedling: 🌱 for <@U0123456789> & Q&amp;A.\nRead https://example.com/plan & <https://example.com|the notes>.",
+        "The _release_ :seedling: :seedling: for <@U0123456789> &amp; Q&amp;A.\nRead <https://example.com/plan> &amp; <https://example.com|the notes>.",
+      ],
+      [
+        "plain_text",
+        "The *release* 🌱 &amp; https://example.com/plan",
+        "The *release* :seedling: &amp; https://example.com/plan",
+      ],
+      [
+        // extra/actions/multi-confirm-ampersands@plain-asks.
+        "plain_text",
+        "Costs & time, 1 < 2 > 0, https://example.com/?a=1&b=2.",
+        "Costs &amp; time, 1 &lt; 2 &gt; 0, https://example.com/?a=1&amp;b=2.",
+      ],
+    ])("shows its %s as Slack stores it, with nothing drawn", async (type, text, shown) => {
+      renderAccessory({ confirm: { ...confirm, text: { type, text } } });
       await act(async () => fireEvent.click(trigger()));
       await clickAsync(within(dialog()).getByRole("button", { name: "Confirm" }));
-      const link = within(question()).getByRole("link", { name: "the plan" });
-      const yes = within(question()).getByRole("button", { name: "Yes, change it" });
-      yes.focus();
-      await keyDownAsync(yes, "Tab");
-      expect(document.activeElement).toBe(link);
-      await act(async () => fireEvent.keyDown(link, { key: "Tab", shiftKey: true }));
-      expect(document.activeElement).toBe(yes);
+      const description = document.getElementById(question().getAttribute("aria-describedby")!)!;
+      expect(description.textContent).toBe(shown);
+      expect(description.children).toHaveLength(0);
+      expect(description.dataset.text).toBe(text);
     });
 
     it("keeps Tab between the question's buttons", async () => {

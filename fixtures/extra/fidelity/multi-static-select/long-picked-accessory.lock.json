@@ -11,23 +11,23 @@
   },
   "@dialog": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "c1b7ae884a8f3f6c792953dc8f604e80cc3fafc0a0c3039c720f4b05d6404ac0",
-    "captured": "2026-12-23"
+    "reference": "c1993f2c663fd283aafb5ffe1cb6f572201287c68ff79199c35d44350446fc0e",
+    "captured": "2026-12-29"
   },
   "@dialog+dark": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "e20dbac6939f290e7193b7067fef7f54d89f58af21ca0e13ec05fdfea0f5573a",
-    "captured": "2026-12-23"
+    "reference": "25bda047e52bae9efeb9ab58ed6bb6d48e871282b5367dd91523c94448c4f2db",
+    "captured": "2026-12-29"
   },
   "@dialog+mobile": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "53dc162f1a432498f887d4f408af5219d4d5a20048061408a024f609b424fe41",
-    "captured": "2026-12-23"
+    "reference": "6cb9c2f2448ea4470108c1b83e144d8a7c24ce48726eab5904f1b654810fc252",
+    "captured": "2026-12-29"
   },
   "@dialog+mobile+dark": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "d76b20e484bf874f3551b76319b3d53538c36dbba266e552cf3e1ccfcbf2dc6d",
-    "captured": "2026-12-23"
+    "reference": "b01e9da7e1e8b46b7ab5f59ea5c94d890e3235a93375b6bc1e1ba3afe9e2f59e",
+    "captured": "2026-12-29"
   },
   "@mobile": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
@@ -41,12 +41,12 @@
   },
   "@open": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "c086891daef96728b092f6eb0771bb931448ad59d1e86b1f21315783b573abea",
-    "captured": "2026-12-25"
+    "reference": "eb7bda07f3a2f637b4c17773356749ece07c72a5763eb733647bfedc687ee60d",
+    "captured": "2026-12-29"
   },
   "@open+dark": {
     "payload": "01f3c74ccd9f851425aa8704b9e71a1d4de6d4352eb13e03aaa3e07c377559b0",
-    "reference": "398e91b9ddf765eec72ffec79de050bedc287066c4d59953d445f53f465ada65",
-    "captured": "2026-12-25"
+    "reference": "536bdf6ebab7ff2c9dceef267210003e826bd3cffae8c9b13357f4198b84805b",
+    "captured": "2026-12-29"
   }
 }
