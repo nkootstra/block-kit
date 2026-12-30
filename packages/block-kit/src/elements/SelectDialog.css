@@ -235,6 +235,7 @@
 .sbk-select-dialog__question-text {
   min-height: 0;
   overflow-y: auto;
+  /* Ours: keeps a long address inside the dialog. */
   overflow-wrap: break-word;
   line-height: 22.5px;
 }

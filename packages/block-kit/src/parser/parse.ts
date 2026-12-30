@@ -380,11 +380,20 @@ function addressFinder(text: string, mark?: string): (i: number) => Address | un
 
 const noAddress = () => undefined;
 
+/** Text as Slack stores it: a `<`, a `>` and a `&` that doesn't start one of Slack's entities are escaped. */
+export function storeText(text: string): string {
+  return storeAmpersands(text).replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function storeAmpersands(text: string): string {
+  return text.replace(/&(?!(?:amp|lt|gt);)/g, "&amp;");
+}
+
 /**
  * Mrkdwn as Slack stores it, for where it shows the source instead of drawing it: a bare address goes
- * between `<` and `>`, and a `&`, `<` or `>` that isn't markup is escaped
- * (extra/actions/multi-confirm-marks@marks-ask). The recording has a URL and an `&`; that a host and an
- * email get their label too is how Slack's API returns them.
+ * between `<` and `>`, a `<` or `>` that isn't markup is escaped, and so is a `&`, inside a link or an
+ * address too (extra/actions/multi-confirm-marks@marks-ask,
+ * extra/actions/multi-confirm-ampersands@marks-ask).
  */
 export function storeMrkdwn(
   text: string,
@@ -411,11 +420,11 @@ export function storeMrkdwn(
       i += typed.length;
       continue;
     }
-    if (ch === "&") stored += /^&(?:amp|lt|gt);/.test(text.slice(i, i + 5)) ? ch : "&amp;";
-    else stored += ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch;
+    stored += ch === "<" || ch === ">" ? storeText(ch) : ch;
     i++;
   }
-  return stored;
+  // The `&lt;` and `&gt;` written above are entities already, so this leaves them.
+  return storeAmpersands(stored);
 }
 
 /** Slack links no address right after an escaped `<` or `>` (extra/section/urls-in-code). */
