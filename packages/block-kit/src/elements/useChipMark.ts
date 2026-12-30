@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { isComposing } from "./isComposing";
 import { isShortcut } from "./isShortcut";
 
@@ -13,7 +13,8 @@ import { isShortcut } from "./isShortcut";
  * the next press takes that (contexts/multi_static_select/modal-input@backspaces), if there is one
  * (@mark-pick there). A click on a chip marks that one while the list is closed
  * (extra/input/multi-select-backspace@chip-click), also with text in the field, which stays as
- * Backspace takes the chip (@chip-click-typed-closed).
+ * Backspace takes the chip (@chip-click-typed-closed) and marks the one before it
+ * (@chip-click-typed-backspaces, @chip-click-typed-on).
  */
 export function useChipMark({
   ids,
@@ -36,6 +37,8 @@ export function useChipMark({
   const [markedId, setMarkedId] = useState<string>();
   const marked = markedId === undefined ? -1 : ids.indexOf(markedId);
   const clear = () => setMarkedId(undefined);
+  /** Whether the key that is down took a chip. */
+  const tookChip = useRef(false);
 
   /** Takes the marked chip, if there is one. */
   function removeMarked(byTyping = false) {
@@ -45,6 +48,12 @@ export function useChipMark({
 
   /** Answers a key for the chips, and says whether it was one. */
   function onKey(e: KeyboardEvent<HTMLInputElement>): boolean {
+    // Ours: held on, the key that took a chip would delete the text too.
+    if (!e.repeat) tookChip.current = false;
+    else if (tookChip.current && (e.key === "Backspace" || e.key === "Delete")) {
+      e.preventDefault();
+      return true;
+    }
     if ((typed !== "" && marked < 0) || ids.length === 0 || isComposing(e)) return false;
     if (typed !== "" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       clear();
@@ -64,6 +73,7 @@ export function useChipMark({
     if (removes && e.repeat) return true;
     if (removes && marked >= 0) {
       removeMarked();
+      tookChip.current = true;
       if (e.key === "Backspace") setMarkedId(ids[marked - 1]);
     } else {
       closeList();

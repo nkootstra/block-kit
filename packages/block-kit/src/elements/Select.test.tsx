@@ -2726,12 +2726,53 @@ describe("removing a chip of a multi-select in an input block", () => {
       expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["CharlieEnter"]);
     });
 
-    it("leaves the arrow keys to the text, and drops the mark", async () => {
-      const { field } = await leaveTyped();
+    // extra/input/multi-select-backspace@chip-click-typed-backspaces.
+    it("marks the chip before the one Backspace took, which the next Backspace takes", async () => {
+      const { chips, field } = await leaveTyped();
       await clickChip("Bravo");
-      expect(await keyDownAsync(field, "ArrowLeft")).toBe(true);
-      expect(marked()).toEqual([]);
+      await keyDownAsync(field, "Backspace");
+      expect(marked()).toEqual(["Alpha"]);
+      expect(await keyDownAsync(field, "Backspace")).toBe(false);
+      expect(chips()).toEqual([]);
+      expect(field).toHaveProperty("value", "ch");
     });
+
+    // extra/input/multi-select-backspace@chip-click-typed-on.
+    it("takes the chip before it too when typing goes on", async () => {
+      const { chips, field } = await leaveTyped();
+      await clickChip("Bravo");
+      await keyDownAsync(field, "Backspace");
+      await act(async () => void fireEvent.change(field, { target: { value: "cha" } }));
+      expect(chips()).toEqual([]);
+      expect(field).toHaveProperty("value", "cha");
+    });
+
+    // Ours: the reader who holds the key too long would lose the text as well.
+    it.each(["Backspace", "Delete"])(
+      "keeps the text while %s is still held after it took a chip",
+      async (key) => {
+        const { chips, field } = await leaveTyped();
+        await clickChip("Alpha");
+        await keyDownAsync(field, key);
+        const held = () => act(async () => fireEvent.keyDown(field, { key, repeat: true }));
+        expect(await held()).toBe(false);
+        expect(await held()).toBe(false);
+        expect(chips()).toEqual(["Remove Bravo"]);
+        // Pressed again, it is the text's own.
+        expect(await keyDownAsync(field, key)).toBe(true);
+        expect(await held()).toBe(true);
+      },
+    );
+
+    it.each(["ArrowLeft", "ArrowRight"])(
+      "leaves %s to the text, and drops the mark",
+      async (key) => {
+        const { field } = await leaveTyped();
+        await clickChip("Bravo");
+        expect(await keyDownAsync(field, key)).toBe(true);
+        expect(marked()).toEqual([]);
+      },
+    );
   });
 
   // contexts/multi_static_select/modal-input@mark-pick.

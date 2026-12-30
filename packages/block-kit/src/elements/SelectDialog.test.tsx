@@ -562,6 +562,45 @@ describe("a multi_static_select section accessory", () => {
       expect(screen.queryByRole("listbox")).toBeNull();
     });
 
+    describe("with typed text left by Escape and a chip clicked", () => {
+      async function leaveTyped(clicked: string) {
+        const all = await openWithPicks();
+        await act(async () => void fireEvent.change(all.field, { target: { value: "a" } }));
+        await keyDownAsync(all.field, "Escape");
+        await clickChip(clicked);
+        return all.field;
+      }
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-backspaces.
+      it("takes the chip before it with the next Backspace, and leaves the text", async () => {
+        const field = await leaveTyped("Bravo");
+        await keyDownAsync(field, "Backspace");
+        expect(marked()).toBe("Alpha");
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Charlie"]);
+        expect(field.value).toBe("a");
+      });
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-on.
+      it("takes the chip before it too when typing goes on", async () => {
+        const field = await leaveTyped("Bravo");
+        await keyDownAsync(field, "Backspace");
+        await act(async () => void fireEvent.change(field, { target: { value: "al" } }));
+        expect(chips()).toEqual(["Charlie"]);
+        expect(field.value).toBe("al");
+      });
+
+      // extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-down.
+      it("leaves the text and a list ArrowDown opened as Backspace takes the chip", async () => {
+        const field = await leaveTyped("Alpha");
+        await keyDownAsync(field, "ArrowDown");
+        await keyDownAsync(field, "Backspace");
+        expect(chips()).toEqual(["Bravo", "Charlie"]);
+        expect(field.value).toBe("a");
+        expect(screen.getByRole("listbox")).toBeTruthy();
+      });
+    });
+
     it("marks the last pick with Backspace, and removes it with the next, unsent", async () => {
       const { field, onAction } = await openWithPicks();
       await keyDownAsync(field, "Backspace");

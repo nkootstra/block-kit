@@ -153,10 +153,9 @@ export function SelectDialog({
     closeList: () => combo.setOpen(false),
     onMove: () => setRemoved(undefined),
     remove: (id, byTyping) => {
-      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there). With the list
-      // closed, text Escape left stays
-      // (`extra/fidelity/multi-static-select/picked-accessory@dialog-chip-typed-closed`).
-      if (!byTyping && combo.open) combo.setOpen(false);
+      // A list ArrowDown opened closes as the chip goes (`@dialog-mark-open` there), but with typed
+      // text both stay (`extra/fidelity/multi-static-select/picked-accessory@chip-click-typed-down`).
+      if (!byTyping && query === "") combo.setOpen(false);
       setRemoved(draft.find((d) => optionId(d) === id));
       setDraft((current) => current.filter((d) => optionId(d) !== id));
     },

@@ -1,0 +1,64 @@
+{
+  "steps": [
+    {
+      "click": "field-1"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": {
+        "role": "combobox",
+        "name": "Select colors"
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "type": "c"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "click": "chip-2"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Backspace"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "type": "o"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "snapshot": "dialog-chip-typed-on"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}
