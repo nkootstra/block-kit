@@ -100,6 +100,15 @@ export function useMenuNavigation({
     return () => doc.removeEventListener("wheel", onWheel, { capture: true });
   }, [open, listRef]);
 
+  /**
+   * Highlights a row, or none, once a pick is made. The rows may then move under a resting pointer,
+   * and the one that comes to lie there isn't the wheel's doing any more.
+   */
+  function settle(index: number) {
+    wheeled.current = false;
+    setActive(index);
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     wheeled.current = false;
     // React also hands over the keys pressed in a dialog the menu opened, such as `confirm`'s. Those
@@ -171,5 +180,5 @@ export function useMenuNavigation({
     };
   }
 
-  return { active, setActive, reveal, leaveToFirst, onKeyDown, pointed, itemProps };
+  return { active, setActive, settle, reveal, leaveToFirst, onKeyDown, pointed, itemProps };
 }

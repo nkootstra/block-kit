@@ -368,6 +368,79 @@ inEachEngine((engine, harness) => {
       expect(await page.locator('[role="dialog"]').count()).toBe(0);
     });
 
+    // contexts/multi_static_select/accessory@dialog-remove.
+    it("only closes the dialog's open list on a click on a chip's x, and removes the chip on the next", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const field = page.locator(".sbk-select-dialog__input");
+      const state = async () => ({
+        chips: await page.locator(".sbk-select-dialog__field .sbk-select__chip").allInnerTexts(),
+        lists: await page.locator('[role="listbox"]').count(),
+        focused: await field.evaluate((el) => el === document.activeElement),
+      });
+      await field.click();
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 1, focused: true });
+
+      const remove = page.getByRole("button", { name: "Remove Alpha" });
+      await remove.click();
+      await page.locator('[role="listbox"]').waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Alpha", "Bravo"], lists: 0, focused: true });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await state()).toEqual({ chips: ["Bravo"], lists: 0, focused: true });
+    });
+
+    // The click leaves the focus in the field, so no blur drops the mark.
+    it.each([
+      ["another chip", "Alpha", ["Bravo", "Charlie"]],
+      ["the marked chip", "Charlie", ["Alpha", "Bravo"]],
+    ])("leaves no chip marked after a click on the x of %s", async (_, name, left) => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "section",
+            text: plain("Pick"),
+            accessory: {
+              type: "multi_static_select",
+              placeholder: plain("Select items"),
+              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              initial_options: [option("Alpha"), option("Bravo"), option("Charlie")],
+            },
+          },
+        ],
+      });
+      await page.click(".sbk-section__accessory .sbk-select__control");
+      const marked = page.locator(".sbk-select__chip--marked");
+      const chips = page.locator(".sbk-select-dialog__field .sbk-select__chip");
+      await page.locator(".sbk-select-dialog__input").click();
+      await page.keyboard.press("Backspace");
+      expect(await marked.allInnerTexts()).toEqual(["Charlie"]);
+      const remove = page.getByRole("button", { name: `Remove ${name}` });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+      expect(await chips.allInnerTexts()).toEqual(left);
+      expect(await marked.count()).toBe(0);
+
+      // Picked again, it comes back without a mark.
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("option", { name }).click();
+      await remove.waitFor();
+      expect(await marked.count()).toBe(0);
+    });
+
     // Captured in Block Kit Builder (`contexts/multi_static_select/accessory@open-hover-option-1`):
     // a click on the dialog's field opens its list on a grey first row with the Enter key 24px from
     // the row's right. A click pick drops it, and it is back once the pointer leaves the list
@@ -1867,19 +1940,23 @@ inEachEngine((engine, harness) => {
     });
 
     // contexts/multi_static_select/modal-input@typed-tab, @arrow-tab and @typed-escape-tab.
-    it("picks in an input block's multi-select on Tab, and clears the text Escape left", async () => {
+    it("picks in a modal's multi-select on Tab, and clears the text Escape left", async () => {
       const page = await harness.open({
-        blocks: [
-          {
-            type: "input",
-            label: plain("Multi"),
-            element: {
-              type: "multi_static_select",
-              action_id: "m",
-              options: [option("Alpha"), option("Bravo"), option("Charlie")],
+        view: {
+          type: "modal",
+          title: plain("Task"),
+          blocks: [
+            {
+              type: "input",
+              label: plain("Multi"),
+              element: {
+                type: "multi_static_select",
+                action_id: "m",
+                options: [option("Alpha"), option("Bravo"), option("Charlie")],
+              },
             },
-          },
-        ],
+          ],
+        },
       });
       const field = page.locator(".sbk-select__input");
       const state = async () => ({
@@ -1899,6 +1976,101 @@ inEachEngine((engine, harness) => {
       await page.keyboard.press("Tab");
       expect(await state()).toEqual({ chips: ["Bravo"], text: "", focused: false, lists: 0 });
     });
+
+    // extra/input/multi-select-kinds@click-far and @click-tab. Slack's Tab stays on the picked row
+    // until Escape; ours moves on.
+    it("keeps the list of a message's multi-select open and at its top after a pick, and lets Tab leave", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              options: Array.from({ length: 60 }, (_, i) => option(`Option ${i + 1}`)),
+            },
+          },
+        ],
+      });
+      const field = page.locator(".sbk-select__input");
+      const list = page.locator(".sbk-select__menu");
+      await field.click();
+      await page.getByRole("option", { name: "Option 40", exact: true }).click();
+      await page.mouse.move(890, 5);
+      expect(await page.locator(".sbk-select__chip").allInnerTexts()).toHaveLength(1);
+      expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+      expect(await page.locator("[data-active]").innerText()).toStartWith("Option 1");
+
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(() => document.querySelectorAll(".sbk-select__chip").length === 2);
+      expect(await list.count()).toBe(1);
+      await page.keyboard.press("Tab");
+      expect(await list.count()).toBe(0);
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(false);
+    });
+
+    // A wheel hands the highlight to the row it brings under the mouse. A pick ends that, or the row
+    // that lies there once the list is back at its top would be the next one Tab picks.
+    it.each([
+      ["a message", "Color 1 of the longest listEnter"],
+      // There the list stays where it was, and moves down as the field grows with its chips.
+      ["a modal", undefined],
+    ])(
+      "leaves no row under a resting mouse highlighted after a wheel and a click in %s",
+      async (where, gray) => {
+        const color = (n: number) => option(`Color ${n} of the longest list`);
+        const blocks = [
+          {
+            type: "input",
+            label: plain("Multi"),
+            element: {
+              type: "multi_static_select",
+              action_id: "m",
+              // Long names, so that the chip of the pick starts a second line in the field.
+              options: Array.from({ length: 60 }, (_, i) => color(i + 1)),
+              initial_options: [color(59), color(60)],
+            },
+          },
+        ];
+        const page = await harness.open(
+          where === "a message"
+            ? { blocks }
+            : { view: { type: "modal", title: plain("Task"), blocks } },
+        );
+        const rows = page.locator('[role="option"]');
+        const active = () =>
+          rows.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
+        await page.locator(".sbk-select__input").click();
+        await rows.nth(2).hover();
+        await becomes(active, 2);
+        await page.mouse.wheel(0, 600);
+        // WebKit scrolls smoothly, and can name the row under the mouse from before the end. So wait
+        // until the list and the highlight stand still, wherever that is.
+        const top = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
+        let now = { top: 0, active: 2 };
+        for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
+          await page.waitForTimeout(50);
+          const next = { top: await top(), active: await active() };
+          still =
+            next.top === now.top && next.active === now.active && next.active > 2 ? still + 1 : 0;
+          now = next;
+        }
+        expect(now.top).toBeGreaterThan(0);
+        expect(now.active).toBeGreaterThan(2);
+        await page.mouse.down();
+        await page.mouse.up();
+        const chips = page.locator(".sbk-select__chip");
+        await chips.nth(2).waitFor();
+        // Browsers tell a row that has come under the mouse only once it's drawn.
+        await page.waitForTimeout(300);
+        expect(await page.locator("[data-active]").allTextContents()).toEqual(gray ? [gray] : []);
+        await page.keyboard.press("Tab");
+        await page.waitForTimeout(100);
+        expect(await chips.count()).toBe(gray ? 4 : 3);
+        if (gray) expect(await chips.allTextContents()).toContain("Color 1 of the longest list");
+      },
+    );
 
     // The list narrows under the mouse, which stays where it was.
     it("picks the first match on Tab with the mouse at rest on the list", async () => {

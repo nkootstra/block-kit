@@ -1,0 +1,141 @@
+{
+  "type": "modal",
+  "title": {
+    "type": "plain_text",
+    "text": "Colors"
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "Save"
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "Cancel"
+  },
+  "blocks": [
+    {
+      "type": "input",
+      "block_id": "dispatched",
+      "dispatch_action": true,
+      "label": {
+        "type": "plain_text",
+        "text": "Colors"
+      },
+      "element": {
+        "type": "multi_static_select",
+        "action_id": "colors",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Select colors"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 1"
+            },
+            "value": "color-1"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 2"
+            },
+            "value": "color-2"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 3"
+            },
+            "value": "color-3"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 4"
+            },
+            "value": "color-4"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 5"
+            },
+            "value": "color-5"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 6"
+            },
+            "value": "color-6"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 7"
+            },
+            "value": "color-7"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 8"
+            },
+            "value": "color-8"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 9"
+            },
+            "value": "color-9"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 10"
+            },
+            "value": "color-10"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 11"
+            },
+            "value": "color-11"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 12"
+            },
+            "value": "color-12"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 13"
+            },
+            "value": "color-13"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 14"
+            },
+            "value": "color-14"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Color 15"
+            },
+            "value": "color-15"
+          }
+        ]
+      }
+    }
+  ]
+}
