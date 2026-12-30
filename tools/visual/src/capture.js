@@ -310,13 +310,14 @@ async ({
     video: ".p-video_overlay__button",
     tooltip: '[role="tooltip"], .c-tooltip',
     chip: ".c-token",
+    remove: '.c-token [data-qa="token_remove_icon"]',
     entity: ".p-rich_text_slug",
     date: ".c-mrkdwn__date",
     emoji: ".c-emoji",
     copy: '.c-mrkdwn__pre button[aria-label="Copy"]',
   };
   // Counted in the open layers, not the preview (targets.ts LAYER_KINDS).
-  const LAYER_KINDS = ["option", "menuitem", "confirm", "deny", "close", "tooltip"];
+  const LAYER_KINDS = ["option", "menuitem", "confirm", "deny", "close", "tooltip", "remove"];
   const target = (address) => {
     const match = /^([a-z]+)-([1-9]\d*)$/.exec(address);
     return match && SLACK[match[1]] ? { kind: match[1], index: Number(match[2]) } : undefined;

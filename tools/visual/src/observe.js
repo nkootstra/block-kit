@@ -74,6 +74,7 @@
         video: ".p-video_overlay__button",
         tooltip: '[role="tooltip"], .c-tooltip',
         chip: ".c-token",
+        remove: '.c-token [data-qa="token_remove_icon"]',
         entity: ".p-rich_text_slug",
         date: ".c-mrkdwn__date",
         emoji: ".c-emoji",
@@ -131,6 +132,7 @@
         video: "a.sbk-video__frame",
         tooltip: ".sbk-tooltip",
         chip: ".sbk-select__chip",
+        remove: ".sbk-select__chip-remove",
         entity: ".sbk-rich-text__slug",
         date: ".sbk-mrkdwn__date",
         emoji: ".sbk-emoji",
@@ -214,7 +216,7 @@
     );
   };
   // Counted in the open layers, not the message (targets.ts LAYER_KINDS).
-  const LAYER_KINDS = ["option", "menuitem", "confirm", "deny", "close", "tooltip"];
+  const LAYER_KINDS = ["option", "menuitem", "confirm", "deny", "close", "tooltip", "remove"];
   for (const [kind, selector] of Object.entries(at.kinds)) {
     const scope = LAYER_KINDS.includes(kind) ? doc : root;
     // The scroller kind isn't a selector: a block that overflows the way it scrolls.
