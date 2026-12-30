@@ -1992,16 +1992,19 @@ inEachEngine((engine, harness) => {
         await rows.nth(2).hover();
         await becomes(active, 2);
         await page.mouse.wheel(0, 600);
-        // WebKit scrolls smoothly, and on Linux it never stood at exactly 600, so wait for it to stop with
-        // another row highlighted.
-        const at = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
-        for (let still = 0, last = 0, tries = 0; still < 10 && tries < 80; tries++) {
+        // WebKit scrolls smoothly, and can name the row under the mouse from before the end. So wait
+        // until the list and the highlight stand still, wherever that is.
+        const top = () => page.locator(".sbk-select__menu").evaluate((el) => el.scrollTop);
+        let now = { top: 0, active: 2 };
+        for (let still = 0, tries = 0; still < 10 && tries < 80; tries++) {
           await page.waitForTimeout(50);
-          const now = await at();
-          still = now > 0 && now === last ? still + 1 : 0;
-          last = now;
+          const next = { top: await top(), active: await active() };
+          still =
+            next.top === now.top && next.active === now.active && next.active > 2 ? still + 1 : 0;
+          now = next;
         }
-        expect(await active()).toBeGreaterThan(5);
+        expect(now.top).toBeGreaterThan(0);
+        expect(now.active).toBeGreaterThan(2);
         await page.mouse.down();
         await page.mouse.up();
         const chips = page.locator(".sbk-select__chip");
