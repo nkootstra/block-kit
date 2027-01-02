@@ -21,12 +21,12 @@
   },
   "@open": {
     "payload": "a85e525d6a733006eba8007b8a2a4684d2004b0e06d6f9a292a3ae94fde6d25d",
-    "reference": "f825282f1acabebac6fda6a05147a4cd24a0118f43ba1716af855db07102e048",
-    "captured": "2026-12-18"
+    "reference": "5a7b9c58206ed7e0a182116166c74ce1cdb8655c1ed9c41eb707af7516a525ca",
+    "captured": "2027-01-02"
   },
   "@open+dark": {
     "payload": "a85e525d6a733006eba8007b8a2a4684d2004b0e06d6f9a292a3ae94fde6d25d",
-    "reference": "158c9398061a982ba37932b51bc60eb8e3bb52cbf16b658c9fe08cec495165e8",
-    "captured": "2026-12-18"
+    "reference": "20633fc30853165ec90887c1e4ab9c9a7020a9936e7201fc7c82c1ae928d190a",
+    "captured": "2027-01-02"
   }
 }

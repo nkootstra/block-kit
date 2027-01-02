@@ -11,12 +11,12 @@
   },
   "@open": {
     "payload": "35350f3e6ea0f873b93ced3e2276a9d92d47ea15148b1dd58d38bad83c15cb24",
-    "reference": "7eaedfd21d39b010a8bed20e6ce7961f44a25cec74a4655ff7768ac8d4d7af39",
-    "captured": "2026-12-18"
+    "reference": "7dea1fd06e008d495539cf270a5f972e6926fc359d598e52624f5971a92e591d",
+    "captured": "2027-01-02"
   },
   "@open+dark": {
     "payload": "35350f3e6ea0f873b93ced3e2276a9d92d47ea15148b1dd58d38bad83c15cb24",
-    "reference": "0d32f0ef952adfae542acee1b08ca357f120fb9742ad0e86f3c48e1be571661e",
-    "captured": "2026-12-18"
+    "reference": "7545721247f0f136723c812477c1be529df527238df02f6e18e696eb6ae9983b",
+    "captured": "2027-01-02"
   }
 }
