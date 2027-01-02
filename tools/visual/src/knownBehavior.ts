@@ -114,21 +114,9 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /option-\d+\.selected: Slack (missing, ours "(true|false)"|"true", ours "false")$/,
   },
   {
-    reason:
-      "A wheel as long as the list brings a row under the mouse that Slack hadn't drawn yet, and it isn't highlighted; after a shorter one the row under the mouse is, as ours always is (many-items@wheel).",
-    in: /multi-static-select\/far-picked@leave/,
-    line: /after step [45] .*: activeOption: Slack null, ours "Option 14"$/,
-  },
-  {
     reason: "A tooltip or card left over from the capture before this one.",
     in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention|disabled-inputs@save/,
     line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,
-  },
-  {
-    reason:
-      "An earlier capture left Slack's list open, so the first click closed it and Enter opens nothing.",
-    in: /multi-static-select\/many-items@scroll-field-1/,
-    line: /(before the first step|after step 1 \(click field-1\)|after step 2 \(key Enter\)): (layers|field-1\.expanded|option-\d+\.selected): /,
   },
   {
     reason:
@@ -264,11 +252,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason: "Our carousel's arrows count as icon buttons, too.",
     in: /carousel/,
     line: /(icon-1\.disabled: Slack missing|focus\.target: Slack "arrow-2"), ours /,
-  },
-  {
-    reason: "Slack's container header counts as a pill, too.",
-    in: /collapsible@poke-collapse-1/,
-    line: /(pill-1\.expanded|focus\.target): Slack /,
   },
   {
     reason: "The recording took the emoji's image in Slack's tooltip for a member's picture.",
