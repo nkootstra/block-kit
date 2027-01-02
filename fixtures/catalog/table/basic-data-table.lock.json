@@ -184,6 +184,11 @@
     "reference": "d37498961f3232cdf034c29e2cc57d5c68fa1a91a85dbbeaf44942f945cbf2f2",
     "captured": "2026-12-25"
   },
+  "@sorted-over-ascending": {
+    "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
+    "reference": "b0ffb687b9c509fbad0b59cb0c9c849aed9c66a31590a00e909c8a112e0e0dc9",
+    "captured": "2027-01-02"
+  },
   "@sorted-over-ascending+dark": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
     "reference": "aa5c898270a893346eb2de460e99d9551ddcf394dcb938a2a3c0dbfae02f8b6d",
