@@ -52,6 +52,8 @@ export interface TooltipProps {
   align?: Align;
   /** Pixels between the anchor and the bubble. Defaults to 8. */
   gap?: number;
+  /** Milliseconds the pointer rests on the anchor before it shows. Defaults to 300, a link's to 150. */
+  delay?: number;
   /**
    * `link` is Slack's `c-tooltip__tip--link`, for an address: up to 400px wide instead of 200, its
    * lines start at the left, and it shows sooner.
@@ -73,6 +75,7 @@ export function Tooltip({
   align = "center",
   gap = 8,
   variant,
+  delay = variant === "link" ? LINK_SHOW_DELAY_MS : SHOW_DELAY_MS,
   focus = true,
 }: TooltipProps) {
   const { theme } = useBlockKitConfig();
@@ -176,11 +179,7 @@ export function Tooltip({
     anchorRef.current = e.currentTarget;
     clearTimeout(timer.current);
     if (immediate) setOpen(true);
-    else
-      timer.current = setTimeout(
-        () => setOpen(true),
-        variant === "link" ? LINK_SHOW_DELAY_MS : SHOW_DELAY_MS,
-      );
+    else timer.current = setTimeout(() => setOpen(true), delay);
   }
 
   function hide() {

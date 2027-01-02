@@ -17,8 +17,9 @@ describe("<Tooltip>", () => {
     );
     const button = screen.getByRole("button");
     fireEvent.mouseEnter(button);
+    act(() => vi.advanceTimersByTime(299));
     expect(screen.queryByRole("tooltip")).toBeNull();
-    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(1));
     const tip = screen.getByRole("tooltip");
     expect(tip.textContent).toBe("Copy table");
     expect(button.getAttribute("aria-describedby")).toBe(tip.id);
