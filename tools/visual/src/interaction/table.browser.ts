@@ -843,7 +843,7 @@ inEachEngine((engine, harness) => {
       }
     });
 
-    // catalog/table/basic-data-table@sorted-open, and @sorted-over-ascending in the dark theme.
+    // catalog/table/basic-data-table@sorted-open and @sorted-over-ascending, in both themes.
     it.each([
       ["light", "rgba(94, 93, 96, 0.13)"],
       ["dark", "rgba(121, 124, 129, 0.3)"],
