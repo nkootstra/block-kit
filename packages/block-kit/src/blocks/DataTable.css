@@ -53,6 +53,27 @@
   cursor: pointer;
 }
 
+/* Slack's focus ring is on a 28px button inside this border, so its line covers the border. */
+.sbk-data-table__view-btn:focus-visible {
+  position: relative;
+  outline: none;
+}
+
+.sbk-data-table__view-btn:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  box-shadow: var(--sbk-focus-shadow);
+}
+
+/* Forced-colors mode drops the box-shadow ring; an outline in the system color shows focus. */
+@media (forced-colors: active) {
+  .sbk-data-table__view-btn:focus-visible {
+    outline: 2px solid;
+  }
+}
+
 /*
  * The filter box Search turns into: Slack's small `c-filter_input`, 28px tall and at most half the
  * header, with the button focus ring while it has focus. A search glyph leads, and once there's a

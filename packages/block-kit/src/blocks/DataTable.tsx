@@ -311,7 +311,7 @@ export function DataTable({ block, blockId }: BlockProps<DataTableBlock>) {
           )}
           <button
             type="button"
-            className="sbk-data-table__icon-btn"
+            className="sbk-data-table__icon-btn sbk-data-table__view-btn"
             aria-label={caption ? `View ${caption}` : "View table"}
           >
             <ExpandIcon />

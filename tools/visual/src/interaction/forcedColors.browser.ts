@@ -328,6 +328,12 @@ const STATES: Record<string, State> = {
       (el as HTMLElement).blur();
     },
   },
+  "keyboard focus on a data table's view button": {
+    mount: table,
+    enter: (page) => tabTo(page, '[aria-label="View Data table"]'),
+    selector: '[aria-label="View Data table"]',
+    leave: notFocused,
+  },
   "the searched term in a data table": {
     mount: table,
     enter: search,
