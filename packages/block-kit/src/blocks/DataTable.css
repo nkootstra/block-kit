@@ -786,11 +786,6 @@
   unicode-bidi: isolate;
 }
 
-/* Slack centers the 22px emoji in the 22.5px line. */
-.sbk-rtmini__section .sbk-emoji {
-  margin-top: 0.25px;
-}
-
 .sbk-rtmini__link {
   color: var(--sbk-link);
   text-decoration: none;

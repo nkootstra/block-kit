@@ -202,6 +202,10 @@ a header or a smaller one in dense UI:
 <Mrkdwn text="Big wave :wave:" emojiSize={32} />
 ```
 
+At 22px, an emoji is as high as its line of text, with the image in the middle, as in Slack. Inside text of
+your own, it follows your `line-height`; on a line lower than 22px it keeps its 22px. Any other size keeps
+its own height.
+
 ## plain_text and the emoji flag
 
 A `plain_text` text object draws `:shortcode:` and typed emoji as images by default, same as `mrkdwn`.

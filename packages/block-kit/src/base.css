@@ -487,6 +487,14 @@ a.sbk-mention {
   vertical-align: top;
 }
 
+/* Slack's emoji in text is as high as its line, with the 22px image in the middle: 0.25px down a
+   22.5px line, which moves it by a pixel on a screen with two to a CSS pixel. On a lower line it
+   keeps its own height, and the block places it. */
+.sbk-emoji--text {
+  height: 22px;
+  height: max(22px, 1lh);
+}
+
 .sbk-emoji__img {
   display: block;
   position: absolute;

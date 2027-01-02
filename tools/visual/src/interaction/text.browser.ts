@@ -133,6 +133,86 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  // Every reference with an emoji in text: Slack's 22px image is in the middle of its line, 0.25px
+  // below the top of a 22.5px one. On a screen with two device pixels to a CSS pixel, which the
+  // comparison doesn't draw, that quarter moves the image by a device pixel.
+  describe("an emoji on its line", () => {
+    const text = ":tada: Shipped";
+    const emoji = { type: "emoji", name: "tada" };
+    const row = { type: "rich_text", elements: [{ type: "rich_text_section", elements: [emoji] }] };
+    const overflow = { type: "overflow", action_id: "o", options: [option(text)] };
+    const cases: [what: string, mount: Mount, line: string, below: number][] = [
+      [
+        "a section",
+        { blocks: [{ type: "section", text: { type: "mrkdwn", text } }] },
+        ".sbk-section__text",
+        0.25,
+      ],
+      ["a header", { blocks: [{ type: "header", text: plain(text) }] }, ".sbk-header", 0.25],
+      [
+        "rich text",
+        {
+          blocks: [
+            {
+              type: "rich_text",
+              elements: [
+                {
+                  type: "rich_text_section",
+                  elements: [emoji, { type: "text", text: " Shipped" }],
+                },
+              ],
+            },
+          ],
+        },
+        ".sbk-rich-text__section",
+        0.25,
+      ],
+      ["markdown", { blocks: [{ type: "markdown", text }] }, ".sbk-markdown__section", 0.25],
+      [
+        "an attachment",
+        { attachments: [{ blocks: [{ type: "section", text: { type: "mrkdwn", text } }] }] },
+        ".sbk-section__text",
+        0.25,
+      ],
+      ["a table", { blocks: [{ type: "table", rows: [[row]] }] }, ".sbk-rtmini__section", 0.25],
+      [
+        "a card's body",
+        { blocks: [{ type: "card", body: { type: "mrkdwn", text } }] },
+        ".sbk-card__body",
+        0.25,
+      ],
+      [
+        "a modal's title",
+        { view: { type: "modal", title: plain(text), blocks: [{ type: "divider" }] } },
+        ".sbk-modal__title",
+        4,
+      ],
+      [
+        "a menu",
+        { blocks: [{ type: "actions", elements: [overflow] }] },
+        ".sbk-overflow__label",
+        3,
+      ],
+    ];
+    for (const [what, mount, line, below] of cases) {
+      it(`is in the middle of it in ${what}`, async () => {
+        const page = await harness.open(mount, { scale: 2 });
+        if (what === "a menu") await page.click(".sbk-overflow button");
+        await page.waitForSelector(`${line} .sbk-emoji__img`, { state: "attached" });
+        await settle(page);
+        const top = await page.evaluate((selector) => {
+          const el = document.querySelector(selector)!;
+          // An inline element's own box is as high as its font, not as its line.
+          const box = getComputedStyle(el).display === "inline" ? el.parentElement! : el;
+          const padding = Number.parseFloat(getComputedStyle(box).paddingTop);
+          const image = el.querySelector(".sbk-emoji__img")!.getBoundingClientRect();
+          return image.top - box.getBoundingClientRect().top - box.clientTop - padding;
+        }, line);
+        expect(top).toBeCloseTo(below, 1);
+      });
+    }
+  });
+
   // catalog/rich-text/emoji: Slack aligns them to the top of their line.
   describe("a message of only emoji", () => {
     const height = async (count: number) => {

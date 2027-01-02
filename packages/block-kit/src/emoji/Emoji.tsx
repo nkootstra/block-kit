@@ -4,6 +4,9 @@ import { Tooltip } from "../Tooltip";
 import { defaultEmojiImageUrl, resolveEmoji } from "./lookup";
 import { inlineStyle } from "../inlineStyle";
 
+/** Slack's emoji size in 15px text, where it's as high as its line (base.css). */
+const TEXT_SIZE = 22;
+
 export interface EmojiProps {
   /** Shortcode without colons, e.g. `"+1"` or `"basketball"`. */
   name: string;
@@ -54,11 +57,17 @@ export function Emoji(props: EmojiProps) {
 }
 
 /** {@link Emoji}, which can carry the character it was typed as, for what reads the text back. */
-export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { text?: string }) {
+export function InlineEmoji({
+  name,
+  skinTone,
+  size = TEXT_SIZE,
+  text,
+}: EmojiProps & { text?: string }) {
   const { emoji } = useBlockKitConfig();
   const image = emojiImage(name, skinTone, emoji);
   if (!image) return <>{`:${name}:`}</>;
   const { src, label } = image;
+  const inText = size === TEXT_SIZE;
 
   // Slack's tooltip shows the emoji again, 64px on a white tile, above its shortcode
   // (catalog/rich-text/emoji@hover-emoji-1).
@@ -73,14 +82,18 @@ export function InlineEmoji({ name, skinTone, size = 22, text }: EmojiProps & { 
 
   return (
     <Tooltip label={tip}>
-      <span className="sbk-emoji" data-text={text} {...inlineStyle({ width: size, height: size })}>
+      <span
+        className={inText ? "sbk-emoji sbk-emoji--text" : "sbk-emoji"}
+        data-text={text}
+        {...inlineStyle({ width: size, height: inText ? undefined : size })}
+      >
         <img
           className="sbk-emoji__img"
           src={imageUrl(src)}
           alt={label}
           aria-label={spokenName(name, skinTone)}
           draggable={false}
-          {...inlineStyle({ width: size, height: size, top: size / 2, marginTop: -size / 2 })}
+          {...inlineStyle({ width: size, height: size, top: "50%", marginTop: -size / 2 })}
         />
       </span>
     </Tooltip>
