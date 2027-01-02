@@ -14,5 +14,13 @@
   "@details+dark": {
     "colors": [],
     "sizes": []
+  },
+  "@link-card": {
+    "colors": [],
+    "sizes": []
+  },
+  "@link-card+dark": {
+    "colors": [],
+    "sizes": []
   }
 }
