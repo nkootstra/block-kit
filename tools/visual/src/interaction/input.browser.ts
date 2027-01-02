@@ -536,7 +536,7 @@ inEachEngine((_engine, harness) => {
       );
 
     // Measured in Block Kit Builder: `c-input_character_count__characters-remaining` sits at the
-    // field's top-right corner with 8px 12px padding, 13px/18px in content-sec, and the field's
+    // field's top-right corner with 8px 12px padding, 13px/16.25px in content-sec, and the field's
     // right padding grows to the count's room.
     it("counts the characters left at the field's top right, in Slack's grey", async () => {
       const page = await harness.open(limited());
@@ -545,7 +545,7 @@ inEachEngine((_engine, harness) => {
       expect(await count(page)).toEqual({
         text: "2",
         color: CONTENT_SEC,
-        font: "13px/18px",
+        font: "13px/16.25px",
         padding: "8px 12px",
         right: 0,
         top: 0,

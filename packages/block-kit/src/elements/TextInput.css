@@ -130,7 +130,7 @@
 }
 
 /* Slack's `c-input_character_count__characters-remaining`: the characters left, at the field's
-   top-right corner (in a textarea too), 13px/18px in content-sec with 8px 12px padding inside a
+   top-right corner (in a textarea too), 13px/16.25px in content-sec with 8px 12px padding inside a
    clear 1px edge on all sides but the start; negative and red past max_length. The field's right
    padding is set to the count's room inline, so text never runs under it, hidden count included;
    40px holds the room until it's measured. */
@@ -148,7 +148,7 @@
   padding: 8px 12px;
   border: 1px solid transparent;
   border-inline-start: 0;
-  font: 13px / 18px var(--sbk-font);
+  font: 13px / 16.25px var(--sbk-font);
   color: var(--sbk-content-sec);
   pointer-events: none;
 }
