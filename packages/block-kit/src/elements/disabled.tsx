@@ -36,6 +36,8 @@ const NO_REASON = "This action isn’t available";
 
 /** The reason stands closer to its control than Slack's other tooltips do (`disabled@why`). */
 const REASON_GAP = 3;
+/** And it shows sooner (10 hovers on each of 7 elements in Block Kit Builder, 2 January 2027). */
+const REASON_DELAY_MS = 150;
 
 /** Keys that leave a control as it is: moving on, and closing the modal or menu around it. */
 const PASSES = new Set(["Tab", "Escape", "Shift", "Control", "Alt", "Meta"]);
@@ -96,6 +98,7 @@ export function CanBeDisabled({ element, children }: { element: Json; children: 
       <Tooltip
         label={isDisabled ? reason : undefined}
         gap={REASON_GAP}
+        delay={REASON_DELAY_MS}
         // A checkbox shows its reason on hover only (disabled-inputs@focus-checkbox-1).
         focus={element.type !== "checkboxes"}
       >

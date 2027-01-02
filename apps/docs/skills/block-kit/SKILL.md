@@ -337,9 +337,10 @@ expect(payload.view.state.values).toMatchObject({
 - **Marks inside a link's text in a `markdown` block** (`[**docs**](https://example.com)`) are left out, as in
   Slack. Put them around the link: `**[docs](https://example.com)**`.
 - **Disabled elements:** `disabled: true` on any interactive element grays it out and sends nothing,
-  as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip and its description for
-  screen readers. Controls get `aria-disabled`, not `disabled` (a date field and radio buttons get
-  `disabled`), so look for that in tests. The testing helpers throw when told to use one.
+  as in Slack; `disabled_reason` (a `plain_text` object) is its tooltip (150ms after the
+  pointer comes, at once on keyboard focus) and its description for screen readers. Controls get
+  `aria-disabled`, not `disabled` (a date field and radio buttons get `disabled`), so look for that
+  in tests. The testing helpers throw when told to use one.
 - **Hover menus on charts, images and tables** act in the page only, as in Slack, and never call
   `onAction`: a chart's View as table (a modal) and Download chart data (a `.tsv`), with Copy as
   image disabled; an image's Copy link and Hide image (which only closes the menu in a

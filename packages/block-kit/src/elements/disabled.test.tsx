@@ -144,6 +144,18 @@ describe("a disabled element", () => {
     expect(screen.getByRole("tooltip").textContent).toBe(shown);
   });
 
+  // Slack shows the reason as soon as a link button's address, sooner than its other tooltips.
+  it.each(controls)("shows its reason after 150ms under the pointer: a %s", (_, element, role) => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    renderElement({ ...element, disabled: true, disabled_reason: text(reason) });
+    fireEvent.mouseEnter(screen.getByRole(role));
+    act(() => vi.advanceTimersByTime(149));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("tooltip").textContent).toBe(reason);
+  });
+
   // extra/modal/disabled-inputs@focus-checkbox-1
   it("shows a checkbox's reason on hover only", () => {
     renderElement({ type: "checkboxes", options, disabled: true });
