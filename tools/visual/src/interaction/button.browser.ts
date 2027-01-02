@@ -3,6 +3,7 @@ import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
+  becomes,
   CONTENT_SEC,
   fixture,
   focused,
@@ -108,6 +109,23 @@ inEachEngine((engine, harness) => {
 
     it("goes below the button without room above", async () => {
       expect((await hoverAt(long, { x: 350, y: 20 })).under).toBe(8);
+    });
+
+    it("describes the button to the keyboard until Escape, which keeps the focus", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "actions", elements: [link("Go", "https://example.com/Docs")] }],
+      });
+      await tabTo(page, ".sbk-button");
+      const described = () =>
+        page.evaluate(() => {
+          const id = document.activeElement!.getAttribute("aria-describedby");
+          return id && document.getElementById(id)?.textContent;
+        });
+      expect(await described()).toBe("https://example.com/docs");
+      await page.keyboard.press("Escape");
+      await becomes(() => page.getByRole("tooltip").count(), 0);
+      expect(await described()).toBeNull();
+      expect(await focused(page)).toBe("Go");
     });
 
     it("fits a narrow screen", async () => {
