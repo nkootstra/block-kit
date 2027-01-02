@@ -1214,6 +1214,50 @@ inEachEngine((engine, harness) => {
     });
   });
 
+  describe("data table view button", () => {
+    const VIEW = '[aria-label="View Data table"]';
+    /** What's painted down the middle of the button's top edge: five pixels above it, two in it. */
+    const topEdge = async (page: Page) => {
+      const { PNG } = await import("pngjs");
+      const { x, y, width } = (await page.locator(VIEW).boundingBox())!;
+      const clip = { x: Math.round(x + width / 2), y: Math.round(y) - 5, width: 1, height: 7 };
+      const { data } = PNG.sync.read(await page.screenshot({ clip }));
+      return Array.from({ length: 7 }, (_, i) => data.subarray(i * 4, i * 4 + 3).toString("hex"));
+    };
+
+    // Checked in Block Kit Builder on 2 January 2027, in light and dark: the ring's line is on the
+    // button's border, not around it. The halo is Slack's `color-mix(in srgb, <ring> 30%, transparent)`:
+    // on a page with only that shadow, WebKit on macOS paints the dark one #1f4555, and WebKit on Linux
+    // and the other engines #1f4655.
+    const darkHalo = engine === "webkit" && process.platform === "darwin" ? "1f4555" : "1f4655";
+    it.each([
+      ["light", "ffffff", "b7d0e3", "1264a3"],
+      ["dark", "1a1d21", darkHalo, "2ba5ce"],
+    ] as const)(
+      "gets Slack's focus ring one Tab after Clear in %s",
+      async (theme, background, halo, line) => {
+        const page = await harness.open({
+          ...(await fixture("catalog/table/basic-data-table")),
+          theme,
+        });
+        await page.getByRole("button", { name: "Search table" }).click();
+        await page.locator(".sbk-data-table__filter-input").fill("a");
+        await tabTo(page, ".sbk-data-table__filter-clear");
+        await tabTo(page, VIEW, 1);
+        await settle(page);
+        expect(await topEdge(page)).toEqual([background, halo, halo, halo, halo, line, background]);
+      },
+    );
+
+    it("gets no focus ring from a click", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      const atRest = await topEdge(page);
+      await page.locator(VIEW).click();
+      await settle(page);
+      expect(await topEdge(page)).toEqual(atRest);
+    });
+  });
+
   describe("table actions", () => {
     // catalog/table/basic-data-table@menu+mobile: 16px icons, 6px from the top of their 28px rows.
     it("centers the More actions menu's icons in their rows", async () => {
