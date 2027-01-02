@@ -49,6 +49,18 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2027-01-02-multiline-field-line-height",
+    date: "2027-01-02",
+    area: "plain_text_input",
+    kind: "visual",
+    title: "Lines in a multiline text field stand a little further apart",
+    description: "A `plain_text_input` with `multiline` set sets its text on 22.5px lines.",
+    before: "22px",
+    after: "22.5px",
+    note: "Seen in Block Kit Builder on 1 January 2027.",
+    prs: [pr(1196)],
+  },
+  {
     id: "2026-12-30-selection-dialog-escape-closes-list",
     date: "2026-12-30",
     area: "multi-selects",
