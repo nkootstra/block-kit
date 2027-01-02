@@ -680,6 +680,31 @@ inEachEngine((_engine, harness) => {
       expect(Math.abs(padding - 41.4)).toBeLessThan(1);
     });
 
+    // extra/fidelity/plain-text-input/long-content: ten more lines make the text 225px taller.
+    it("sets the lines of a multiline field 22.5px apart, as Slack does", async () => {
+      const page = await harness.open({
+        blocks: [
+          {
+            type: "input",
+            label: plain("Notes"),
+            element: {
+              type: "plain_text_input",
+              action_id: "n",
+              multiline: true,
+              initial_value: "line\n".repeat(9) + "line",
+            },
+          },
+        ],
+      });
+      const added = await page.$eval(FIELD, (el) => {
+        const field = el as HTMLTextAreaElement;
+        const before = field.scrollHeight;
+        field.value += "\nline".repeat(10);
+        return field.scrollHeight - before;
+      });
+      expect(added).toBe(225);
+    });
+
     it("puts the hint and \"Press 'enter' to submit\" on one line", async () => {
       const page = await harness.open({
         blocks: [
