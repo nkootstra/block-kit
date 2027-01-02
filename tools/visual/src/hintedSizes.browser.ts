@@ -100,6 +100,10 @@ const columnHeader = ({ caret = "margin-left:auto", width = 184 } = {}) =>
 const card = (buttons = "") =>
   `<div style="display:flex"><div style="display:flex;flex:none;flex-direction:column;align-items:flex-start"><div style="display:flex;justify-content:space-between;width:100%"><b>Link</b><i style="flex:none;width:64px;height:20px;background:#888;${buttons}"></i></div><span>The text that sizes the card</span></div></div>`;
 
+/** A section with a button beside its text, which fills what the button leaves. */
+const section = (label: string, css = "") =>
+  `<div style="display:flex"><div style="flex:1 1 0">The text of the section</div><div style="display:flex;flex:none;margin-left:8px"><button style="flex:none;height:28px;padding:0 8px;margin:0;border:1px solid #888;background:#fff;font:inherit;${css}"><div>${label}</div></button><i></i></div></div>`;
+
 describe("a reference's boxes with font hinting on", () => {
   for (const [what, body] of [
     ["a message's name, badge and time", HEADER],
@@ -256,4 +260,46 @@ describe("a box that isn't sized by its text", () => {
     await loadReference(plain, loose(reference));
     expect(await plain.evaluate(contentSizes)).toEqual([]);
   });
+});
+
+// The system's font draws a label in a script Slack-Lato doesn't have, and it isn't the one macOS has.
+describe("a button whose label another font draws than on macOS", () => {
+  /** The button's place and width, in the reference and in ours, each letter `off` px wider here. */
+  async function buttons(label: string, off: number, css = "") {
+    const otherFont = (html: string) =>
+      html.replace("<body", `<style>button *{letter-spacing:${off}px}</style><body`);
+    const reference = await freeze(section(label, css));
+    await loadReference(plain, otherFont(reference));
+    await loadReference(hinted, wider(reference));
+    await releaseSizes(hinted, await plain.evaluate(contentSizes));
+    const box = () =>
+      hinted.locator("button").evaluate((el) => {
+        const { x, width } = el.getBoundingClientRect();
+        return { x, width };
+      });
+    const slack = await box();
+    await loadReference(hinted, wider(preview(section(label))));
+    return { slack, ours: await box() };
+  }
+
+  // extra/section/cjk-text: 0.08px over four letters.
+  it("follows its label, and the text beside it makes room", async () => {
+    const { slack, ours } = await buttons("確認する", 0.02);
+    expect(slack.width).toBeCloseTo(ours.width, 1);
+    expect(slack.x).toBeCloseTo(ours.x, 1);
+  });
+
+  for (const [what, label, off, css] of [
+    ["a label Slack-Lato draws", "Approve it", 0.02, ""],
+    ["a label further off than a font explains", "確認する", 0.25, ""],
+    ["a button Slack gave a width of its own", "確認する", 0.02, "width:120px"],
+  ] as const) {
+    it(`keeps the recorded width with ${what}`, async () => {
+      await loadReference(plain, preview(section(label, css)));
+      const recorded = await width(plain, "button");
+      const { slack, ours } = await buttons(label, off, css);
+      expect(slack.width).toBeCloseTo(recorded, 1);
+      expect(Math.abs(slack.width - ours.width)).toBeGreaterThan(0.5);
+    });
+  }
 });

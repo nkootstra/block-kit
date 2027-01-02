@@ -17,6 +17,12 @@ export interface Release {
  * alone: nothing of ours is looked at. A box Slack gave another width than its text moves, and
  * stays frozen, and so do its paddings, borders, gaps and least width in every case.
  *
+ * A button's label in Arabic, Japanese or another script Slack-Lato doesn't have is drawn by the
+ * system's font, which isn't the one it had on macOS: Linux makes the label of
+ * extra/section/cjk-text 0.08px wider. That alone moves the button and what shares its row, so there
+ * a box may be off by as much as the label is. A label further off than half a pixel says nothing
+ * about where its button's width came from, and allows nothing.
+ *
  * Boxes come innermost first, so that one is judged with the boxes in it already free. Two kinds of
  * box stay frozen: one without text, and the outermost of the message and of a layer over it, whose
  * place was measured along with their width.
@@ -25,10 +31,35 @@ export function contentSizes(): Release[] {
   const all = [...document.body.querySelectorAll<HTMLElement>("*")];
   const before = all.map((el) => el.getAttribute("style"));
   const frozen = new Map(all.map((el) => [el, el.getBoundingClientRect()]));
+
+  const otherScript =
+    /[^\P{L}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}]/u;
+  /** The most a label may be off for its font to explain it. */
+  const LIMIT = 0.5;
+  /** How far the font of a label may move each box in its button's row sideways. */
+  const moved = new Map<Element, number>();
+  for (const label of document.body.querySelectorAll<HTMLElement>("button *")) {
+    if (!label.style.width.endsWith("px") || !otherScript.test(label.textContent)) continue;
+    const own = label.getAttribute("style")!;
+    label.setAttribute("style", `${own};width:max-content`);
+    const off = Math.abs(label.getBoundingClientRect().width - frozen.get(label)!.width);
+    label.setAttribute("style", own);
+    if (off > LIMIT) continue;
+    // Up to the first box that holds other text as well: a section, with its text and its button.
+    let around: HTMLElement = label.closest("button")!;
+    while (around.textContent === label.textContent && around.parentElement !== document.body)
+      around = around.parentElement!;
+    for (const el of around.querySelectorAll("*")) moved.set(el, (moved.get(el) ?? 0) + off);
+  }
+
   // The snapshot rounds a width up to 1/64px, and gives each item of a wrapping row 1/64px more.
   const inPlace = (el: Element) => {
     const [was, now] = [frozen.get(el as HTMLElement)!, el.getBoundingClientRect()];
-    return (["x", "y", "width", "height"] as const).every((k) => Math.abs(now[k] - was[k]) < 0.07);
+    const sideways = 0.07 + (moved.get(el) ?? 0);
+    return (
+      (["x", "width"] as const).every((k) => Math.abs(now[k] - was[k]) < sideways) &&
+      (["y", "height"] as const).every((k) => Math.abs(now[k] - was[k]) < 0.07)
+    );
   };
   const released: Release[] = [];
   const release = (els: HTMLElement[], css: string) => {
