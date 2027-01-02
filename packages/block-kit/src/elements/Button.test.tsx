@@ -450,6 +450,11 @@ describe("a link button's tooltip", () => {
     ["a scheme the button doesn't open", "ftp://example.com/file"],
     ["a slack: address, as in Slack", "slack://open"],
     ["an address with a space, as in Slack", "https://example.com/a b"],
+    ["an email address without one", "mailto:"],
+    ["an email without a recipient", "mailto:?subject=Hi"],
+    ["a web address without a host", "https://"],
+    ["a web address with only a scheme", "https:"],
+    ["a web address with only a query", "https://?q=1"],
     ["a number", 42],
     ["an empty address", ""],
   ])("isn't there for %s", (_, url) => {
@@ -466,6 +471,24 @@ describe("a link button's tooltip", () => {
   it("names who an email address contacts, as written", () => {
     expect(hoverText({ url: "mailto:Name@example.com?subject=Hi" })).toBe(
       "Contact Name@example.com?subject=Hi in Slack",
+    );
+  });
+
+  // U+202E turns what follows around: "gnp.exe" would read "exe.png". A browser opens it encoded, too.
+  it.each([
+    ["https://example.com/\u202Egnp.exe", "https://example.com/%e2%80%aegnp.exe"],
+    [
+      "https://example.com/a\u2066b\u2069c\u200F",
+      "https://example.com/a%e2%81%a6b%e2%81%a9c%e2%80%8f",
+    ],
+    ["mailto:\u202Eeda@example.com", "Contact %E2%80%AEeda@example.com in Slack"],
+  ])("spells out the characters that turn text around: %j", (url, text) => {
+    expect(hoverText({ url })).toBe(text);
+  });
+
+  it("leaves letters of other scripts as they are", () => {
+    expect(hoverText({ url: "https://example.com/é/日本/עברית" })).toBe(
+      "https://example.com/é/日本/עברית",
     );
   });
 

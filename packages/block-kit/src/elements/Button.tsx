@@ -63,12 +63,28 @@ const ADDRESS_MAX = 500;
  * 2 January 2027: in lower case, and for a `mailto:` a sentence with the address as written. Slack
  * shows none for a `slack:` address or one with a space in it. It refuses a `tel:` and a relative
  * one, so these get none either.
+ *
+ * Ours, for an address that would mislead: there is none without a host or a recipient, and a
+ * character that turns text around is spelled out as the browser sends it, where Slack lets
+ * "\u202Egnp.exe" read as "exe.png".
  */
 function addressTip(url: string | undefined): string | undefined {
   if (url === undefined || /\s/.test(url)) return undefined;
-  if (url.startsWith("mailto:"))
-    return `Contact ${truncate(url.slice("mailto:".length), ADDRESS_MAX)} in Slack`;
-  return /^https?:/.test(url) ? truncate(url.toLowerCase(), ADDRESS_MAX) : undefined;
+  const shown = url.replace(/\p{Bidi_Control}/gu, encodeURIComponent);
+  const email = /^mailto:([^?].*)$/.exec(shown)?.[1];
+  if (email !== undefined) return `Contact ${truncate(email, ADDRESS_MAX)} in Slack`;
+  return /^https?:/.test(url) && hasHost(url)
+    ? truncate(shown.toLowerCase(), ADDRESS_MAX)
+    : undefined;
+}
+
+/** Whether a web address leads anywhere: a browser refuses one without a host, such as `https://`. */
+function hasHost(url: string): boolean {
+  try {
+    return new URL(url).hostname !== "";
+  } catch {
+    return false;
+  }
 }
 
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {

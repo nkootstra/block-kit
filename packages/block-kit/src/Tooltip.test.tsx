@@ -179,4 +179,80 @@ describe("<Tooltip>", () => {
     expect(tip.classList.contains("sbk-tooltip--end")).toBe(end);
     spy.mockRestore();
   });
+
+  describe("at the edge of an 800px by 600px window", () => {
+    beforeEach(() => {
+      vi.stubGlobal("innerWidth", 800);
+      vi.stubGlobal("innerHeight", 600);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    /** The tooltip, `width` by 40px, of an anchor 28px high. */
+    const place = (
+      variant: "link" | undefined,
+      width: number,
+      anchor: { left: number; width: number; top?: number },
+    ) => {
+      const rect = (left: number, top: number, w: number, height: number) =>
+        ({ left, top, width: w, height, right: left + w, bottom: top + height }) as DOMRect;
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return this.getAttribute("role") === "tooltip"
+          ? rect(0, 0, width, 40)
+          : rect(anchor.left, anchor.top ?? 300, anchor.width, 28);
+      });
+      render(
+        <Tooltip label="Words" variant={variant}>
+          <button type="button">x</button>
+        </Tooltip>,
+      );
+      fireEvent.mouseEnter(screen.getByRole("button"));
+      act(() => vi.advanceTimersByTime(300));
+      const tip = screen.getByRole("tooltip");
+      return {
+        left: tip.style.left,
+        arrow: tip.querySelector<HTMLElement>(".sbk-tooltip__arrow")!.style.left,
+        above: tip.classList.contains("sbk-tooltip--top"),
+      };
+    };
+
+    // The arrow is 13px wide with its tip in the middle, and a corner is rounded 8px: a tip 15px from
+    // the side is the last one that stands on a straight edge.
+    it.each([
+      ["points at a button near the left", 400, { left: 40, width: 56 }, "3px", "65px"],
+      ["points at a button near the right", 400, { left: 700, width: 56 }, "397px", "331px"],
+      ["stops before the right corner", 400, { left: 772, width: 56 }, "397px", "385px"],
+      ["stops before the left corner", 400, { left: -60, width: 56 }, "3px", "15px"],
+      [
+        "stays in the middle of a bubble narrower than two corners",
+        24,
+        { left: -60, width: 56 },
+        "3px",
+        "12px",
+      ],
+    ])("a link's arrow %s", (_, width, anchor, left, arrow) => {
+      expect(place("link", width, anchor)).toEqual({ left, arrow, above: true });
+    });
+
+    // An ordinary tooltip's place at an edge isn't measured in Slack, so it keeps ours.
+    it.each([
+      ["left", { left: -400, width: 360 }, "4px"],
+      ["right", { left: 772, width: 56 }, "596px"],
+    ])("leaves an ordinary tooltip's arrow in its middle at the %s", (_, anchor, left) => {
+      expect(place(undefined, 200, anchor)).toEqual({ left, arrow: "", above: true });
+    });
+
+    it.each([
+      [undefined, 48, true],
+      [undefined, 47, false],
+      ["link", 51, true],
+      ["link", 50, false],
+    ] as const)("puts a %s tooltip of a control %ipx down above it: %s", (variant, top, above) => {
+      expect(place(variant, 100, { left: 300, width: 56, top }).above).toBe(above);
+    });
+  });
 });

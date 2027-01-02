@@ -81,6 +81,7 @@ inEachEngine((engine, harness) => {
           under: box.top - button.bottom,
           // From the middle of the button to the tip of the arrow, the corner it turns about.
           off: Math.round(box.left + arrow.offsetLeft - (button.left + button.width / 2)),
+          arrow: arrow.offsetLeft,
           align: s.textAlign,
           colors: [s.color, s.backgroundColor],
         };
@@ -105,6 +106,10 @@ inEachEngine((engine, harness) => {
       expect([left.left, left.off]).toEqual([3, 0]);
       const right = await hoverAt(long, { x: 720, y: 300 });
       expect([right.right, right.off]).toEqual([3, 0]);
+      // Half out of an 800px window, the button is under the bubble's rounded corner: the arrow's tip
+      // stops 15px from the side.
+      const out = await hoverAt(long, { x: 772, y: 300 });
+      expect([out.right, out.arrow]).toEqual([3, 385]);
     });
 
     it("goes below the button without room above", async () => {

@@ -18,8 +18,13 @@ import { useClientLayoutEffect } from "./useClientLayoutEffect";
 const SHOW_DELAY_MS = 300;
 /** As long as Slack waits over a link button (12 hovers in Block Kit Builder, 2 January 2027). */
 const LINK_SHOW_DELAY_MS = 150;
-/** The least space Slack keeps between a tooltip and the window's edges (the same hovers). */
-const EDGE = 3;
+/** The least space Slack keeps between a link button's tooltip and the window (the same hovers). */
+const LINK_EDGE = 3;
+/**
+ * The closest the arrow's tip comes to the bubble's side: the corner's 8px and half of the arrow's
+ * 12.73px, so it stands on a straight edge. Slack's own limit isn't measured.
+ */
+const ARROW_INSET = 15;
 
 type Placement = "top" | "bottom";
 type Align = "center" | "end";
@@ -78,7 +83,7 @@ export function Tooltip({
     left: number;
     side: Placement;
     fits: boolean;
-    /** Where the arrow goes when the window's edge pushed the bubble aside. */
+    /** Where a link's arrow goes when the window's edge pushed the bubble aside. */
     arrow?: number;
   } | null>(null);
   const anchorRef = useRef<Element | null>(null);
@@ -120,8 +125,11 @@ export function Tooltip({
     if (!anchor || !tip) return;
     const a = anchor.getBoundingClientRect();
     const t = tip.getBoundingClientRect();
-    const fitsAbove = a.top - gap - t.height >= EDGE;
-    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight - EDGE;
+    // At the window's edge only a link's tooltip is measured in Slack; the others keep our own place.
+    const isLink = variant === "link";
+    const room = isLink ? LINK_EDGE : 0;
+    const fitsAbove = a.top - gap - t.height >= room;
+    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight - room;
     const side: Placement =
       placement === "top"
         ? fitsAbove || !fitsBelow
@@ -132,7 +140,9 @@ export function Tooltip({
           : "top";
     const middle = a.left + a.width / 2;
     const wanted = align === "end" ? a.right - t.width : middle - t.width / 2;
-    const left = Math.min(Math.max(EDGE, wanted), window.innerWidth - t.width - EDGE);
+    const edge = isLink ? LINK_EDGE : 4;
+    const left = Math.min(Math.max(edge, wanted), window.innerWidth - t.width - edge);
+    const inset = Math.min(ARROW_INSET, t.width / 2);
     // Slack places tooltips on whole pixels, as it does popovers: centred over a button 121.5625px
     // wide, a bubble would otherwise start on a fraction of a pixel and blur its text.
     const top = side === "top" ? a.top - gap - t.height : a.bottom + gap;
@@ -144,10 +154,14 @@ export function Tooltip({
       left: Math.round(left),
       side,
       fits,
-      // It keeps pointing at the middle of the anchor.
-      ...(align === "center" && left !== wanted && { arrow: middle - left }),
+      // It keeps pointing at the middle of the anchor, as far as the bubble's corners let it.
+      ...(isLink &&
+        align === "center" &&
+        left !== wanted && {
+          arrow: Math.min(Math.max(inset, middle - left), t.width - inset),
+        }),
     });
-  }, [open, placement, align, gap, label]);
+  }, [open, placement, align, gap, label, variant]);
 
   // In the same place as with a label, so an anchor that gets or loses its tooltip isn't built again.
   if (isEmpty)
