@@ -42,6 +42,63 @@ describe("<Tooltip>", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
+  // Block Kit Builder, 2 January 2027: a chart's or an image's menu opened with the mouse and closed
+  // with Escape gives its button the focus back without the tooltip, also after an arrow key.
+  describe("when Escape gives the focus back to its button", () => {
+    /** jsdom has no `:hover`, and its `:focus-visible` knows nothing of keys. */
+    function button({ hovered = false, focusVisible = true } = {}) {
+      render(
+        <Tooltip label="More actions">
+          <button type="button">more</button>
+        </Tooltip>,
+      );
+      const el = screen.getByRole("button");
+      vi.spyOn(el, "matches").mockImplementation((selector: string) =>
+        selector === ":hover" ? hovered : selector === ":focus-visible" && focusVisible,
+      );
+      return el;
+    }
+
+    it.each([[[]], [["ArrowDown"]], [["ArrowDown", "Enter"]], [["Escape", "Enter"]]])(
+      "stays away after the mouse and the keys %j",
+      (keys) => {
+        const el = button();
+        fireEvent.pointerDown(document.body);
+        for (const key of [...keys, "Escape"]) fireEvent.keyDown(document.body, { key });
+        act(() => el.focus());
+        expect(document.activeElement).toBe(el);
+        expect(screen.queryByRole("tooltip")).toBeNull();
+      },
+    );
+
+    // Firefox doesn't match `:focus-visible` on that focus.
+    it.each([true, false])("shows under a resting pointer, :focus-visible %j", (focusVisible) => {
+      const el = button({ hovered: true, focusVisible });
+      fireEvent.pointerDown(el);
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      act(() => el.focus());
+      expect(screen.getByRole("tooltip").textContent).toBe("More actions");
+    });
+
+    it("shows once Tab was pressed after the mouse", () => {
+      const el = button();
+      fireEvent.pointerDown(document.body);
+      fireEvent.keyDown(document.body, { key: "Tab" });
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      act(() => el.focus());
+      expect(screen.getByRole("tooltip").textContent).toBe("More actions");
+    });
+
+    it("shows on the focus a later Tab brings", () => {
+      const el = button();
+      fireEvent.pointerDown(document.body);
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      fireEvent.keyDown(document.body, { key: "Tab" });
+      act(() => el.focus());
+      expect(screen.getByRole("tooltip").textContent).toBe("More actions");
+    });
+  });
+
   it("takes Escape before a modal around it sees the key", () => {
     const taken: boolean[] = [];
     render(

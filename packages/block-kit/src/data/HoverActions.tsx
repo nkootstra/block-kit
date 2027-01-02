@@ -139,8 +139,8 @@ export function MenuAction({
   }
 
   // Escape gives the focus back to the button once the menu has closed, so the button's tooltip
-  // is back too and shows on that focus, as Slack's does
-  // (catalog/data-visualization/area-multi-series@poke-menu-1).
+  // is back too and can show on that focus, as Slack's does for the keyboard and while the pointer
+  // rests on the button (catalog/data-visualization/area-multi-series@poke-menu-1, Tooltip.tsx).
   const refocus = useRef(false);
   useEffect(() => {
     if (open || !refocus.current) return;

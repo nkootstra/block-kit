@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useBlockKitConfig } from "./context";
+import { escapedAfterMouse, watchKeys } from "./escapedAfterMouse";
 import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /** How long the pointer rests on an anchor before its tooltip shows. */
@@ -65,8 +66,9 @@ export interface TooltipProps {
 
 /**
  * Slack's `c-tooltip`: a dark, bold 13px bubble with an arrow, shown above (or below) its anchor
- * after a short hover or on keyboard focus. It appears and disappears without animation, as in
- * Slack. Portalled to `<body>` so scroll containers and `overflow: hidden` can't clip it.
+ * after a short hover or on keyboard focus, though not on the focus Escape gives back after the mouse
+ * (escapedAfterMouse.ts). It appears and disappears without animation, as in Slack. Portalled to
+ * `<body>` so scroll containers and `overflow: hidden` can't clip it.
  */
 export function Tooltip({
   label,
@@ -96,6 +98,7 @@ export function Tooltip({
   const touched = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(watchKeys, []);
 
   // Without a label there is no tooltip and nothing that notices the pointer leave, so it closes.
   const isEmpty = label === undefined || label === null || label === "";
@@ -203,8 +206,15 @@ export function Tooltip({
     },
     onFocus: (e: FocusEvent) => {
       props.onFocus?.(e);
-      // The control in a disabled element's wrapper gets the focus, not the wrapper itself.
-      if (focus && (e.target as Element).matches?.(":focus-visible")) show(e, true);
+      // After the mouse and Escape the pointer decides, as in Slack: resting on the button, it
+      // shows the tooltip again (catalog/data-visualization/area-multi-series@poke-menu-1). Engines
+      // disagree on `:focus-visible` there. Otherwise the control in a disabled element's wrapper
+      // gets the focus, not the wrapper itself.
+      const wanted = escapedAfterMouse()
+        ? e.currentTarget.matches(":hover")
+        : (e.target as Element).matches?.(":focus-visible");
+      if (!focus || !wanted) return;
+      show(e, true);
     },
     onBlur: (e: FocusEvent) => {
       props.onBlur?.(e);
