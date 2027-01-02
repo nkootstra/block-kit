@@ -661,6 +661,7 @@ a.sbk-mention {
 .sbk-confirm__button:focus-visible,
 .sbk-link:focus-visible,
 .sbk-show-more:focus-visible,
+.sbk-data-table__filter-clear:focus-visible,
 .sbk-plan__task-source-link:focus-visible,
 .sbk-task-card__source-link:focus-visible {
   outline: none;
@@ -704,6 +705,7 @@ a.sbk-mention {
   .sbk-confirm__button:focus-visible,
   .sbk-link:focus-visible,
   .sbk-show-more:focus-visible,
+  .sbk-data-table__filter-clear:focus-visible,
   .sbk-plan__task-source-link:focus-visible,
   .sbk-task-card__source-link:focus-visible {
     outline: 2px solid;

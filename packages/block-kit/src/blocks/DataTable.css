@@ -143,11 +143,22 @@
   font-size: 13px;
   line-height: 16.25px;
   color: var(--sbk-content-ter);
-  text-decoration: underline;
   background: none;
   border: none;
   cursor: pointer;
   transform: translateY(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sbk-data-table__filter-clear:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Unlike a link, it's underlined with its focus ring (base.css) too, as in Slack. */
+.sbk-data-table__filter-clear:focus-visible {
+  text-decoration: underline;
+  border-radius: 8px;
 }
 
 /* Slack marks the term in each matching cell, at its first occurrence (`c-mrkdwn__highlight`). */
