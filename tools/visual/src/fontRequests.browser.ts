@@ -17,8 +17,11 @@ beforeAll(async () => {
 });
 afterAll(() => browser.close());
 
-/** The font files a page asks for to draw `html`, without their common prefix and extension. */
-async function requested(html: string): Promise<string[]> {
+/**
+ * Draws `html` at 15px and gives the font files the page asked for, without their common prefix and
+ * extension, and the width of each element in it.
+ */
+async function drawn(html: string): Promise<{ files: string[]; widths: number[] }> {
   const page = await browser.newPage();
   try {
     const files: string[] = [];
@@ -39,11 +42,16 @@ async function requested(html: string): Promise<string[]> {
     });
     await page.goto(`${SITE}/`);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    return files.toSorted();
+    const widths = await page.evaluate(() =>
+      [...document.body.querySelectorAll("*")].map((el) => el.getBoundingClientRect().width),
+    );
+    return { files: files.toSorted(), widths };
   } finally {
     await page.close();
   }
 }
+
+const requested = async (html: string) => (await drawn(html)).files;
 
 describe("the font files a page downloads", () => {
   it("are only the Latin ones for text in English, French, German or Spanish", async () => {
@@ -69,11 +77,10 @@ describe("the font files a page downloads", () => {
     ]);
   });
 
-  it("add the Vietnamese file for Vietnamese, beside the Latin ones its other letters are in", async () => {
-    expect(await requested("Việc kiểm tra đã kết thúc")).toEqual([
-      "latin-ext-regular",
+  // One file, so each letter is kerned against the one beside it, as in Slack.
+  it("are only the Latin ones for Vietnamese", async () => {
+    expect(await requested("Việc kiểm tra đã kết thúc, người dùng ở Mỹ")).toEqual([
       "latin-regular",
-      "vietnamese-regular",
     ]);
   });
 
@@ -86,5 +93,19 @@ describe("the font files a page downloads", () => {
 
   it("add one other file for a superscript, a fraction or a circled number", async () => {
     expect(await requested("x⁵ ⅓ №5 ①")).toEqual(["latin-regular", "symbols-ext-regular"]);
+  });
+});
+
+// A browser kerns letters only within one file, so a word whose letters came from two was wider than
+// in Slack. The widths are the ones extra/fidelity/font/vietnamese records.
+describe("Vietnamese text", () => {
+  it.each([
+    ["b", "Việc kiểm tra kết thúc lúc 9 giờ sáng", 240.05],
+    ["i", "Người dùng ở Huế và Đà Nẵng đều truy cập được", 307.05],
+    ["span", "Ẩn ẫ ậ ắ ằ ẳ ẵ ặ ẹ ẻ ẽ ể ễ ỉ ị ọ ỏ ổ ỗ ộ ớ ở ỡ ợ ụ ủ ứ ừ ử ữ ự", 372.66],
+  ])("is as wide in <%s> as in Slack: %s", async (tag, text, slack) => {
+    const { widths } = await drawn(`<${tag} style="white-space: nowrap">${text}</${tag}>`);
+    expect(widths).toHaveLength(1);
+    expect(widths[0]!).toBeCloseTo(slack, 1);
   });
 });

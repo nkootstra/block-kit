@@ -199,17 +199,13 @@ describe("fonts.css", () => {
       family,
       weight,
       style,
-      file?.replace(
-        /^block-kit-text-((?:latin|symbols)(?:-ext)?|vietnamese|cyrillic|greek)-.*$/,
-        "$1",
-      ),
+      file?.replace(/^block-kit-text-((?:latin|symbols)(?:-ext)?|cyrillic|greek)-.*$/, "$1"),
     ]);
     expect(styles).toEqual([
       ...each("latin"),
       ...each("latin-ext"),
       ...each("symbols"),
       ...each("symbols-ext"),
-      ...each("vietnamese"),
       ...each("cyrillic"),
       ...each("greek"),
     ]);
@@ -218,7 +214,7 @@ describe("fonts.css", () => {
   it("points at font files that exist", () => {
     const missing = faces.filter(({ file }) => !file || !existsSync(join(fonts, file)));
     expect(missing).toEqual([]);
-    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(35);
+    expect(readdirSync(fonts).filter((f) => f.endsWith(".woff2"))).toHaveLength(30);
   });
 
   it("limits each face to its own characters, so a page fetches only the files it draws with", () => {
@@ -227,9 +223,9 @@ describe("fonts.css", () => {
     expect(faces.filter((face) => face.range.size === 0)).toEqual([]);
     expect(latin[0]!.range.has("a".codePointAt(0)!)).toBe(true);
     expect(latin[0]!.range.has(0x142)).toBe(false);
-    // ł (Polish), ğ (Turkish), č (Czech) and ỳ (Welsh) are what @fontsource/lato 5's latin-ext face
-    // covered. It left out most Vietnamese letters, which have files of their own.
-    expect([0x142, 0x11f, 0x10d, 0x1ef3].filter((letter) => !ext[0]!.range.has(letter))).toEqual(
+    // ł (Polish), ğ (Turkish), č (Czech) and ẃ (Welsh) are what @fontsource/lato 5's latin-ext face
+    // covered.
+    expect([0x142, 0x11f, 0x10d, 0x1e83].filter((letter) => !ext[0]!.range.has(letter))).toEqual(
       [],
     );
     expect([...latin[0]!.range].filter((c) => ext[0]!.range.has(c))).toEqual([]);
@@ -252,7 +248,7 @@ describe("fonts.css", () => {
   // file without them (fonts/README.md).
   it("lists exactly the characters the files past Latin have, but for the X and the o", () => {
     const others = faces.filter(({ file }) => !file?.includes("-latin-"));
-    expect(others).toHaveLength(25);
+    expect(others).toHaveLength(20);
     for (const { file, range } of others) {
       const extra = [..."Xo"].map((c) => c.codePointAt(0)!);
       expect([...characters(join(fonts, file!))].toSorted((a, b) => a - b)).toEqual([
@@ -265,7 +261,11 @@ describe("fonts.css", () => {
   it.each([
     ["symbols", "←→↔↕≤≥≠≈∞√∑●○□─│☀"],
     ["symbols-ext", "⁰⁵₂⅓⅔№℠฿①❶"],
-    ["vietnamese", "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữự"],
+    // Every letter of Vietnamese, in the file of the plain ones, or the pairs wouldn't be kerned.
+    [
+      "latin",
+      "aàáảãạăằắẳẵặâầấẩẫậbcdđeèéẻẽẹêềếểễệghiìíỉĩịklmnoòóỏõọôồốổỗộơờớởỡợpqrstuùúủũụưừứửữựvxyỳýỷỹỵĂÂĐÊÔƠƯ",
+    ],
     // Russian, then the letters Ukrainian, Belarusian, Serbian, Macedonian and Kazakh add.
     ["cyrillic", "абвгдеёжзийклмнопрстуфхцчшщъыьэюяґєіїўђјљњћџѓѕќәғқңөұүһ"],
     ["greek", "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰΆΈΉΊΌΎΏ"],
