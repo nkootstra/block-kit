@@ -16,6 +16,15 @@ import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /** How long the pointer rests on an anchor before its tooltip shows. */
 const SHOW_DELAY_MS = 300;
+/** As long as Slack waits over a link button (12 hovers in Block Kit Builder, 2 January 2027). */
+const LINK_SHOW_DELAY_MS = 150;
+/** The least space Slack keeps between a link button's tooltip and the window (the same hovers). */
+const LINK_EDGE = 3;
+/**
+ * The closest the arrow's tip comes to the bubble's side: the corner's 8px and half of the arrow's
+ * 12.73px, so it stands on a straight edge. Slack's own limit isn't measured.
+ */
+const ARROW_INSET = 15;
 
 type Placement = "top" | "bottom";
 type Align = "center" | "end";
@@ -43,6 +52,11 @@ export interface TooltipProps {
   align?: Align;
   /** Pixels between the anchor and the bubble. Defaults to 8. */
   gap?: number;
+  /**
+   * `link` is Slack's `c-tooltip__tip--link`, for an address: up to 400px wide instead of 200, its
+   * lines start at the left, and it shows sooner.
+   */
+  variant?: "link";
   /** Whether keyboard focus shows it too. Defaults to true. */
   focus?: boolean;
 }
@@ -58,6 +72,7 @@ export function Tooltip({
   placement = "top",
   align = "center",
   gap = 8,
+  variant,
   focus = true,
 }: TooltipProps) {
   const { theme } = useBlockKitConfig();
@@ -68,6 +83,8 @@ export function Tooltip({
     left: number;
     side: Placement;
     fits: boolean;
+    /** Where a link's arrow goes when the window's edge pushed the bubble aside. */
+    arrow?: number;
   } | null>(null);
   const anchorRef = useRef<Element | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -108,8 +125,11 @@ export function Tooltip({
     if (!anchor || !tip) return;
     const a = anchor.getBoundingClientRect();
     const t = tip.getBoundingClientRect();
-    const fitsAbove = a.top - gap - t.height >= 0;
-    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight;
+    // At the window's edge only a link's tooltip is measured in Slack; the others keep our own place.
+    const isLink = variant === "link";
+    const room = isLink ? LINK_EDGE : 0;
+    const fitsAbove = a.top - gap - t.height >= room;
+    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight - room;
     const side: Placement =
       placement === "top"
         ? fitsAbove || !fitsBelow
@@ -118,10 +138,11 @@ export function Tooltip({
         : fitsBelow || !fitsAbove
           ? "bottom"
           : "top";
-    const left = Math.min(
-      Math.max(4, align === "end" ? a.right - t.width : a.left + a.width / 2 - t.width / 2),
-      window.innerWidth - t.width - 4,
-    );
+    const middle = a.left + a.width / 2;
+    const wanted = align === "end" ? a.right - t.width : middle - t.width / 2;
+    const edge = isLink ? LINK_EDGE : 4;
+    const left = Math.min(Math.max(edge, wanted), window.innerWidth - t.width - edge);
+    const inset = Math.min(ARROW_INSET, t.width / 2);
     // Slack places tooltips on whole pixels, as it does popovers: centred over a button 121.5625px
     // wide, a bubble would otherwise start on a fraction of a pixel and blur its text.
     const top = side === "top" ? a.top - gap - t.height : a.bottom + gap;
@@ -133,8 +154,14 @@ export function Tooltip({
       left: Math.round(left),
       side,
       fits,
+      // It keeps pointing at the middle of the anchor, as far as the bubble's corners let it.
+      ...(isLink &&
+        align === "center" &&
+        left !== wanted && {
+          arrow: Math.min(Math.max(inset, middle - left), t.width - inset),
+        }),
     });
-  }, [open, placement, align, gap, label]);
+  }, [open, placement, align, gap, label, variant]);
 
   // In the same place as with a label, so an anchor that gets or loses its tooltip isn't built again.
   if (isEmpty)
@@ -149,7 +176,11 @@ export function Tooltip({
     anchorRef.current = e.currentTarget;
     clearTimeout(timer.current);
     if (immediate) setOpen(true);
-    else timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    else
+      timer.current = setTimeout(
+        () => setOpen(true),
+        variant === "link" ? LINK_SHOW_DELAY_MS : SHOW_DELAY_MS,
+      );
   }
 
   function hide() {
@@ -191,7 +222,7 @@ export function Tooltip({
             id={id}
             role="tooltip"
             data-theme={theme}
-            className={`sbk-tooltip sbk-tooltip--${position?.side ?? placement}${align === "end" ? " sbk-tooltip--end" : ""}`}
+            className={`sbk-tooltip sbk-tooltip--${position?.side ?? placement}${align === "end" ? " sbk-tooltip--end" : ""}${variant ? ` sbk-tooltip--${variant}` : ""}`}
             style={
               position
                 ? { top: position.top, left: position.left }
@@ -199,7 +230,13 @@ export function Tooltip({
             }
           >
             {label}
-            {position?.fits !== false && <span className="sbk-tooltip__arrow" aria-hidden="true" />}
+            {position?.fits !== false && (
+              <span
+                className="sbk-tooltip__arrow"
+                style={{ left: position?.arrow }}
+                aria-hidden="true"
+              />
+            )}
           </div>,
           document.body,
         )

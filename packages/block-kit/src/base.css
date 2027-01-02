@@ -778,6 +778,12 @@ a.sbk-mention {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A link button's address (`c-tooltip__tip--link`). */
+.sbk-tooltip--link {
+  max-width: min(400px, calc(100vw - 16px));
+  text-align: left;
+}
+
 /* Slack's square-cornered arrow: a 9px box 6px past the bubble that turns about the corner that
    becomes its tip, so the tip stays where that corner was. */
 .sbk-tooltip__arrow {

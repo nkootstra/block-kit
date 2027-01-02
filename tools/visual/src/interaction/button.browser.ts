@@ -3,6 +3,7 @@ import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { type Mount, paintedAt, settle, tabTo } from "./harness";
 import {
+  becomes,
   CONTENT_SEC,
   fixture,
   focused,
@@ -39,6 +40,106 @@ async function expectSlackButtonTransition(page: Page, selector: string) {
 }
 
 inEachEngine((engine, harness) => {
+  // Measured in Block Kit Builder on 2 January 2027. The pointer only rests on the button: nothing
+  // here presses it.
+  describe("a link button's address", () => {
+    const long = `https://example.com/${"a".repeat(480)}`;
+    const link = (text: string, url: string) => ({
+      type: "button",
+      action_id: text,
+      text: plain(text),
+      url,
+    });
+    const hoverAt = async (
+      url: string,
+      at: { x: number; y: number },
+      options: { theme?: "dark"; viewport?: { width: number; height: number } } = {},
+    ) => {
+      const page = await harness.open(
+        {
+          blocks: [{ type: "actions", elements: [link("Go", url)] }],
+          ...(options.theme && { theme: options.theme }),
+        },
+        options.viewport && { viewport: options.viewport },
+      );
+      await page.locator(".sbk-button").evaluate((button: HTMLElement, { x, y }) => {
+        Object.assign(button.style, { position: "fixed", left: `${x}px`, top: `${y}px` });
+      }, at);
+      await page.hover(".sbk-button");
+      await page.waitForSelector(".sbk-tooltip--link");
+      return page.evaluate(() => {
+        const tip = document.querySelector(".sbk-tooltip")!;
+        const button = document.querySelector(".sbk-button")!.getBoundingClientRect();
+        const arrow = tip.querySelector<HTMLElement>(".sbk-tooltip__arrow")!;
+        const box = tip.getBoundingClientRect();
+        const s = getComputedStyle(tip);
+        return {
+          left: box.left,
+          right: innerWidth - box.right,
+          width: box.width,
+          gap: button.top - box.bottom,
+          under: box.top - button.bottom,
+          // From the middle of the button to the tip of the arrow, the corner it turns about.
+          off: Math.round(box.left + arrow.offsetLeft - (button.left + button.width / 2)),
+          arrow: arrow.offsetLeft,
+          align: s.textAlign,
+          colors: [s.color, s.backgroundColor],
+        };
+      });
+    };
+
+    it("stands 8px above the button, at most 400px wide, its lines from the left", async () => {
+      const tip = await hoverAt(long, { x: 350, y: 300 });
+      expect([tip.width, tip.off, tip.align]).toEqual([400, 0, "left"]);
+      // The tooltip stands on a whole pixel, and its text makes it 162.25px high.
+      expect(Math.abs(tip.gap - 8)).toBeLessThanOrEqual(0.5);
+      expect(tip.colors).toEqual(["rgb(255, 255, 255)", TEXT]);
+    });
+
+    it("has Slack's dark colors in the dark theme", async () => {
+      const tip = await hoverAt("https://example.com", { x: 350, y: 300 }, { theme: "dark" });
+      expect(tip.colors).toEqual(["rgb(248, 248, 248)", "rgb(33, 36, 40)"]);
+    });
+
+    it("stays 3px from the window's edges and still points at the button", async () => {
+      const left = await hoverAt(long, { x: 40, y: 300 });
+      expect([left.left, left.off]).toEqual([3, 0]);
+      const right = await hoverAt(long, { x: 720, y: 300 });
+      expect([right.right, right.off]).toEqual([3, 0]);
+      // Half out of an 800px window, the button is under the bubble's rounded corner: the arrow's tip
+      // stops 15px from the side.
+      const out = await hoverAt(long, { x: 772, y: 300 });
+      expect([out.right, out.arrow]).toEqual([3, 385]);
+    });
+
+    it("goes below the button without room above", async () => {
+      expect((await hoverAt(long, { x: 350, y: 20 })).under).toBe(8);
+    });
+
+    it("describes the button to the keyboard until Escape, which keeps the focus", async () => {
+      const page = await harness.open({
+        blocks: [{ type: "actions", elements: [link("Go", "https://example.com/Docs")] }],
+      });
+      await tabTo(page, ".sbk-button");
+      const described = () =>
+        page.evaluate(() => {
+          const id = document.activeElement!.getAttribute("aria-describedby");
+          return id && document.getElementById(id)?.textContent;
+        });
+      expect(await described()).toBe("https://example.com/docs");
+      await page.keyboard.press("Escape");
+      await becomes(() => page.getByRole("tooltip").count(), 0);
+      expect(await described()).toBeNull();
+      expect(await focused(page)).toBe("Go");
+    });
+
+    it("fits a narrow screen", async () => {
+      const tip = await hoverAt(long, { x: 40, y: 400 }, { viewport: { width: 320, height: 700 } });
+      expect(tip.width).toBe(304);
+      expect(Math.min(tip.left, tip.right)).toBeGreaterThanOrEqual(3);
+    });
+  });
+
   // Rings drawn with box-shadow vanish in forced-colours mode (Windows High Contrast), which drops
   // shadows, so there the focused control draws an outline in the system colour instead. Everywhere
   // else it keeps Slack's `outline: none`.

@@ -826,6 +826,21 @@ inEachEngine((_engine, harness) => {
       expect((await tip.boundingBox())!.width).toBe(200);
     });
 
+    it("keeps the arrow in the middle over an image half out of the window", async () => {
+      const page = await harness.open(await fixture("extra/fidelity/image/long-alt"));
+      await page
+        .locator(".sbk-image__img")
+        .first()
+        .evaluate((img: HTMLElement) => {
+          img.style.cssText += ";position:fixed;left:-340px;top:300px;width:360px;height:200px";
+        });
+      await page.mouse.move(10, 400);
+      await page.waitForSelector(".sbk-tooltip");
+      const { fromCenter } = await arrowOf(page);
+      const left = await page.$eval(".sbk-tooltip", (tip) => tip.getBoundingClientRect().left);
+      expect({ fromCenter, left }).toEqual({ fromCenter: 0, left: 4 });
+    });
+
     // Not recorded: Slack's highest is 130px (extra/fidelity/image/long-alt). An alt text can have 2,000
     // characters, which are higher than this window.
     it("starts a text that fits neither above nor below in the window, without an arrow", async () => {

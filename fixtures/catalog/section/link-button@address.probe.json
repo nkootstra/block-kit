@@ -1,0 +1,19 @@
+{
+  "steps": [
+    {
+      "hover": "button-1"
+    },
+    {
+      "wait": 1000
+    },
+    {
+      "snapshot": "address"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

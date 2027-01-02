@@ -374,6 +374,9 @@ expect(payload.view.state.values).toMatchObject({
   and Copy link buttons (the link sits in a `<span>` that takes the pointer events, so
   `linkComponent` needn't forward them), but not a link or citation in a `rich_text_input` field. A `markdown` link to a host name with a port (`localhost:3000`) has the card but opens nothing: write `http://` in front. Nor does a mrkdwn or `markdown` link with `//` after a scheme that isn't followed (`ftp://example.com`) open anything, though it has the card. `javascript:`, `data:` and `vbscript:` addresses have none; an unresolved channel mention says why its name is hidden (one with an id under nine characters shows as plain `#id` text), and a rich text
   `message_mention` says why the message can't be shown.
+- **Link buttons** show their `http` or `https` `url` in a tooltip on hover and keyboard focus, as in Slack: in
+  lower case and cut after 500 characters, while the button opens the URL as written. A `mailto:` one reads
+  "Contact name@example.com in Slack"; any other URL, and one with a space, has none.
 - **Charts** are never narrower than 400px, as in Slack: in a narrower message the card scrolls
   sideways inside the block, its More actions button with it (the page doesn't scroll sideways).
   Hovering a bar, point or slice shows Slack's tooltip, which slides after the pointer and fades in
