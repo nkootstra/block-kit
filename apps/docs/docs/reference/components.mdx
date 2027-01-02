@@ -55,7 +55,7 @@ These render parts of a surface. Reach for them when you build your own layout a
     "<Tooltip label>": {
       type: '{ label: ReactNode; placement?: "top" | "bottom"; align?: "center" | "end"; variant?: "link"; delay?: number; children: ReactElement }',
       description:
-        "Slack's dark tooltip, shown on hover and focus of its single child, and hidden by Escape. Flips to the other side when there's no room. `align=\"end\"` lines its right edge up with the child's, as Slack does for an image's menu button. `variant=\"link\"` is for an address, as on a link button: up to 400px wide, aligned left and shown sooner. `delay` is how many milliseconds the pointer rests on the child before it shows: 300, or 150 for an address.",
+        "Slack's dark tooltip, shown on hover and keyboard focus of its single child, and hidden by Escape. Once Escape closes a menu or dialog the mouse opened, the focus comes back to the child without it, as in Slack, unless Tab was pressed or the pointer still rests there. Flips to the other side when there's no room. `align=\"end\"` lines its right edge up with the child's, as Slack does for an image's menu button. `variant=\"link\"` is for an address, as on a link button: up to 400px wide, aligned left and shown sooner. `delay` is how many milliseconds the pointer rests on the child before it shows: 300, or 150 for an address.",
     },
   }}
 />

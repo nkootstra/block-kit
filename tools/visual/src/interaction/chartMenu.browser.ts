@@ -3,12 +3,12 @@ import { describe, expect, it, setDefaultTimeout } from "bun:test";
 import type { Page } from "playwright";
 import { reveal } from "../probes";
 import { type Mount, settle } from "./harness";
-import { fixture, inEachEngine, style } from "./helpers";
+import { fixture, inEachEngine, plain, style } from "./helpers";
 
 // Opening a page, hovering and waiting for transitions takes a few seconds in Firefox and WebKit.
 setDefaultTimeout(30_000);
 
-inEachEngine((_engine, harness) => {
+inEachEngine((engine, harness) => {
   // A chart's "More actions" menu opens in the page's popover layer, like the overflow menu: the
   // card clips its content, so a menu inside it was cut off and scrolled the card sideways.
   describe("chart actions menu", () => {
@@ -313,6 +313,138 @@ inEachEngine((_engine, harness) => {
           [...document.querySelectorAll(".sbk-tooltip")].map((t) => t.textContent),
         ),
       ).toEqual(["More actions"]);
+    });
+
+    // Block Kit Builder, 2 January 2027. What the mouse opened leaves the button's tooltip away when
+    // Escape closes it, unless the pointer still rests on the button or Tab was pressed since.
+    describe("closed with Escape after the mouse opened it", () => {
+      const tooltips = (page: Page) =>
+        page.evaluate(() =>
+          [...document.querySelectorAll(".sbk-tooltip")].map((t) => t.textContent),
+        );
+      const mouseOpens = async (page: Page, trigger: string) => {
+        await reveal((await page.$(trigger))!);
+        await page.click(trigger);
+        await settle(page);
+      };
+
+      for (const [host, mount, trigger] of [
+        ["a chart's menu", chart, CHART_TRIGGER],
+        ["an image's menu", async () => image, IMAGE_TRIGGER],
+      ] as const) {
+        it(`gives the focus back from ${host} without a tooltip`, async () => {
+          const page = await harness.open(await mount(), { viewport: WIDE });
+          await mouseOpens(page, trigger);
+          await page.mouse.move(5, 5);
+          await page.keyboard.press("Escape");
+          await settle(page);
+          expect([await focusedLabel(page), await tooltips(page)]).toEqual(["More actions", []]);
+        });
+
+        it(`shows the tooltip after Escape while the pointer rests on ${host}'s button`, async () => {
+          const page = await harness.open(await mount(), { viewport: WIDE });
+          await mouseOpens(page, trigger);
+          await page.keyboard.press("Escape");
+          await settle(page);
+          expect([await focusedLabel(page), await tooltips(page)]).toEqual([
+            "More actions",
+            ["More actions"],
+          ]);
+        });
+      }
+
+      const iconButton: Mount = {
+        blocks: [
+          {
+            type: "context_actions",
+            elements: [
+              {
+                type: "icon_button",
+                action_id: "delete",
+                icon: "trash",
+                text: plain("Delete"),
+                confirm: {
+                  title: plain("Delete it?"),
+                  text: plain("It won't come back."),
+                  confirm: plain("Delete it"),
+                  deny: plain("Keep it"),
+                },
+              },
+            ],
+          },
+        ],
+      };
+
+      for (const [name, keys, expected] of [
+        ["without a tooltip", [], []],
+        ["with its tooltip when Tab was pressed in it", ["Tab"], ["Delete"]],
+      ] as const) {
+        // WebKit, like Safari, doesn't focus a clicked button, so this dialog has no focus to give back.
+        it.skipIf(engine === "webkit")(
+          `gives the focus back from an icon button's confirm dialog ${name}`,
+          async () => {
+            const page = await harness.open(iconButton, { viewport: WIDE });
+            await page.click('button[aria-label="Delete"]');
+            await page.waitForSelector(".sbk-confirm__overlay");
+            await page.mouse.move(5, 5);
+            for (const key of [...keys, "Escape"]) await page.keyboard.press(key);
+            await settle(page);
+            expect([await focusedLabel(page), await tooltips(page)]).toEqual([
+              "Delete",
+              [...expected],
+            ]);
+          },
+        );
+      }
+
+      for (const [name, keys, expected] of [
+        ["no tooltip when Enter reopened the menu", ["Enter"], []],
+        [
+          "the tooltip when Tab came back to the button and Enter reopened the menu",
+          ["Shift+Tab", "Tab", "Enter"],
+          ["More actions"],
+        ],
+      ] as const) {
+        it(`shows ${name}`, async () => {
+          const page = await harness.open(await chart(), { viewport: WIDE });
+          await mouseOpens(page, CHART_TRIGGER);
+          await page.mouse.move(5, 5);
+          await page.keyboard.press("Escape");
+          await settle(page);
+          for (const key of keys) await page.keyboard.press(key);
+          await page.waitForSelector(".sbk-hover-actions__menu");
+          await page.keyboard.press("Escape");
+          await settle(page);
+          expect([await focusedLabel(page), await tooltips(page)]).toEqual([
+            "More actions",
+            [...expected],
+          ]);
+        });
+      }
+
+      it("gives the focus back from a chart's table without a tooltip", async () => {
+        const page = await harness.open(await chart(), { viewport: WIDE });
+        await mouseOpens(page, CHART_TRIGGER);
+        await choose(page, "View as table");
+        await settle(page);
+        await page.keyboard.press("Escape");
+        await settle(page);
+        expect([await focusedLabel(page), await tooltips(page)]).toEqual(["More actions", []]);
+      });
+
+      it("shows the tooltip when Tab was pressed in the chart's table", async () => {
+        const page = await harness.open(await chart(), { viewport: WIDE });
+        await mouseOpens(page, CHART_TRIGGER);
+        await choose(page, "View as table");
+        await settle(page);
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Escape");
+        await settle(page);
+        expect([await focusedLabel(page), await tooltips(page)]).toEqual([
+          "More actions",
+          ["More actions"],
+        ]);
+      });
     });
 
     it("lists Slack's chart actions, with a separator before a disabled Copy as image", async () => {

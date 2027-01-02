@@ -323,11 +323,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /focus\.target: Slack "action-1", ours null$/,
   },
   {
-    reason: "Our More actions button shows its tooltip when the closed table gives the focus back.",
-    in: /@table-hover-close-1/,
-    line: /tooltip: Slack null, ours "More actions"$/,
-  },
-  {
     reason:
       "ArrowDown moves into our calendar, a documented shortcut of ours; Enter then picks (datepicker-calendar-keyboard).",
     in: /contexts\/datepicker\/actions@keyboard/,
