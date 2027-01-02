@@ -3,7 +3,23 @@
     "colors": [],
     "sizes": []
   },
+  "@address": {
+    "colors": [],
+    "sizes": []
+  },
+  "@address+dark": {
+    "colors": [],
+    "sizes": []
+  },
   "@dark": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-button-1": {
+    "colors": [],
+    "sizes": []
+  },
+  "@focus-button-1+dark": {
     "colors": [],
     "sizes": []
   },
