@@ -851,8 +851,9 @@ async function compareOne(
       // Slack's message includes the 36px gutter it keeps for block menus, and ours doesn't, so
       // take ours at the reference's size: a focus ring on a control at our right edge reaches
       // into that gutter, as Slack's does, instead of being cut off at our message's edge.
+      // The picture is in device pixels and a crop in CSS ones.
       const ref = reference
-        ? [{ x: 0, y: 0, width: reference.width, height: reference.height }]
+        ? [{ x: 0, y: 0, width: reference.width / scale, height: reference.height / scale }]
         : [];
       crop = cropBox(ref, ourBoxes);
       actual = await shotBox(page, ourTarget, crop);
