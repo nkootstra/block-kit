@@ -26,33 +26,33 @@
   },
   "@filter-empty": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "370b63ef28ed6d9dcb924ca17d7c3a4c4aadc391d891558f0e1b53205d9c5f07",
-    "captured": "2026-12-23"
+    "reference": "4dc91101339d480c60db5bbd4e0fa8f1548a24de5fb2b95eaf02583d9d5de0fa",
+    "captured": "2027-01-02"
   },
   "@filter-empty+dark": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "2c40f9343ae5f4f51f62e72a427417e41a535c7745aa66b4bbbc11083bb8b550",
-    "captured": "2026-12-23"
+    "reference": "75911c5508ea948dcadbebf852e63e6617aacfac96b391ac940d25929e9901ed",
+    "captured": "2027-01-02"
   },
   "@filter-empty+mobile": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "b79120af98316ec540afc0a7cac3cf7ff0185d85d28fa27b3146760775193ba9",
-    "captured": "2026-12-23"
+    "reference": "1daa234cf36698bbad0b4f2e16dfcabc25edfb4f3844b2a9d83012739d575ccf",
+    "captured": "2027-01-02"
   },
   "@filter-match": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "bb92c9999cd0e43028a0277b248397958b73a5026cc9775f3add5d792cdb742a",
-    "captured": "2026-12-23"
+    "reference": "e9ad8c885b04418b0e105fc5ffdafcfee885d45a742e34ac545419c81bff40df",
+    "captured": "2027-01-02"
   },
   "@filter-match+dark": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "3af834e44133185e4219ec486b4c8e903bfd57fa8def97f2e339507e4905f2a1",
-    "captured": "2026-12-23"
+    "reference": "aef23f9002c473dad5bcfb9a091643f8ee1ff1a5c9c6b6dec70727774101db1c",
+    "captured": "2027-01-02"
   },
   "@filter-match+mobile": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",
-    "reference": "eb01cf6feaf22a7ecbec2a435627fa3a33fe678b6473689d07063dd8fa0a34e5",
-    "captured": "2026-12-23"
+    "reference": "af57d64df7d324ef028bbd09bed63a7bd2256dac3ce18723084c08012af207e9",
+    "captured": "2027-01-02"
   },
   "@focus-column-1": {
     "payload": "c5637337a85880440492f5d4a7638cdccb717405b37c289de543a91c6adcbc17",

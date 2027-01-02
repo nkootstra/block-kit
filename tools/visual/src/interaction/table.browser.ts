@@ -1135,17 +1135,20 @@ inEachEngine((engine, harness) => {
 
   describe("data table filter", () => {
     // catalog/table/basic-data-table@filter-match
-    it("underlines Clear before the pointer is on it, as Slack does", async () => {
+    it("leaves Clear without an underline until the pointer is on it", async () => {
       const page = await harness.open(await fixture("catalog/table/basic-data-table"));
       await page.getByRole("button", { name: "Search table" }).click();
       await page.locator(".sbk-data-table__filter-input").fill("a");
       await page.mouse.move(0, 0);
-      const { textDecorationLine } = await style(page, ".sbk-data-table__filter-clear");
-      expect(textDecorationLine).toBe("underline");
+      const atRest = await style(page, ".sbk-data-table__filter-clear");
+      expect(atRest.textDecorationLine).toBe("none");
+      // No reference shows the pointer on it.
+      await page.locator(".sbk-data-table__filter-clear").hover();
+      const hovered = await style(page, ".sbk-data-table__filter-clear");
+      expect(hovered.textDecorationLine).toBe("underline");
     });
 
-    // The same reference: a 16.25px line in the middle of the field. On an 18px line the underline
-    // lies half a pixel lower.
+    // The same reference: a 16.25px line in the middle of the field.
     it("sets Clear on Slack's 16.25px line", async () => {
       const page = await harness.open(await fixture("catalog/table/basic-data-table"));
       await page.getByRole("button", { name: "Search table" }).click();
