@@ -357,11 +357,14 @@ function renderSectionChildren(
   if (!ctx.smallEmoji && isJumbo(elements)) {
     return (
       <span className="sbk-rich-text__jumbo-emoji">
-        {elements
-          .filter((el) => el.type === "emoji")
-          .map((el, i) => (
-            <Fragment key={i}>{renderLeaf(el, ctx, 32)}</Fragment>
-          ))}
+        {elements.map((el, i) => (
+          <Fragment key={i}>
+            {el.type === "emoji"
+              ? renderLeaf(el, ctx, 32)
+              : // The space between two emoji is text, as wide as the font makes it.
+                el.type === "text" && typeof el.text === "string" && el.text}
+          </Fragment>
+        ))}
       </span>
     );
   }
