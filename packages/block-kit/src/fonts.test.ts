@@ -264,8 +264,10 @@ describe("fonts.css", () => {
     // Every letter of Vietnamese, in the file of the plain ones, or the pairs wouldn't be kerned.
     [
       "latin",
-      "aàáảãạăằắẳẵặâầấẩẫậbcdđeèéẻẽẹêềếểễệghiìíỉĩịklmnoòóỏõọôồốổỗộơờớởỡợpqrstuùúủũụưừứửữựvxyỳýỷỹỵĂÂĐÊÔƠƯ",
+      "aàáảãạăằắẳẵặâầấẩẫậbcdđeèéẻẽẹêềếểễệghiìíỉĩịklmnoòóỏõọôồốổỗộơờớởỡợpqrstuùúủũụưừứửữựvxyỳýỷỹỵĂÂĐÊÔƠƯ₫",
     ],
+    // Romanian, with the comma of today's letters and the cedilla of older text.
+    ["latin", "ăâîșțşţĂÂÎȘȚŞŢ"],
     // Russian, then the letters Ukrainian, Belarusian, Serbian, Macedonian and Kazakh add.
     ["cyrillic", "абвгдеёжзийклмнопрстуфхцчшщъыьэюяґєіїўђјљњћџѓѕќәғқңөұүһ"],
     ["greek", "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰΆΈΉΊΌΎΏ"],

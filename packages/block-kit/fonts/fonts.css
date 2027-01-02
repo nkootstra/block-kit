@@ -1,9 +1,9 @@
 /*
  * The text font Slack's Block Kit Builder draws, Lato 3.100, as the family "Slack-Lato" that
- * --sbk-font names first. Subsets for Latin with Vietnamese, Latin Extended, arrows with math signs
- * and shapes (symbols), superscripts, fractions and other signs (symbols-ext), modern Cyrillic and
- * modern Greek, each fetched only when a page uses a character in its range; other scripts fall
- * through to the next family in the stack.
+ * --sbk-font names first. Subsets for Latin with Vietnamese and Romanian, Latin Extended, arrows
+ * with math signs and shapes (symbols), superscripts, fractions and other signs (symbols-ext),
+ * modern Cyrillic and modern Greek, each fetched only when a page uses a character in its range;
+ * other scripts fall through to the next family in the stack.
  * The files are under the SIL Open Font License (OFL.txt); fonts/README.md says where they come from.
  */
 @font-face {
@@ -13,9 +13,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-regular.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+0168-0169,
-    U+01A0-01A1, U+01AF-01B0, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+015E-015F,
+    U+0162-0163, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074, U+20AB-20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -24,9 +25,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-bold.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+0168-0169,
-    U+01A0-01A1, U+01AF-01B0, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+015E-015F,
+    U+0162-0163, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074, U+20AB-20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -35,9 +37,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-black.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+0168-0169,
-    U+01A0-01A1, U+01AF-01B0, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+015E-015F,
+    U+0162-0163, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074, U+20AB-20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -46,9 +49,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-italic.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+0168-0169,
-    U+01A0-01A1, U+01AF-01B0, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+015E-015F,
+    U+0162-0163, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074, U+20AB-20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -57,9 +61,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-italic-bold.woff2") format("woff2");
   unicode-range:
-    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+0168-0169,
-    U+01A0-01A1, U+01AF-01B0, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074,
-    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0102-0103, U+0110-0111, U+0128-0129, U+0131, U+0152-0153, U+015E-015F,
+    U+0162-0163, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0218-021B, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+1EA0-1EF9, U+2000-206F, U+2074, U+20AB-20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -68,10 +73,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-ext-regular.woff2") format("woff2");
   unicode-range:
-    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-0167, U+016A-019F,
-    U+01A2-01AE, U+01B1-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-015D, U+0160-0161,
+    U+0164-0167, U+016A-019F, U+01A2-01AE, U+01B1-0217, U+021C-02BA, U+02BD-02C5, U+02C7-02CC,
+    U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF,
+    U+20A0-20AA, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -80,10 +85,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-ext-bold.woff2") format("woff2");
   unicode-range:
-    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-0167, U+016A-019F,
-    U+01A2-01AE, U+01B1-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-015D, U+0160-0161,
+    U+0164-0167, U+016A-019F, U+01A2-01AE, U+01B1-0217, U+021C-02BA, U+02BD-02C5, U+02C7-02CC,
+    U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF,
+    U+20A0-20AA, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -92,10 +97,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-ext-black.woff2") format("woff2");
   unicode-range:
-    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-0167, U+016A-019F,
-    U+01A2-01AE, U+01B1-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-015D, U+0160-0161,
+    U+0164-0167, U+016A-019F, U+01A2-01AE, U+01B1-0217, U+021C-02BA, U+02BD-02C5, U+02C7-02CC,
+    U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF,
+    U+20A0-20AA, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -104,10 +109,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-ext-italic.woff2") format("woff2");
   unicode-range:
-    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-0167, U+016A-019F,
-    U+01A2-01AE, U+01B1-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-015D, U+0160-0161,
+    U+0164-0167, U+016A-019F, U+01A2-01AE, U+01B1-0217, U+021C-02BA, U+02BD-02C5, U+02C7-02CC,
+    U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF,
+    U+20A0-20AA, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Slack-Lato";
@@ -116,10 +121,10 @@
   font-display: swap;
   src: url("./block-kit-text-latin-ext-italic-bold.woff2") format("woff2");
   unicode-range:
-    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-0167, U+016A-019F,
-    U+01A2-01AE, U+01B1-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0100-0101, U+0104-010F, U+0112-0127, U+012A-0130, U+0132-0151, U+0154-015D, U+0160-0161,
+    U+0164-0167, U+016A-019F, U+01A2-01AE, U+01B1-0217, U+021C-02BA, U+02BD-02C5, U+02C7-02CC,
+    U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EFA-1EFF,
+    U+20A0-20AA, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Slack-Lato";
