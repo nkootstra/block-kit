@@ -114,11 +114,6 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     line: /option-\d+\.selected: Slack (missing, ours "(true|false)"|"true", ours "false")$/,
   },
   {
-    reason: "A tooltip or card left over from the capture before this one.",
-    in: /scroll-menu-1|poke-emoji-1|file_input|user-mention\/default|list\/many-items|context\/many-items|citation|message-mention|disabled-inputs@save/,
-    line: /(before the first step|after step \d+ .*): (tooltip: Slack "[^"]+", ours null|layers: Slack \["popover"\], ours \[\])$/,
-  },
-  {
     reason:
       "The same Tab, which Slack keeps on the picked row in a message until Escape; ours moves on to the next select.",
     in: /input\/multi-select-kinds@(tab|click-tab)/,
@@ -342,7 +337,7 @@ export const KNOWN_DIFFERENCES: KnownDifference[] = [
     reason:
       "Slack's file input opens its Add file dialog; ours opens the system's file picker (file-input-slack-dialog).",
     in: /file_input\/modal-input@poke-file-1/,
-    line: /(focus\.\w+|layers|tooltip): Slack /,
+    line: /^after step \d+ .*: (focus\.\w+|layers|tooltip): Slack /,
   },
   {
     reason:
