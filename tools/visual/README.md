@@ -254,6 +254,14 @@ Only the comparison does: in a browser with full hinting the package takes the h
 fits the label drawn there, so its points stand a little to the side of these. How far depends on the
 label: with "2026-12-25" it is 2.3px.
 
+Columns that Slack's page shrank to fit their row (`catalog/reference/fallback-canary`) are freed
+together (`src/hintedShrink.ts`), because each one's width depends on the text of the others. The
+recording doesn't say what they shrank from, so that is tried: the width of their text, or that of
+the row. They are freed only if, without hinting, they then shrink to the widths Slack recorded,
+within 0.07px. Two columns or more must have shrunk, to different widths. None may be as wide as
+what it holds or have been stopped by a least width, because a fixed box beside text that fills its
+room, such as a time picker, can look the same.
+
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a
 table, is scrolled to its end again, wherever that is now (`restoreScroll` in `src/scrollers.ts`);

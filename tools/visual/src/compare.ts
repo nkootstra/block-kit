@@ -37,9 +37,9 @@
  * --hinting leaves Chromium's full font hinting on (launch.ts), and reads and writes the
  * `<platform>-hinted` baselines instead. Text a reference draws on one line without hinting stays on
  * one line, a rotated title turns around its own middle (hintedLines.ts), a box that is only as wide
- * as its text follows it (hintedSizes.ts), and the boxes around text that takes another number of
- * lines are as tall as that makes them (hintedHeights.ts). CI runs it on a sample and only reports
- * changes.
+ * as its text follows it (hintedSizes.ts), columns that shrank to fit their row shrink again
+ * (hintedShrink.ts), and the boxes around text that takes another number of lines are as tall as
+ * that makes them (hintedHeights.ts). CI runs it on a sample and only reports changes.
  *
  * --sample=1/<count> compares a stable fraction of the references (sample.ts: a hash of each name
  * decides), and --shard then slices that sample.
@@ -116,6 +116,7 @@ import { measureWithoutHinting } from "./hintedCanvas";
 import { fitTitles, keepLines } from "./hintedLines";
 import { fitHeights } from "./hintedHeights";
 import { followLabelFonts } from "./labelHeights";
+import { shrunkColumns } from "./hintedShrink";
 import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { giveSizesOwnImages, withoutSize } from "./imageSizes";
@@ -689,6 +690,7 @@ async function compareOne(
     await keepLines(page, plainPage);
     await fitTitles(page, plainPage);
     sizes = await plainPage.evaluate(contentSizes);
+    sizes.push(...(await plainPage.evaluate(shrunkColumns, sizes)));
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
     if (popovers && !dialog) {
