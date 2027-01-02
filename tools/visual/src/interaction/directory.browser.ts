@@ -225,6 +225,39 @@ inEachEngine((_engine, harness) => {
           presence: { width: "20px", height: "20px", "margin-left": "4px" },
         });
       });
+
+      // contexts/users_select/home@open and modal-input@open highlight an agent: Slack writes its
+      // badge in the row's white and keeps the badge's background.
+      it(`writes a highlighted member's badge in white (${theme})`, async () => {
+        const page = await harness.open({
+          ...mount(theme),
+          directory: [
+            { type: "user", id: "U01", name: "Helper", badge: "AGENT", presence: "active" },
+            { type: "user", id: "U02", name: "Robot", badge: "APP", presence: "active" },
+          ],
+        });
+        await page.click(".sbk-select__control");
+        await settle(page);
+        const badges = await page.evaluate(() =>
+          [...document.querySelectorAll(".sbk-select__option")].map((row) => {
+            const badge = getComputedStyle(row.querySelector(".sbk-select__member-badge")!);
+            return [row.hasAttribute("data-active"), badge.color, badge.backgroundColor];
+          }),
+        );
+        expect(badges).toEqual([
+          [true, "rgb(255, 255, 255)", want.badgeBg],
+          [false, want.badge, want.badgeBg],
+        ]);
+      });
+
+      it(`keeps a badge readable on the gray row of a typed match (${theme})`, async () => {
+        const page = await harness.open(mount(theme));
+        await page.click(".sbk-select__control");
+        await page.keyboard.type("Helper");
+        await settle(page);
+        const badge = page.locator("[data-active][data-typed] .sbk-select__member-badge");
+        expect(await badge.evaluate((el) => getComputedStyle(el).color)).toBe(want.badge);
+      });
     }
   });
 

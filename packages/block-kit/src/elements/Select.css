@@ -898,6 +898,12 @@
   color: var(--sbk-menu-selected-text);
 }
 
+/* On the blue highlight an app's badge is white too, over its own background
+   (`contexts/users_select/home@open`). */
+.sbk-select__option[data-active]:not([data-typed]) .sbk-select__member-badge {
+  color: inherit;
+}
+
 /* Forced-colors mode repaints both colors; an outline inside the row shows the highlight there. The
    chosen option has its check. */
 @media (forced-colors: active) {
