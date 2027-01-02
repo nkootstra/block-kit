@@ -243,6 +243,44 @@ inEachEngine((engine, harness) => {
     it("goes on to a second line", async () => {
       expect(await height(20)).toEqual({ height: 64, overflow: 0, sizes: ["32x32"] });
     });
+
+    /** The left of each emoji in its line, by the top of the line, with a space between each two. */
+    const lines = async (count: number, width: number) => {
+      const emoji = { type: "emoji", name: "basketball" };
+      const elements = Array.from({ length: count }, (_, i) =>
+        i === 0 ? [emoji] : [{ type: "text", text: " " }, emoji],
+      ).flat();
+      const page = await harness.open(
+        { blocks: [{ type: "rich_text", elements: [{ type: "rich_text_section", elements }] }] },
+        { scale: 2 },
+      );
+      return page.locator(".sbk-rich-text__section").evaluate((el, width) => {
+        el.style.width = `${width}px`;
+        const from = el.getBoundingClientRect();
+        const found: Record<number, number[]> = {};
+        for (const img of el.querySelectorAll("img")) {
+          const { left, top } = img.getBoundingClientRect();
+          (found[top - from.top] ??= []).push(left - from.left);
+        }
+        return found;
+      }, width);
+    };
+
+    it("has the space that was typed between them, as wide as in text", async () => {
+      const [first, second, third] = (await lines(3, 400))[0]!;
+      expect(first).toBe(0);
+      expect(second).toBeCloseTo(35.84, 1);
+      expect(third).toBeCloseTo(71.69, 1);
+    });
+
+    // Slack's ten emoji and nine spaces are 354.6px wide. With 4px between them they'd be 356px.
+    it("fits as many on a line as Slack does", async () => {
+      const found = await lines(11, 355);
+      expect(Object.entries(found).map(([top, lefts]) => [top, lefts.length])).toEqual([
+        ["0", 10],
+        ["32", 1],
+      ]);
+    });
   });
 
   describe("copied text", () => {
