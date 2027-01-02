@@ -2026,6 +2026,9 @@ async ({
         const snapshotOnly = item.snapshotOnly || want.theme === "dark" || want.mobile;
         const steps = probe.steps ?? [];
         if (probe.holdActions) holdActions();
+        // Before the first observation, or it holds the hover (a tooltip) an earlier item ended on
+        // (catalog/container/with-image@menu-hide, 2 January 2027). The hovers of the steps stay.
+        await pointerAway(name);
         const observations = [observe(win, { side: "slack" })];
         const modifiers = name.split("@")[1].split("+").slice(1);
         let hovered;
