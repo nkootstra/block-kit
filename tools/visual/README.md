@@ -244,15 +244,21 @@ and the APP badge, buttons, table columns, the Enter key in a list's highlighted
 read from the reference alone. Without hinting, a box is let go of its frozen width, and it follows
 its text from then on if nothing in it moved; a box Slack gave a width of its own moves, and keeps
 it. Paddings, borders, gaps, font sizes and least widths stay as recorded, so one that is wrong in
-ours still shows (`src/hintedSizes.browser.ts`). A box that fills its room keeps filling it, and what
-an automatic margin pushed to the end of a row, such as a column header's caret, stays there. Some
-sizes stay frozen and count as differences: a popover's or dialog's own width and place, except the
-tooltips and cards below, most heights, how far a list was scrolled, and a chart's drawing. A line
-or area chart ends half its last label's width short of the edge, so ours measures that label
-without hinting, as wide as macOS drew it when Slack's chart was recorded (`src/hintedCanvas.ts`).
-Only the comparison does: in a browser with full hinting the package takes the hinted width, which
-fits the label drawn there, so its points stand a little to the side of these. How far depends on the
-label: with "2026-12-25" it is 2.3px.
+ours still shows (`src/hintedSizes.browser.ts`). A button's label in Arabic, Japanese or another
+script Slack-Lato doesn't have is drawn by the system's font, which makes it a hair wider or
+narrower than macOS's even without hinting (0.08px in `extra/section/cjk-text`). Such a button may
+be off by as much as its own label is, up to 1/8px. The boxes in its row may stand aside by what
+those labels add up to, up to half a pixel, and one that fills the row may be narrower or wider by
+it. Every other box has to keep its own width, so a width Slack gave the button beside them still
+shows. A box that fills its room keeps filling it, and what an automatic margin pushed to the end of
+a row, such as a column header's caret, stays there. Some sizes stay frozen and count as
+differences: a popover's or dialog's own width and place, except the tooltips and cards below, most
+heights, how far a list was scrolled, and a chart's drawing. A line or area chart ends half its last
+label's width short of the edge, so ours measures that label without hinting, as wide as macOS drew
+it when Slack's chart was recorded (`src/hintedCanvas.ts`). Only the comparison does: in a browser
+with full hinting the package takes the hinted width, which fits the label drawn there, so its
+points stand a little to the side of these. How far depends on the label: with "2026-12-25" it is
+2.3px.
 
 What scrolls sideways can be wider or narrower than what Slack scrolled, such as a table, whose
 columns follow their text. Every container recorded at its end, a code block or a chart as well as a

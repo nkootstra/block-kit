@@ -17,6 +17,14 @@ export interface Release {
  * alone: nothing of ours is looked at. A box Slack gave another width than its text moves, and
  * stays frozen, and so do its paddings, borders, gaps and least width in every case.
  *
+ * A button's label in Arabic, Japanese or another script Slack-Lato doesn't have is drawn by the
+ * system's font, which isn't the one it had on macOS: Linux makes the label of
+ * extra/section/cjk-text 0.08px wider. Such a button may be off by as much as its own label is, if
+ * that is at most 1/8px: further off says nothing about where its width came from. The boxes in its
+ * row may stand aside by what all those labels add up to, if that is at most half a pixel, and one
+ * that fills the row may be narrower or wider by it. Any other box has to keep its own width, so one
+ * Slack set beside such buttons stays as frozen.
+ *
  * Boxes come innermost first, so that one is judged with the boxes in it already free. Two kinds of
  * box stay frozen: one without text, and the outermost of the message and of a layer over it, whose
  * place was measured along with their width.
@@ -25,10 +33,77 @@ export function contentSizes(): Release[] {
   const all = [...document.body.querySelectorAll<HTMLElement>("*")];
   const before = all.map((el) => el.getAttribute("style"));
   const frozen = new Map(all.map((el) => [el, el.getBoundingClientRect()]));
+
+  const otherScript =
+    /[^\P{L}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}]/u;
+  /** The most the font explains of one label, and of all of them in a row. */
+  const LABEL = 1 / 8;
+  const ROW = 1 / 2;
+  /** How far the fonts of labels may move a box sideways, and how much they may widen it. */
+  const shift = new Map<Element, number>();
+  const growth = new Map<Element, number>();
+  for (const button of document.body.querySelectorAll<HTMLElement>("button")) {
+    const text = button.textContent;
+    if (!otherScript.test(text)) continue;
+    // A label in a label is the same text, so the button is off by the most any of them is.
+    let off = 0;
+    for (const label of button.querySelectorAll<HTMLElement>("*")) {
+      if (!label.style?.width.endsWith("px") || label.textContent !== text) continue;
+      const own = label.getAttribute("style")!;
+      label.setAttribute("style", `${own};width:max-content`);
+      off = Math.max(off, Math.abs(label.getBoundingClientRect().width - frozen.get(label)!.width));
+      label.setAttribute("style", own);
+    }
+    if (off === 0 || off > LABEL) continue;
+    // Up to the first box that holds other text as well: a section, with its text and its button.
+    let inner: HTMLElement = button;
+    while (
+      inner.parentElement!.textContent === text &&
+      inner.parentElement!.parentElement !== document.body
+    )
+      inner = inner.parentElement!;
+    for (const el of [inner, ...inner.querySelectorAll("*")]) growth.set(el, off);
+    for (const el of inner.parentElement!.querySelectorAll("*"))
+      shift.set(el, (shift.get(el) ?? 0) + off);
+  }
+  const shiftOf = (el: Element) => {
+    const sum = shift.get(el) ?? 0;
+    return sum > ROW ? 0 : sum;
+  };
+
+  /** Whether a box is as wide as the room its parent has for it. */
+  const fills = (el: Element) => {
+    const parent = el.parentElement!;
+    const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth, columnGap } =
+      getComputedStyle(parent);
+    const px = (value: string) => Number.parseFloat(value) || 0;
+    const outer = (item: Element) => {
+      const { marginLeft, marginRight } = getComputedStyle(item);
+      return item.getBoundingClientRect().width + px(marginLeft) + px(marginRight);
+    };
+    const room =
+      parent.getBoundingClientRect().width -
+      [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((n, v) => n + px(v), 0);
+    const { display, flexDirection } = getComputedStyle(parent);
+    const items =
+      display.endsWith("flex") && flexDirection.startsWith("row") ? [...parent.children] : [el];
+    const taken = items.reduce((n, item) => n + outer(item), px(columnGap) * (items.length - 1));
+    return Math.abs(taken - room) < 0.03;
+  };
+  // Judged as frozen too: one Slack left a fraction of a pixel short would fill once let go.
+  const fillers = new Set([...shift.keys()].filter((el) => !el.closest("button") && fills(el)));
   // The snapshot rounds a width up to 1/64px, and gives each item of a wrapping row 1/64px more.
+  const ROUNDING = 0.07;
   const inPlace = (el: Element) => {
     const [was, now] = [frozen.get(el as HTMLElement)!, el.getBoundingClientRect()];
-    return (["x", "y", "width", "height"] as const).every((k) => Math.abs(now[k] - was[k]) < 0.07);
+    const off = (k: "x" | "y" | "width" | "height") => Math.abs(now[k] - was[k]);
+    if (off("y") >= ROUNDING || off("height") >= ROUNDING) return false;
+    if (off("x") >= ROUNDING + shiftOf(el)) return false;
+    const width = off("width");
+    return (
+      width < ROUNDING + (growth.get(el) ?? 0) ||
+      (width < ROUNDING + shiftOf(el) && fillers.has(el) && fills(el))
+    );
   };
   const released: Release[] = [];
   const release = (els: HTMLElement[], css: string) => {

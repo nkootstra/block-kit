@@ -100,6 +100,15 @@ const columnHeader = ({ caret = "margin-left:auto", width = 184 } = {}) =>
 const card = (buttons = "") =>
   `<div style="display:flex"><div style="display:flex;flex:none;flex-direction:column;align-items:flex-start"><div style="display:flex;justify-content:space-between;width:100%"><b>Link</b><i style="flex:none;width:64px;height:20px;background:#888;${buttons}"></i></div><span>The text that sizes the card</span></div></div>`;
 
+const smallButton = (label: string, css = "", font = "") =>
+  `<button class="${font}" style="flex:none;height:28px;padding:0 8px;margin:0;border:1px solid #888;background:#fff;font:inherit;${css}"><div>${label}</div></button>`;
+/** A section with a button beside its text, which fills what the button leaves. */
+const section = (label: string, css = "") =>
+  `<div style="display:flex"><div style="flex:1 1 0">The text of the section</div><div style="display:flex;flex:none;margin-left:8px">${smallButton(label, css)}<i></i></div></div>`;
+/** A text and then five Japanese buttons. */
+const textAndButtons = (css: string) =>
+  `<div style="display:flex"><div style="${css}">The text</div>${smallButton("確認").repeat(5)}</div>`;
+
 describe("a reference's boxes with font hinting on", () => {
   for (const [what, body] of [
     ["a message's name, badge and time", HEADER],
@@ -255,5 +264,120 @@ describe("a box that isn't sized by its text", () => {
     expect(await plain.evaluate(contentSizes)).not.toEqual([]);
     await loadReference(plain, loose(reference));
     expect(await plain.evaluate(contentSizes)).toEqual([]);
+  });
+});
+
+// The system's font draws a label in a script Slack-Lato doesn't have, and it isn't the one macOS has.
+describe("a button whose label another font draws than on macOS", () => {
+  const JAPANESE = "確認する";
+  /**
+   * Every button's place and width, in the reference `slack` freezes to and in `ours`. Each letter
+   * of a label is `off` px wider here than where the reference was recorded, except in `.lato`.
+   */
+  async function buttons(slack: string, ours: string, off: number) {
+    const otherFont = (html: string) =>
+      html.replace("<body", `<style>button:not(.lato) *{letter-spacing:${off}px}</style><body`);
+    const reference = await freeze(slack);
+    await loadReference(plain, otherFont(reference));
+    await loadReference(hinted, wider(reference));
+    await releaseSizes(hinted, await plain.evaluate(contentSizes));
+    const boxes = () =>
+      hinted.locator("button").evaluateAll((all) =>
+        all.map((el) => {
+          const { x, width } = el.getBoundingClientRect();
+          return { x, width };
+        }),
+      );
+    const theirs = await boxes();
+    await loadReference(hinted, wider(preview(ours)));
+    return { slack: theirs, ours: await boxes() };
+  }
+  /** The width each button was recorded with. */
+  async function recorded(slack: string) {
+    await loadReference(plain, preview(slack));
+    return plain
+      .locator("button")
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().width));
+  }
+  /** Japanese buttons and then an English one. */
+  const row = (count: number, css = "") =>
+    `<div style="display:flex">${smallButton("確認").repeat(count)}${smallButton("OK", css, "lato")}</div>`;
+  // extra/section/cjk-text: 0.08px over four letters.
+  it("follows its label, and the text beside it makes room", async () => {
+    const html = section(JAPANESE);
+    const { slack, ours } = await buttons(html, html, 0.02);
+    expect(slack[0]!.width).toBeCloseTo(ours[0]!.width, 1);
+    expect(slack[0]!.x).toBeCloseTo(ours[0]!.x, 1);
+  });
+
+  it("follows its label in a row of several", async () => {
+    const { slack, ours } = await buttons(row(5), row(5), 0.04);
+    slack.forEach((box, i) => {
+      expect(box.width).toBeCloseTo(ours[i]!.width, 1);
+      expect(box.x).toBeCloseTo(ours[i]!.x, 1);
+    });
+  });
+
+  for (const [what, off, extra] of [
+    ["1.5px wider than its text, after labels 0.4px off", 0.2, 1.5],
+    ["0.4px wider than its text, after labels 0.08px off", 0.04, 0.4],
+  ] as const) {
+    it(`leaves the English button beside five of them its own width, ${what}`, async () => {
+      const width = (await recorded(row(5))).at(-1)! + extra;
+      const slack = row(5, `width:${width}px`);
+      const found = await buttons(slack, row(5), off);
+      expect(found.slack.at(-1)!.width).toBeCloseTo(width, 1);
+    });
+  }
+
+  it("keeps the recorded widths of seven, whose labels add up to more than half a pixel", async () => {
+    const before = await recorded(row(7));
+    const { slack } = await buttons(row(7), row(7), 0.04);
+    slack.forEach((box, i) => expect(box.width).toBeCloseTo(before[i]!, 1));
+  });
+
+  it("leaves the text beside five of them a width 0.3px short of its room", async () => {
+    const first = () =>
+      plain
+        .locator("button")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().x);
+    await loadReference(plain, preview(textAndButtons("flex:1 1 0")));
+    const width = (await first()) - 0.3;
+    const found = await buttons(
+      textAndButtons(`flex:none;width:${width}px`),
+      textAndButtons("flex:1 1 0"),
+      0.04,
+    );
+    expect(found.slack[0]!.x).toBeCloseTo(width, 1);
+  });
+
+  it("keeps a width 0.2px over a label inside other labels", async () => {
+    const nested = `<div><div><div>${JAPANESE}</div></div></div>`;
+    const natural = (await recorded(section(nested)))[0]!;
+    const slack = section(nested, `text-align:left;padding-right:0;width:${natural - 8 + 0.2}px`);
+    const ours = section(nested, "text-align:left;padding-right:0");
+    const found = await buttons(slack, ours, -0.02);
+    expect(found.slack[0]!.width).toBeCloseTo(natural - 8 + 0.2, 1);
+  });
+
+  for (const [what, label, off, css] of [
+    ["a label Slack-Lato draws", "Approve it", 0.02, ""],
+    ["a label further off than a font explains", JAPANESE, 0.25, ""],
+    ["a button Slack gave a width of its own", JAPANESE, 0.02, "width:120px"],
+  ] as const) {
+    it(`keeps the recorded width with ${what}`, async () => {
+      const [before] = await recorded(section(label, css));
+      const { slack, ours } = await buttons(section(label, css), section(label), off);
+      expect(slack[0]!.width).toBeCloseTo(before!, 1);
+      expect(Math.abs(slack[0]!.width - ours[0]!.width)).toBeGreaterThan(0.5);
+    });
+  }
+
+  it("keeps a width 0.3px over its label, which no font explains", async () => {
+    const natural = (await recorded(section(JAPANESE)))[0]!;
+    const slack = section(JAPANESE, `width:${natural + 0.3}px`);
+    const found = await buttons(slack, section(JAPANESE), 0);
+    expect(found.slack[0]!.width).toBeCloseTo(natural + 0.3, 1);
   });
 });
