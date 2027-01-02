@@ -16,6 +16,10 @@ import { useClientLayoutEffect } from "./useClientLayoutEffect";
 
 /** How long the pointer rests on an anchor before its tooltip shows. */
 const SHOW_DELAY_MS = 300;
+/** As long as Slack waits over a link button (12 hovers in Block Kit Builder, 2 January 2027). */
+const LINK_SHOW_DELAY_MS = 150;
+/** The least space Slack keeps between a tooltip and the window's edges (the same hovers). */
+const EDGE = 3;
 
 type Placement = "top" | "bottom";
 type Align = "center" | "end";
@@ -43,6 +47,11 @@ export interface TooltipProps {
   align?: Align;
   /** Pixels between the anchor and the bubble. Defaults to 8. */
   gap?: number;
+  /**
+   * `link` is Slack's `c-tooltip__tip--link`, for an address: up to 400px wide instead of 200, its
+   * lines start at the left, and it shows sooner.
+   */
+  variant?: "link";
   /** Whether keyboard focus shows it too. Defaults to true. */
   focus?: boolean;
 }
@@ -58,6 +67,7 @@ export function Tooltip({
   placement = "top",
   align = "center",
   gap = 8,
+  variant,
   focus = true,
 }: TooltipProps) {
   const { theme } = useBlockKitConfig();
@@ -68,6 +78,8 @@ export function Tooltip({
     left: number;
     side: Placement;
     fits: boolean;
+    /** Where the arrow goes when the window's edge pushed the bubble aside. */
+    arrow?: number;
   } | null>(null);
   const anchorRef = useRef<Element | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -108,8 +120,8 @@ export function Tooltip({
     if (!anchor || !tip) return;
     const a = anchor.getBoundingClientRect();
     const t = tip.getBoundingClientRect();
-    const fitsAbove = a.top - gap - t.height >= 0;
-    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight;
+    const fitsAbove = a.top - gap - t.height >= EDGE;
+    const fitsBelow = a.bottom + gap + t.height <= window.innerHeight - EDGE;
     const side: Placement =
       placement === "top"
         ? fitsAbove || !fitsBelow
@@ -118,10 +130,9 @@ export function Tooltip({
         : fitsBelow || !fitsAbove
           ? "bottom"
           : "top";
-    const left = Math.min(
-      Math.max(4, align === "end" ? a.right - t.width : a.left + a.width / 2 - t.width / 2),
-      window.innerWidth - t.width - 4,
-    );
+    const middle = a.left + a.width / 2;
+    const wanted = align === "end" ? a.right - t.width : middle - t.width / 2;
+    const left = Math.min(Math.max(EDGE, wanted), window.innerWidth - t.width - EDGE);
     // Slack places tooltips on whole pixels, as it does popovers: centred over a button 121.5625px
     // wide, a bubble would otherwise start on a fraction of a pixel and blur its text.
     const top = side === "top" ? a.top - gap - t.height : a.bottom + gap;
@@ -129,10 +140,14 @@ export function Tooltip({
     // over its anchor. Slack's place for one isn't recorded.
     const fits = fitsAbove || fitsBelow;
     setPosition({
-      top: Math.round(fits ? top : Math.max(4, Math.min(top, window.innerHeight - t.height - 4))),
+      top: Math.round(
+        fits ? top : Math.max(EDGE, Math.min(top, window.innerHeight - t.height - EDGE)),
+      ),
       left: Math.round(left),
       side,
       fits,
+      // It keeps pointing at the middle of the anchor.
+      ...(align === "center" && left !== wanted && { arrow: middle - left }),
     });
   }, [open, placement, align, gap, label]);
 
@@ -149,7 +164,11 @@ export function Tooltip({
     anchorRef.current = e.currentTarget;
     clearTimeout(timer.current);
     if (immediate) setOpen(true);
-    else timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
+    else
+      timer.current = setTimeout(
+        () => setOpen(true),
+        variant === "link" ? LINK_SHOW_DELAY_MS : SHOW_DELAY_MS,
+      );
   }
 
   function hide() {
@@ -191,7 +210,7 @@ export function Tooltip({
             id={id}
             role="tooltip"
             data-theme={theme}
-            className={`sbk-tooltip sbk-tooltip--${position?.side ?? placement}${align === "end" ? " sbk-tooltip--end" : ""}`}
+            className={`sbk-tooltip sbk-tooltip--${position?.side ?? placement}${align === "end" ? " sbk-tooltip--end" : ""}${variant ? ` sbk-tooltip--${variant}` : ""}`}
             style={
               position
                 ? { top: position.top, left: position.left }
@@ -199,7 +218,13 @@ export function Tooltip({
             }
           >
             {label}
-            {position?.fits !== false && <span className="sbk-tooltip__arrow" aria-hidden="true" />}
+            {position?.fits !== false && (
+              <span
+                className="sbk-tooltip__arrow"
+                style={{ left: position?.arrow }}
+                aria-hidden="true"
+              />
+            )}
           </div>,
           document.body,
         )

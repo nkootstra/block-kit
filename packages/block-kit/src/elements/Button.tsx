@@ -6,6 +6,7 @@ import { useConfirm } from "../confirm/useConfirm";
 import { useBlockKitConfig } from "../context";
 import { drawLabel, SMALL_EMOJI_SIZE } from "../emoji/EmojiText";
 import { safeUrl } from "../safeUrl";
+import { Tooltip } from "../Tooltip";
 import type { ElementProps } from "../types";
 import { useDisabled } from "./disabled";
 import { BUTTON_LABEL_MAX, truncate } from "./truncate";
@@ -54,6 +55,22 @@ function usePressRest(identity: string) {
   return { resting, press };
 }
 
+/** Slack cuts a longer address in a tooltip. */
+const ADDRESS_MAX = 500;
+
+/**
+ * What the tooltip says about the address a button opens, as Block Kit Builder showed it on
+ * 2 January 2027: in lower case, and for a `mailto:` a sentence with the address as written. Slack
+ * shows none for a `slack:` address or one with a space in it. It refuses a `tel:` and a relative
+ * one, so these get none either.
+ */
+function addressTip(url: string | undefined): string | undefined {
+  if (url === undefined || /\s/.test(url)) return undefined;
+  if (url.startsWith("mailto:"))
+    return `Contact ${truncate(url.slice("mailto:".length), ADDRESS_MAX)} in Slack`;
+  return /^https?:/.test(url) ? truncate(url.toLowerCase(), ADDRESS_MAX) : undefined;
+}
+
 export function Button({ element, blockId }: ElementProps<ButtonElement>) {
   const { dispatch } = useBlockKitConfig();
   const { ask, dialog, echo } = useConfirm(element.confirm);
@@ -68,6 +85,9 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
     if (open.current?.identity !== identity) open.current = undefined;
   }, [identity]);
   const text = asObject<PlainTextElement>(element.text);
+  const url = safeUrl(element.url);
+  // A disabled button's tooltip is its reason (CanBeDisabled).
+  const tip = disabled ? undefined : addressTip(url);
   const className = ["sbk-button", classModifier(element.style) && `sbk-button--${element.style}`]
     .filter(Boolean)
     .join(" ");
@@ -96,29 +116,30 @@ export function Button({ element, blockId }: ElementProps<ButtonElement>) {
         });
       }
     }
-    // The action still carries the url, as Slack's does; only a safe one opens. Inferred, not
+    // The action still carries the payload's url, as Slack's does; only a safe one opens. Inferred, not
     // recorded: it also opens for a press that sends nothing because the app hasn't answered.
-    const url = safeUrl(element.url);
     if (url) window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
     <>
-      <button
-        type="button"
-        className={className}
-        onClick={handleClick}
-        // Not `disabled`, which would take the focus away.
-        aria-disabled={resting || undefined}
-        aria-label={element.accessibility_label}
-        {...disabled}
-      >
-        <span className="sbk-button__label">
-          <span dir="auto">
-            {drawLabel(text, SMALL_EMOJI_SIZE, (label) => truncate(label, BUTTON_LABEL_MAX))}
+      <Tooltip label={tip && <span dir="ltr">{tip}</span>} variant="link">
+        <button
+          type="button"
+          className={className}
+          onClick={handleClick}
+          // Not `disabled`, which would take the focus away.
+          aria-disabled={resting || undefined}
+          aria-label={element.accessibility_label}
+          {...disabled}
+        >
+          <span className="sbk-button__label">
+            <span dir="auto">
+              {drawLabel(text, SMALL_EMOJI_SIZE, (label) => truncate(label, BUTTON_LABEL_MAX))}
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      </Tooltip>
       {dialog}
     </>
   );

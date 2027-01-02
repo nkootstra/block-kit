@@ -5,6 +5,7 @@ import type { ComponentType, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlockKitProvider } from "../context";
 import { Button } from "./Button";
+import { CanBeDisabled } from "./disabled";
 import { clickAsync } from "./test-utils";
 import { cssRule } from "../cssRule";
 
@@ -355,6 +356,123 @@ describe("<Button>", () => {
       await clickAsync(screen.getByRole("button", { name: "Do it" }));
       expect(onAction).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+// What Slack showed in Block Kit Builder on 2 January 2027, in messages, modals and App Home.
+describe("a link button's tooltip", () => {
+  let open: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    open = vi.spyOn(window, "open").mockImplementation(() => null);
+  });
+  afterEach(() => {
+    open.mockRestore();
+    vi.useRealTimers();
+  });
+
+  const draw = (extra: Record<string, unknown>) => {
+    render(
+      <BlockKitProvider>
+        <CanBeDisabled element={{ type: "button", ...extra }}>
+          <Button element={textElement("Open", { action_id: "a1", ...extra })} blockId="b1" />
+        </CanBeDisabled>
+      </BlockKitProvider>,
+    );
+    return screen.getByRole("button");
+  };
+  const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  const hoverText = (extra: Record<string, unknown>) => {
+    fireEvent.mouseEnter(draw(extra));
+    wait(1000);
+    return screen.queryByRole("tooltip")?.textContent;
+  };
+
+  it("shows the address 150ms after the pointer comes, until it leaves", () => {
+    const button = draw({ url: "https://example.com/a?b=c" });
+    fireEvent.mouseEnter(button);
+    wait(149);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    wait(1);
+    expect(screen.getByRole("tooltip").textContent).toBe("https://example.com/a?b=c");
+    fireEvent.mouseLeave(button);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    // Looking at the address never opens it.
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("shows the address at once on keyboard focus, until Escape", () => {
+    const button = draw({ url: "https://example.com" });
+    const matches = vi.spyOn(button, "matches").mockReturnValue(true);
+    act(() => button.focus());
+    expect(matches).toHaveBeenCalledWith(":focus-visible");
+    expect(screen.getByRole("tooltip").textContent).toBe("https://example.com");
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("describes the button with the address and leaves its name alone", () => {
+    const button = draw({ url: "https://example.com", accessibility_label: "Open the report" });
+    fireEvent.mouseEnter(button);
+    wait(150);
+    expect(screen.getByRole("button", { name: "Open the report" })).toBe(button);
+    expect(button.getAttribute("aria-describedby")).toBe(screen.getByRole("tooltip").id);
+  });
+
+  it("isn't there without a url", () => {
+    expect(hoverText({})).toBeUndefined();
+  });
+
+  it("gives way to the reason of a disabled button", () => {
+    const reason = { type: "plain_text", text: "Ask an admin" };
+    const button = draw({ url: "https://example.com", disabled: true, disabled_reason: reason });
+    fireEvent.mouseEnter(button);
+    fireEvent.mouseEnter(button.parentElement!);
+    wait(1000);
+    expect(screen.getAllByRole("tooltip").map((tip) => tip.textContent)).toEqual(["Ask an admin"]);
+  });
+
+  it("cuts an address over 500 characters", () => {
+    const start = "https://example.com/";
+    expect(hoverText({ url: start + "a".repeat(481) })).toBe(`${start}${"a".repeat(480)}…`);
+  });
+
+  it("shows an address of 500 characters whole", () => {
+    const url = `https://example.com/${"a".repeat(480)}`;
+    expect(hoverText({ url })).toBe(url);
+  });
+
+  it.each([
+    ["a script", "javascript:alert(1)"],
+    ["a script in disguise", "\tJava\nScript:alert(1)"],
+    ["a data address", "data:text/html,hi"],
+    ["a scheme the button doesn't open", "ftp://example.com/file"],
+    ["a slack: address, as in Slack", "slack://open"],
+    ["an address with a space, as in Slack", "https://example.com/a b"],
+    ["a number", 42],
+    ["an empty address", ""],
+  ])("isn't there for %s", (_, url) => {
+    expect(hoverText({ url })).toBeUndefined();
+  });
+
+  // The button itself opens the address as written (`opens the url` above).
+  it("shows an address in lower case", () => {
+    expect(hoverText({ url: "HTTPS://Example.com/Docs?ID=AbC#Top" })).toBe(
+      "https://example.com/docs?id=abc#top",
+    );
+  });
+
+  it("names who an email address contacts, as written", () => {
+    expect(hoverText({ url: "mailto:Name@example.com?subject=Hi" })).toBe(
+      "Contact Name@example.com?subject=Hi in Slack",
+    );
+  });
+
+  it("shows markup in an address as text", () => {
+    expect(hoverText({ url: "https://example.com/<b>*a*</b>:tada:" })).toBe(
+      "https://example.com/<b>*a*</b>:tada:",
+    );
   });
 });
 
