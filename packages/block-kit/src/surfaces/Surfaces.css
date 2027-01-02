@@ -71,11 +71,6 @@
   white-space: nowrap;
 }
 
-/* Slack centers an emoji on its line, which is 30px high here. */
-.sbk-modal__title .sbk-emoji {
-  top: 4px;
-}
-
 .sbk-modal__close {
   display: grid;
   flex: 0 0 auto;

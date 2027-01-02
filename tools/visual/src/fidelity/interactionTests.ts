@@ -182,6 +182,9 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   "the card of a citation": [
     { components: ["rich_text.citation"], states: ["hover"], facts: ["behaviour", "styles"] },
   ],
+  "an emoji on its line": [
+    { components: ["rich_text.emoji"], states: ["default"], facts: ["styles"] },
+  ],
   "a message of only emoji": [
     { components: ["rich_text.emoji"], states: ["default"], facts: ["styles"] },
   ],
