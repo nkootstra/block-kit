@@ -49,6 +49,19 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
+    id: "2027-01-02-character-count-line-height",
+    date: "2027-01-02",
+    area: "plain_text_input",
+    kind: "visual",
+    title: "The character count in a text field sits 1px higher",
+    description:
+      "The count of characters left in a `plain_text_input` with `max_length` set is on a 16.25px line.",
+    before: "18px",
+    after: "16.25px",
+    note: "Seen in Block Kit Builder on 1 January 2027.",
+    prs: [pr(1200)],
+  },
+  {
     id: "2027-01-02-multiline-field-line-height",
     date: "2027-01-02",
     area: "plain_text_input",
