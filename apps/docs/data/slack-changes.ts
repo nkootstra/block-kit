@@ -49,18 +49,6 @@ const pr = (number: number) => `https://github.com/nkootstra/block-kit/pull/${nu
 
 export const slackChanges: SlackChange[] = [
   {
-    id: "2027-01-02-data-table-filter-clear",
-    date: "2027-01-02",
-    area: "data_table",
-    kind: "visual",
-    title: "Clear in a data table's filter box loses its underline",
-    description: "The Clear link in a `data_table`'s filter box is no longer underlined at rest.",
-    before: "Underlined",
-    after: "No underline",
-    note: "Seen in Block Kit Builder on 1 January 2027.",
-    prs: [pr(1198)],
-  },
-  {
     id: "2027-01-02-multiline-field-line-height",
     date: "2027-01-02",
     area: "plain_text_input",

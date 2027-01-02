@@ -315,6 +315,19 @@ const STATES: Record<string, State> = {
     leave: notFocused,
     least: MORE_THAN_A_CARET,
   },
+  "keyboard focus on the Clear of a data table's search field": {
+    mount: table,
+    enter: async (page) => {
+      await search(page);
+      await tabTo(page, ".sbk-data-table__filter-clear");
+    },
+    selector: ".sbk-data-table__filter-clear",
+    leave: (el) => {
+      // Keeps the underline it has with the focus, so only the outline goes.
+      (el as HTMLElement).style.textDecoration = "underline";
+      (el as HTMLElement).blur();
+    },
+  },
   "the searched term in a data table": {
     mount: table,
     enter: search,

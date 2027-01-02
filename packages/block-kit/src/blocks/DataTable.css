@@ -155,6 +155,12 @@
   }
 }
 
+/* Unlike a link, it's underlined with its focus ring (base.css) too, as in Slack. */
+.sbk-data-table__filter-clear:focus-visible {
+  text-decoration: underline;
+  border-radius: 8px;
+}
+
 /* Slack marks the term in each matching cell, at its first occurrence (`c-mrkdwn__highlight`). */
 .sbk-data-table__match {
   color: var(--sbk-data-table-match-text);

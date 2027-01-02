@@ -1134,7 +1134,8 @@ inEachEngine((engine, harness) => {
   });
 
   describe("data table filter", () => {
-    // catalog/table/basic-data-table@filter-match
+    // At rest: catalog/table/basic-data-table@filter-match. Under the pointer and with keyboard focus
+    // (the next test): checked in Block Kit Builder on 2 January 2027, in light and dark.
     it("leaves Clear without an underline until the pointer is on it", async () => {
       const page = await harness.open(await fixture("catalog/table/basic-data-table"));
       await page.getByRole("button", { name: "Search table" }).click();
@@ -1142,13 +1143,30 @@ inEachEngine((engine, harness) => {
       await page.mouse.move(0, 0);
       const atRest = await style(page, ".sbk-data-table__filter-clear");
       expect(atRest.textDecorationLine).toBe("none");
-      // No reference shows the pointer on it.
       await page.locator(".sbk-data-table__filter-clear").hover();
       const hovered = await style(page, ".sbk-data-table__filter-clear");
       expect(hovered.textDecorationLine).toBe("underline");
     });
 
-    // The same reference: a 16.25px line in the middle of the field.
+    it("underlines Clear and rings it while it has keyboard focus, as Slack does", async () => {
+      const page = await harness.open(await fixture("catalog/table/basic-data-table"));
+      await page.getByRole("button", { name: "Search table" }).click();
+      await page.locator(".sbk-data-table__filter-input").fill("a");
+      await page.mouse.move(0, 0);
+      await tabTo(page, ".sbk-data-table__filter-clear");
+      const clear = page.locator(".sbk-data-table__filter-clear");
+      const { textDecorationLine, boxShadow, outlineStyle } = await style(
+        page,
+        ".sbk-data-table__filter-clear",
+      );
+      expect(textDecorationLine).toBe("underline");
+      expect(boxShadow).toStartWith("rgb(18, 100, 163) 0px 0px 0px 1px, ");
+      expect(boxShadow).toEndWith(" 0px 0px 0px 5px");
+      expect(outlineStyle).toBe("none");
+      expect(await clear.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("8px");
+    });
+
+    // catalog/table/basic-data-table@filter-match: a 16.25px line in the middle of the field.
     it("sets Clear on Slack's 16.25px line", async () => {
       const page = await harness.open(await fixture("catalog/table/basic-data-table"));
       await page.getByRole("button", { name: "Search table" }).click();
