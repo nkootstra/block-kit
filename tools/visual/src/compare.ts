@@ -120,6 +120,7 @@ import { contentSizes, type Release, releaseSizes } from "./hintedSizes";
 import { placeTooltip, tooltipControl, type TooltipRule, tooltipRule } from "./hintedTooltip";
 import { giveSizesOwnImages, withoutSize } from "./imageSizes";
 import { launchOptions } from "./launch";
+import { placeLinkCard } from "./linkCard";
 import { loadReference } from "./loadReference";
 import { readMeta } from "./meta";
 import { unringPointerFocus } from "./pointerFocus";
@@ -674,6 +675,7 @@ async function compareOne(
   const state = stateFor(name, probes);
   // The control a tooltip or a card opened over.
   const anchor = meta.input && meta.targets?.[meta.input.target];
+  const hovered = state?.hovered ? meta.targets?.[state.hovered] : undefined;
   let sizes: Release[] = [];
   let tooltip: TooltipRule | null = null;
   let tipControl: string | undefined;
@@ -690,7 +692,6 @@ async function compareOne(
     await releaseSizes(page, sizes);
     await fitHeights(page, plainPage);
     if (popovers && !dialog) {
-      const hovered = state?.hovered ? meta.targets?.[state.hovered] : undefined;
       tipControl = await plainPage.evaluate(tooltipControl, [anchor, hovered] as const);
       tooltip = await plainPage.evaluate(tooltipRule, [tipControl, sizes, meta.room] as const);
     }
@@ -735,6 +736,8 @@ async function compareOne(
     await refPage.evaluate(undoRowAllowance);
     await refPage.evaluate(exactStarts);
     await refPage.evaluate(followLabelFonts);
+    const link = anchor ?? hovered;
+    if (link && !dialog) await refPage.evaluate(placeLinkCard, `[data-ref="${link}"]`);
     if (dialog) {
       await refPage.addStyleTag({ content: SHADOWLESS_MODAL });
       await snapDialog(refPage);

@@ -179,6 +179,13 @@ of its own. So does a label more than 1.5px higher or lower than that font makes
 Arabic and Japanese ones, 18.5px and 19.5px, are 17px and 18px on Linux, and anything further off may
 be a height Slack set. One it sets within 1.5px doesn't show.
 
+A link's card is 12px above the link, on a whole pixel. On the capture's screen a 13px link in a
+19.5px line is half a pixel lower than at one device pixel to a CSS pixel, which can put its card on
+the next pixel (`extra/fidelity/plan/link-details@link-card`). `compare.ts` lays the reference out
+at both, and moves the card to where that rule puts it here (`src/linkCard.ts`), only where it is
+exactly where the rule put it there. Ours is not looked at, so a card of ours that is a pixel off
+still shows.
+
 Where Slack keeps an emoji as a character (a table's cells, `emoji: false`), the system's font draws
 it. The references record the width Apple's has on the screen they were captured on: exactly the
 font size, from 12px up. Linux's Noto Color Emoji is 136/109 of it, so an emoji there was cut off in
