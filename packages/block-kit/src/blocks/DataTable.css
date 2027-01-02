@@ -75,7 +75,8 @@
   font-size: 13px;
   color: var(--sbk-text);
   background-color: var(--sbk-bg);
-  border: 1px solid var(--sbk-button-border);
+  /* Shows while focus is outside the input, such as on Clear: darker than a button's in Slack. */
+  border: 1px solid var(--sbk-outline-pry);
   border-radius: 8px;
 }
 

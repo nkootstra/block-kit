@@ -1166,6 +1166,34 @@ inEachEngine((engine, harness) => {
       expect(await clear.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("8px");
     });
 
+    // Checked in Block Kit Builder on 2 January 2027, in light and dark.
+    it.each([
+      ["light", "rgb(124, 122, 127)"],
+      ["dark", "rgb(121, 124, 129)"],
+    ] as const)(
+      "gives the filter box Slack's gray border while Clear has focus in %s",
+      async (theme, gray) => {
+        const page = await harness.open({
+          ...(await fixture("catalog/table/basic-data-table")),
+          theme,
+        });
+        await page.getByRole("button", { name: "Search table" }).click();
+        const input = page.locator(".sbk-data-table__filter-input");
+        await input.fill("a");
+        await page.mouse.move(0, 0);
+        await tabTo(page, ".sbk-data-table__filter-clear");
+        await settle(page);
+        const unfocused = await style(page, ".sbk-data-table__filter");
+        expect(unfocused.borderTopColor).toBe(gray);
+        expect(unfocused.boxShadow).toBe("none");
+        await input.focus();
+        await settle(page);
+        const focused = await style(page, ".sbk-data-table__filter");
+        expect(focused.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+        expect(focused.boxShadow).toEndWith(" 0px 0px 0px 5px");
+      },
+    );
+
     // catalog/table/basic-data-table@filter-match: a 16.25px line in the middle of the field.
     it("sets Clear on Slack's 16.25px line", async () => {
       const page = await harness.open(await fixture("catalog/table/basic-data-table"));
