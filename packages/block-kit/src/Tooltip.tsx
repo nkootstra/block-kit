@@ -140,9 +140,7 @@ export function Tooltip({
     // over its anchor. Slack's place for one isn't recorded.
     const fits = fitsAbove || fitsBelow;
     setPosition({
-      top: Math.round(
-        fits ? top : Math.max(EDGE, Math.min(top, window.innerHeight - t.height - EDGE)),
-      ),
+      top: Math.round(fits ? top : Math.max(4, Math.min(top, window.innerHeight - t.height - 4))),
       left: Math.round(left),
       side,
       fits,
