@@ -89,6 +89,25 @@ const SIDES: Record<string, { slack?: Side; ours?: Side }> = {
     ours: () =>
       `<div style="height: 37.5px"><div style="height: 30px; background: #36c"></div></div>`,
   },
+  // Ours draws a ring around the box, as a modal's shadow is, where Slack's picture has ended.
+  "scale/ring-outside": {
+    slack: () => BOX,
+    ours: () =>
+      `<div style="width: 100px; height: 40px; background: #36c; box-shadow: 0 0 0 4px #000"></div>`,
+  },
+  "scale/half-pixel-height": {
+    slack: () => `<div style="width: 100px; height: 37.5px; background: #36c"></div>`,
+    ours: () => `<div style="width: 100px; height: 37.5px; background: #36c"></div>`,
+  },
+  "scale/last-column": {
+    slack: () => BOX,
+    ours: () =>
+      `<div style="box-sizing: border-box; width: 100px; height: 40px; background: #36c; border-right: 1px solid #000"></div>`,
+  },
+  "scale/taller": {
+    slack: () => BOX,
+    ours: () => `<div style="width: 100px; height: 43px; background: #36c"></div>`,
+  },
   "title/same": { slack: () => title(FROZEN), ours: () => title("50% 50%") },
   "title/a-pixel-off": { slack: () => title(FROZEN), ours: () => title("50% 50%", 1) },
   "title/turned-elsewhere": { slack: () => title(FROZEN), ours: () => title("16px 9px") },
@@ -391,6 +410,44 @@ describe("compare.ts --workers", () => {
     expect(exitCode).toBe(1);
     expect(stderr).toContain(`demo/crashes: ${error}`);
   }, 60_000);
+});
+
+describe("compare.ts --scale", () => {
+  const size = (width: number, height: number) => ({ width, height });
+
+  it.each([
+    { scale: 1, full: size(100, 40), half: size(100, 38) },
+    { scale: 2, full: size(200, 80), half: size(200, 76) },
+  ])(
+    "takes ours at the size of Slack's picture, without what it draws outside it, at $scale",
+    async ({ scale, full, half }) => {
+      const { results } = await compare(["scale/half-pixel-height", "scale/ring-outside"], 1, [
+        `--scale=${scale}`,
+      ]);
+      expect(results).toMatchObject([
+        { name: "scale/half-pixel-height", reference: half, actual: half, mismatch: 0 },
+        { name: "scale/ring-outside", reference: full, actual: full, mismatch: 0 },
+      ]);
+    },
+    60_000,
+  );
+
+  it.each([
+    { scale: 1, full: size(100, 40), taller: size(100, 43), column: 40, rows: 300 },
+    { scale: 2, full: size(200, 80), taller: size(200, 86), column: 160, rows: 1200 },
+  ])(
+    "still reports the last column inside the picture, and a box of ours that ends below it, at $scale",
+    async ({ scale, full, taller, column, rows }) => {
+      const { results } = await compare(["scale/last-column", "scale/taller"], 1, [
+        `--scale=${scale}`,
+      ]);
+      expect(results).toMatchObject([
+        { name: "scale/last-column", reference: full, actual: full, mismatch: column },
+        { name: "scale/taller", reference: full, actual: taller, mismatch: rows },
+      ]);
+    },
+    60_000,
+  );
 });
 
 describe("compare.ts and a chart's axis title", () => {

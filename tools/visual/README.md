@@ -58,9 +58,10 @@ values.
 
 - `bun run compare -- catalog/container` compares only fixtures under a prefix.
 - `--scale=2` renders both sides at twice the pixel density, for sharp images such as the landing
-  page's comparison (`apps/site/src/assets/proof`, one set from `message/approval` and one from
-  `message/approval@dark`, shown with the page's theme). Baselines are recorded at 1x, so it can't be
-  combined with `--check` or `--update-baseline`.
+  page's comparison (`apps/site/src/assets/proof`, one set from `message/deploy-approval` and
+  one from `message/deploy-approval@dark`, shown with the page's theme). Both sides are cropped to
+  the same box as at 1x. Baselines are recorded at 1x, so it can't be combined with `--check` or
+  `--update-baseline`.
 - `bun run compare:check` fails when a fixture regresses past its baseline (0.1 pp tolerance).
 - `--shard=2/4` compares one slice of the fixtures: every fourth one, starting from the second.
   CI checks a pull request in eight slices at once; a slice can't update the baseline.
