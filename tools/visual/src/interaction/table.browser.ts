@@ -1226,10 +1226,13 @@ inEachEngine((engine, harness) => {
     };
 
     // Checked in Block Kit Builder on 2 January 2027, in light and dark: the ring's line is on the
-    // button's border, not around it.
+    // button's border, not around it. The halo is Slack's `color-mix(in srgb, <ring> 30%, transparent)`:
+    // on a page with only that shadow, WebKit on macOS paints the dark one #1f4555, and WebKit on Linux
+    // and the other engines #1f4655.
+    const darkHalo = engine === "webkit" && process.platform === "darwin" ? "1f4555" : "1f4655";
     it.each([
       ["light", "ffffff", "b7d0e3", "1264a3"],
-      ["dark", "1a1d21", "1f4655", "2ba5ce"],
+      ["dark", "1a1d21", darkHalo, "2ba5ce"],
     ] as const)(
       "gets Slack's focus ring one Tab after Clear in %s",
       async (theme, background, halo, line) => {

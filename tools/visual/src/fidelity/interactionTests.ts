@@ -352,7 +352,7 @@ export const INTERACTION_TESTS: Record<string, TestFacts[]> = {
   ],
   "data table filter": [{ components: ["data_table"], states: ["mixed"], facts: ["styles"] }],
   "data table view button": [
-    { components: ["data_table"], states: ["focus-visible"], facts: ["styles"] },
+    { components: ["data_table"], states: ["focus-visible"], facts: ["styles"], themes: BOTH },
   ],
   "an auth provider's cut-off texts": [
     { components: ["auth_provider"], states: ["long-content"], facts: ["behaviour"] },
