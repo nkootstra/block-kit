@@ -1209,6 +1209,58 @@ describe("capture.js running a behaviour probe", () => {
     await page.close();
   });
 
+  // An item that hovers leaves the pointer there, and the next probe's first observation then held
+  // that control's tooltip (2 January 2027).
+  it.each([
+    {
+      fixture: "catalog/container/with-image",
+      probe: "menu-hide",
+      left: "button-1",
+      tooltip: "More actions",
+      root: "p-bkb_preview__message",
+      control: '<button class="c-button" type="button">More</button>',
+    },
+    {
+      fixture: "extra/modal/disabled-inputs",
+      probe: "press",
+      left: "input-1",
+      tooltip: "Only the release owner can change this",
+      root: "p-bkb_preview_modal",
+      control: '<input class="c-input_text" aria-label="Name" disabled>',
+    },
+  ])(
+    "observes $fixture@$probe without the hover the item before it ends on",
+    async ({ fixture, probe, left, tooltip, root, control }) => {
+      const { page, output, seen } = await capture(
+        `<!doctype html><html><head><style>
+          [role="tooltip"] { display: none; }
+          .tip:hover [role="tooltip"] { display: block; }
+        </style></head><body style="margin:0">
+          <div class="${root}" style="width:512px;padding:20px">
+            <span class="tip">${control}<span role="tooltip">${tooltip}</span></span>
+          </div>
+          <script>
+            window.adapter = {
+              load: async () => {}, theme: () => "light", setTheme: async () => {},
+              previewSize: () => "desktop", setPreviewSize: async () => {},
+            };
+          </script>
+        </body></html>`,
+        [
+          { name: `${fixture}@hovered`, payload: {}, probe: { steps: [{ hover: left }] } },
+          { name: `${fixture}@${probe}`, payload: {}, probe: { steps: [{ hover: left }] } },
+        ],
+      );
+      const tooltips = (name: string) =>
+        output.behaviour[name].observations.map((o: { tooltip: string | null }) => o.tooltip);
+      // The hovers the steps ask for stay.
+      expect(tooltips(`${fixture}@hovered`)).toEqual([null, tooltip]);
+      expect(tooltips(`${fixture}@${probe}`)).toEqual([null, tooltip]);
+      expect(seen.map((s) => s.do)).toEqual(["hover", "move-away", "hover"]);
+      await page.close();
+    },
+  );
+
   it("submits a modal as the payload leaves it and snapshots the errors", async () => {
     const { page, output, seen } = await capture(MODAL, [
       { name: "extra/modal/form@submit-errors", payload: { type: "modal" } },
@@ -2310,8 +2362,6 @@ describe("capture.js real-input fixes from the Builder run", () => {
     await page.addScriptTag({
       content: `window.capture = ${CAPTURE}; window.observe = ${OBSERVE};`,
     });
-    // The pointer already rests on the picker, as if left there by an earlier item.
-    await page.mouse.move(100, 34);
     await page.evaluate(() => {
       const w = window as unknown as Record<string, any>;
       w.capture({
@@ -2319,7 +2369,7 @@ describe("capture.js real-input fixes from the Builder run", () => {
           {
             name: "contexts/timepicker/accessory@poke-field-1",
             payload: {},
-            probe: { steps: [{ hover: "field-1" }] },
+            probe: { steps: [{ click: "field-1" }, { hover: "field-1" }] },
           },
         ],
         snap: async () => "",
@@ -2328,8 +2378,15 @@ describe("capture.js real-input fixes from the Builder run", () => {
         settle: 0,
       }).then(() => (w.done = true));
     });
-    const first = await page.evaluate(() =>
-      (window as unknown as Record<string, any>).sbkAwaitInstruction(undefined, 5000, 0.5),
+    const click = await page.evaluate(() =>
+      (window as unknown as Record<string, any>).sbkAwaitInstruction(undefined, 5000),
+    );
+    expect(click.instruction).toMatchObject({ do: "click", target: "field-1" });
+    // The click leaves the pointer resting on the picker, off the point the hover asks for.
+    await page.mouse.click(click.instruction.x + 5, click.instruction.y);
+    const first = await page.evaluate(
+      (seq) => (window as unknown as Record<string, any>).sbkAwaitInstruction(seq, 5000, 0.5),
+      click.seq,
     );
     expect(first.instruction).toMatchObject({ do: "hover", target: "field-1" });
     expect(first.screen.x).toBe(Math.round(first.instruction.x * 0.5));
